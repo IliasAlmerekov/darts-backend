@@ -19,24 +19,6 @@ parameters:
 			path: src/Controller/SecurityController.php
 
 		-
-			message: '#^Parameter \#1 \$datetime of class DateTimeImmutable constructor expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Dto/GameFinishDto.php
-
-		-
-			message: '#^Property App\\Dto\\GameFinishDto\:\:\$finishedAt is never read$#'
-			identifier: shipmonk.deadProperty.neverRead
-			count: 1
-			path: src/Dto/GameFinishDto.php
-
-		-
-			message: '#^Unused App\\Dto\\GameFinishDto\:\:fromArray$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Dto/GameFinishDto.php
-
-		-
 			message: '#^@readonly property cannot have a default value\.$#'
 			identifier: property.readOnlyByPhpDocDefaultValue
 			count: 1
@@ -671,18 +653,6 @@ parameters:
 			identifier: booleanNot.exprNotBoolean
 			count: 1
 			path: src/Service/Game/UndoThrowService.php
-
-		-
-			message: '#^Property App\\Service\\Invitation\\InvitationService\:\:\$userRepository is never read$#'
-			identifier: shipmonk.deadProperty.neverRead
-			count: 1
-			path: src/Service/Invitation/InvitationService.php
-
-		-
-			message: '#^Property App\\Service\\Invitation\\InvitationService\:\:\$userRepository is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Service/Invitation/InvitationService.php
 
 		-
 			message: '#^Unused App\\Service\\Invitation\\InvitationServiceInterface\:\:getUsersForGame$#'

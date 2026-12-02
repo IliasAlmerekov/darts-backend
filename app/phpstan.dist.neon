@@ -20,8 +20,8 @@ parameters:
     doctrine:
         objectManagerLoader: tests/PHPStan/object-manager.php
 
-    # Unused methods, properties, constants and enum cases; unused classes and local variables
-    # are #323. The Symfony provider reads the container XML above.
+    # Unused methods, properties, constants and enum cases; `composer dead-code` reports unused
+    # classes and local variables. The Symfony provider reads the container XML above.
     shipmonkDeadCode:
         usageProviders:
             symfony:

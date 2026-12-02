@@ -16,7 +16,6 @@ use App\Exception\Game\SeatsNotEditableException;
 use App\Exception\Security\UserNotAuthenticatedException;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\InvitationRepositoryInterface;
-use App\Repository\UserRepositoryInterface;
 use App\Service\Invitation\InvitationService;
 use App\Service\Player\PlayerManagementServiceInterface;
 use App\Service\Security\GameAccessServiceInterface;
@@ -33,7 +32,6 @@ final class InvitationServiceTest extends TestCase
 {
     private InvitationRepositoryInterface&MockObject $invitationRepository;
     private GamePlayersRepositoryInterface&MockObject $gamePlayersRepository;
-    private UserRepositoryInterface&MockObject $userRepository;
     private PlayerManagementServiceInterface&MockObject $playerManagementService;
     private EntityManagerInterface&MockObject $entityManager;
     private RouterInterface&MockObject $router;
@@ -44,7 +42,6 @@ final class InvitationServiceTest extends TestCase
     {
         $this->invitationRepository = $this->createMock(InvitationRepositoryInterface::class);
         $this->gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $this->userRepository = $this->createMock(UserRepositoryInterface::class);
         $this->playerManagementService = $this->createMock(PlayerManagementServiceInterface::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager
@@ -58,7 +55,6 @@ final class InvitationServiceTest extends TestCase
         $this->service = new InvitationService(
             $this->invitationRepository,
             $this->gamePlayersRepository,
-            $this->userRepository,
             $this->playerManagementService,
             $this->entityManager,
             $this->router,
@@ -133,10 +129,6 @@ final class InvitationServiceTest extends TestCase
             ->with(30)
             ->willReturn([$player]);
 
-        $this->userRepository
-            ->expects(self::never())
-            ->method('findBy');
-
         $this->router
             ->expects(self::once())
             ->method('generate')
@@ -190,8 +182,6 @@ final class InvitationServiceTest extends TestCase
         $game = new Game();
 
         $this->gamePlayersRepository->expects(self::never())->method('findByGameId');
-        $this->userRepository->expects(self::never())->method('findBy');
-
         $result = $this->service->getUsersForGame($game);
 
         self::assertSame([], $result);
@@ -206,8 +196,6 @@ final class InvitationServiceTest extends TestCase
             ->method('findByGameId')
             ->with(55)
             ->willReturn([]);
-
-        $this->userRepository->expects(self::never())->method('findBy');
 
         $result = $this->service->getUsersForGame($game);
 

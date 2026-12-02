@@ -15,7 +15,6 @@ use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameFinishService;
 use App\Service\Security\GameAccessServiceInterface;
 use App\Tests\Support\LockedGameTransactionFake;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionException;
@@ -33,9 +32,7 @@ final class GameFinishServiceTest extends TestCase
         $third = new GamePlayers()->setPlayer(new User())->setPosition(3)->setScore(40);
         $game->addGamePlayer($winner)->addGamePlayer($second)->addGamePlayer($third);
         $seats = $this->createMock(GamePlayersRepositoryInterface::class);
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects(self::never())->method('wrapInTransaction');
-        $service = $this->createService($em, $seats, $this->createMock(PlayerStatisticsRepositoryInterface::class), $game);
+        $service = $this->createService($seats, $this->createMock(PlayerStatisticsRepositoryInterface::class), $game);
 
         $service->recordCheckout($game, $winner);
         self::assertSame(1, $winner->getPlacement());
@@ -89,10 +86,8 @@ final class GameFinishServiceTest extends TestCase
                 1 => new ParticipantTotalsDto(turns: 5, dartsThrown: 15, totalScore: 301.0),
                 2 => new ParticipantTotalsDto(turns: 5, dartsThrown: 15, totalScore: 291.0),
             ]]);
-
-        $entityManager = $this->createMock(EntityManagerInterface::class);
         $lockedGame = new LockedGameTransactionFake($game);
-        $service = $this->createService($entityManager, $gamePlayersRepository, $playerStatisticsRepository, $game, $lockedGame);
+        $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game, $lockedGame);
 
         $summary = $service->finishGame($game);
 
@@ -171,9 +166,7 @@ final class GameFinishServiceTest extends TestCase
                 2 => new ParticipantTotalsDto(turns: 10, dartsThrown: 30, totalScore: 291.0),
             ]]);
 
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-
-        $service = $this->createService($entityManager, $gamePlayersRepository, $playerStatisticsRepository, $game);
+        $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
 
         $summary = $service->getGameSummary($game);
 
@@ -220,9 +213,7 @@ final class GameFinishServiceTest extends TestCase
                 1 => new ParticipantTotalsDto(turns: 6, dartsThrown: 17, totalScore: 301.0),
                 2 => new ParticipantTotalsDto(turns: 6, dartsThrown: 18, totalScore: 277.0),
             ]]);
-
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-        $service = $this->createService($entityManager, $gamePlayersRepository, $playerStatisticsRepository, $game);
+        $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
         $finishedAt = new \DateTimeImmutable('2026-03-10T12:00:00+00:00');
 
         $finishSummary = $service->finishGame($game, $finishedAt);
@@ -241,7 +232,6 @@ final class GameFinishServiceTest extends TestCase
     }
 
     private function createService(
-        EntityManagerInterface $entityManager,
         GamePlayersRepositoryInterface $gamePlayersRepository,
         PlayerStatisticsRepositoryInterface $playerStatisticsRepository,
         Game $game,
