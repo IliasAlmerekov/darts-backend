@@ -79,4 +79,19 @@ for kind in host php runtime; do
   esac
   unset FAIL_HOST FAIL_PHP FAIL_RUNTIME
 done
+
+# Mutation testing skips a diff without app/src PHP and diffs a change against its base.
+cp "$root/scripts/mutation.sh" "$tmp/main/scripts/"
+mkdir -p "$tmp/main/app/src"
+: > "$WORKFLOW_LOG"
+(cd "$tmp/main" && bash scripts/mutation.sh HEAD) >/dev/null
+! grep -q '^php ' "$WORKFLOW_LOG" || fail "mutation testing ran without app/src changes"
+printf '<?php\n' > "$tmp/main/app/src/Probe.php"
+(cd "$tmp/main" && bash scripts/mutation.sh HEAD) >/dev/null
+grep -q 'vendor/bin/infection --git-diff-lines --git-diff-base=HEAD' "$WORKFLOW_LOG" || fail "mutation testing skipped a new app/src file"
+[ "$(GIT_DIR="$tmp/main/app/build/mutation-git" GIT_WORK_TREE="$tmp/main/app" git diff --name-only --diff-filter=A HEAD)" = src/Probe.php ] ||
+  fail "mutation testing did not diff the new file against its base"
+if (cd "$tmp/main" && bash scripts/mutation.sh HEAD --threads=16) >/dev/null 2>&1; then
+  fail "mutation testing accepted more threads than it prepared databases for"
+fi
 echo "workflow tests passed"
