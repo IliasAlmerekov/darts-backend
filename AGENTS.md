@@ -31,11 +31,11 @@ Report executed checks, gaps, and remaining risks concisely; distinguish remote 
 
 ## Conventions
 
-Match the neighbouring code. PHP-CS-Fixer enforces style, the license header, and
-`declare(strict_types=1);`; Psalm enforces types. After editing PHP, run
-`scripts/php.sh composer fix`, then `scripts/php.sh composer qa`. These are the
-conventions no tool checks:
+Match the neighbouring code. PHP-CS-Fixer enforces style and `declare(strict_types=1);`;
+Psalm enforces types. After editing PHP, run `scripts/php.sh composer fix`, then
+`scripts/php.sh composer qa`. These are the conventions no tool checks:
 
+- PHP files carry no license or file header comment.
 - Controller input binds through `#[MapRequestPayload]` / `#[MapQueryParameter]` into DTOs
   in `app/src/Dto/`, validated with Symfony Validator attributes. Entities stay out of
   request binding.

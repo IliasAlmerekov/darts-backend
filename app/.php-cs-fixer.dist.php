@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -25,12 +20,6 @@ return (new Config())
         '@PER-CS' => true,
         '@Symfony' => true,
         '@PHP8x4Migration' => true,
-        'header_comment' => [
-            'header' => "This file is part of the darts backend.\n\n@license Proprietary",
-            'comment_type' => 'PHPDoc',
-            'location' => 'after_open',
-            'separate' => 'bottom',
-        ],
         'declare_strict_types' => true,
         'blank_line_after_opening_tag' => false,
         'no_superfluous_phpdoc_tags' => false,
