@@ -9,16 +9,18 @@
 #
 # Infection gives every mutant process TEST_TOKEN=<thread number>, so mutants use the test
 # databases testphp_db_test1..N. Every checkout shares them, so the script drops and
-# rebuilds them from this branch's migrations on each run; run one mutation job at a time.
+# rebuilds them from this branch's migrations on each run, and a lock in the shared Git
+# directory lets one checkout at a time run.
 #
-# Usage: scripts/mutation.sh [base-ref [infection options...]]   (base-ref default: github/main)
+# Usage: scripts/mutation.sh [base-ref [infection options...]]   (default: <GitHub remote>/main)
 #   MUTATION_THREADS=4 scripts/mutation.sh   (default: 8 threads; not --threads, which
 #                                              would outrun the prepared databases)
 #   scripts/mutation.sh github/main --show-mutations=max
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-base_ref=${1:-github/main}
+remote=$(git remote -v | awk '/github\.com/ && /\(push\)/ { print $1; exit }')
+base_ref=${1:-${remote:-github}/main}
 shift $(($# > 0))
 threads=${MUTATION_THREADS:-8}
 for arg in "$@"; do
@@ -38,6 +40,10 @@ if [ ${#added[@]} -eq 0 ] && ! git diff --no-renames --unified=0 "$base" -- 'app
   echo "mutation: no added or changed PHP lines in app/src since $base_ref, nothing to mutate"
   exit 0
 fi
+
+lock=$(git rev-parse --path-format=absolute --git-common-dir)/mutation.lock
+exec 9>"$lock"
+flock -n 9 || { echo "mutation: another checkout is running scripts/mutation.sh ($lock)" >&2; exit 1; }
 
 gitdir=app/build/mutation-git
 rm -rf "$gitdir"

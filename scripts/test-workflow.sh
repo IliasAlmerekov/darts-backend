@@ -93,6 +93,8 @@ printf '<?php\n' > "$tmp/main/app/src/Probe.php"
 grep -q 'vendor/bin/infection --git-diff-lines --git-diff-base=HEAD' "$WORKFLOW_LOG" || fail "mutation testing skipped a new app/src file"
 [ "$(GIT_DIR="$tmp/main/app/build/mutation-git" GIT_WORK_TREE="$tmp/main/app" git diff --name-only --diff-filter=A HEAD)" = src/Probe.php ] ||
   fail "mutation testing did not diff the new file against its base"
+locked=$(cd "$tmp/main" && flock "$(git rev-parse --git-common-dir)/mutation.lock" bash scripts/mutation.sh HEAD 2>&1) || true
+grep -q 'another checkout is running' <<<"$locked" || fail "mutation testing ran while another checkout held the lock"
 if (cd "$tmp/main" && bash scripts/mutation.sh HEAD --threads=16) >/dev/null 2>&1; then
   fail "mutation testing accepted more threads than it prepared databases for"
 fi
