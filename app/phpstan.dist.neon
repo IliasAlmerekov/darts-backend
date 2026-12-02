@@ -20,7 +20,8 @@ parameters:
     doctrine:
         objectManagerLoader: tests/PHPStan/object-manager.php
 
-    # Replaces Psalm's findUnusedCode. The Symfony provider reads the container XML above.
+    # Unused methods, properties, constants and enum cases; unused classes and local variables
+    # are #323. The Symfony provider reads the container XML above.
     shipmonkDeadCode:
         usageProviders:
             symfony:
