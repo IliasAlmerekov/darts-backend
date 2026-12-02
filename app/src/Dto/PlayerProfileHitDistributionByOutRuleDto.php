@@ -7,11 +7,11 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * A player's hits per board field, split by the out rule each game finished with. Every list
  * has the shape and order of PlayerProfileStatsDto::$hitDistribution.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(description: '`hitDistribution` getrennt nach der Out-Regel, mit der das Spiel endete. Je Out-Regel 62 Einträge in derselben Reihenfolge; eine Out-Regel ohne Spiele hat überall 0. Feldweise summiert ergeben die drei Listen `hitDistribution`.')]
 final class PlayerProfileHitDistributionByOutRuleDto

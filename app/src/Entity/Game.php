@@ -15,8 +15,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @psalm-suppress ClassMustBeFinal Doctrine lazy-loading proxies extend entities.
- *
  * @ORM\Entity(repositoryClass: GameRepository::class)
  * This class represents a game
  */
@@ -56,8 +54,6 @@ class Game
     /**
      * TRUE while the game is in the lobby, NULL otherwise. MySQL computes the value; the unique
      * index on it allows at most one game in the lobby, because MySQL has no partial indexes.
-     *
-     * @psalm-suppress UnusedProperty Reason: exists only so the schema tools know the column.
      */
     #[ORM\Column(
         name: 'open_lobby',
@@ -117,8 +113,6 @@ class Game
     }
 
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @return DateTime|null
      */
     public function getDate(): ?DateTime
@@ -130,8 +124,6 @@ class Game
      * @param DateTime $date
      *
      * @return static
-     *
-     * @psalm-suppress PossiblyUnusedMethod Reason: lobbies are inserted through DBAL (ADR 0003); only tests set the date.
      */
     public function setDate(DateTime $date): static
     {

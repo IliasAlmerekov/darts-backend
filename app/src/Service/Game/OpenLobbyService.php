@@ -19,8 +19,6 @@ use Override;
  * The unique index uniq_game_open_lobby enforces the rule. When two requests both find no
  * lobby, both insert one and the index rejects the later insert; that request then returns
  * the lobby the other request created.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class OpenLobbyService implements OpenLobbyServiceInterface
 {

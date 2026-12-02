@@ -24,8 +24,6 @@ use Override;
  * Builds a player's own Profile: their statistics and their most recent finished games, and
  * the Public profile other players see: their name and the same statistics. The games, their
  * seats, the throw totals and the throws behind the statistics load in a fixed number of queries.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class PlayerProfileService implements PlayerProfileServiceInterface
 {

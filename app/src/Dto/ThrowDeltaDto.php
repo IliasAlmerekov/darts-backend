@@ -7,7 +7,7 @@ namespace App\Dto;
 /**
  * Compact payload for a single recorded throw.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class ThrowDeltaDto
 {

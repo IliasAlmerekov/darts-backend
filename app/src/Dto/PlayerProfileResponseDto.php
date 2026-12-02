@@ -7,10 +7,10 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * The Profile of the logged-in player.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerProfileResponseDto
 {

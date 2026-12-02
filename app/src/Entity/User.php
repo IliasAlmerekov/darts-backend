@@ -11,8 +11,6 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * @psalm-suppress ClassMustBeFinal Doctrine lazy-loading proxies extend entities.
- *
  * @ORM\Entity(repositoryClass: UserRepository::class)
  * This class represents a registered user.
  */
@@ -248,8 +246,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * @return string|null
-     *
-     * @psalm-suppress PossiblyUnusedMethod
      */
     public function getDisplayName(): ?string
     {

@@ -7,7 +7,7 @@ namespace App\Dto;
 /**
  * Item DTO for finished games overview.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class GameOverviewItemDto
 {

@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * The guest player in the guest add response.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class GuestPlayerDto
 {

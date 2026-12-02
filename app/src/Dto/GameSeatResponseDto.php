@@ -8,10 +8,10 @@ use App\Enum\GameStatus;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * A game's status and whether the authenticated player still holds a seat in it.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['gameId', 'status', 'seated'])]
 final class GameSeatResponseDto

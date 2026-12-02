@@ -21,8 +21,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Controller to handle user login and logout.
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 #[OA\Tag(name: 'Authentication')]
 final class SecurityController extends AbstractController

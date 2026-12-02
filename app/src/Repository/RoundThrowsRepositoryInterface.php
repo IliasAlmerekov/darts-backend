@@ -12,8 +12,6 @@ use App\Entity\RoundThrows;
 interface RoundThrowsRepositoryInterface
 {
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
      *
@@ -53,8 +51,6 @@ interface RoundThrowsRepositoryInterface
     public function findLatestForGameAndPlayerBeforeThrow(int $gameId, int $playerId, int $throwId): ?RoundThrows;
 
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @param int $gameId
      *
      * @return list<RoundThrows>
@@ -87,8 +83,6 @@ interface RoundThrowsRepositoryInterface
     public function findRoundAndLatestThrowsForGame(int $gameId, int $roundNumber): array;
 
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @param int $gameId
      *
      * @return array<int, array<string, mixed>>

@@ -23,8 +23,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Settings endpoints for games: read and update settings.
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 #[OA\Tag(name: 'Game Lifecycle')]
 final class GameSettingsController extends AbstractController

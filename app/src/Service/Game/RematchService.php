@@ -19,8 +19,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * Service to handle rematches.
  * Returns the open lobby, or a new one, with the old game's players and settings (ADR 0003).
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class RematchService implements RematchServiceInterface
 {

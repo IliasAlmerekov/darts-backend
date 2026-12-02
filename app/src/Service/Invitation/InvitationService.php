@@ -28,8 +28,6 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Service to handle invitation creation and related data.
- *
- * @psalm-suppress UnusedClass Reason: service is wired and used via DI.
  */
 final readonly class InvitationService implements InvitationServiceInterface
 {

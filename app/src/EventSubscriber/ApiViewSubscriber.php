@@ -17,8 +17,6 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * Serializes controller return values to JSON for API requests.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final class ApiViewSubscriber implements EventSubscriberInterface
 {
@@ -46,8 +44,6 @@ final class ApiViewSubscriber implements EventSubscriberInterface
      * @param ViewEvent $event
      *
      * @return void
-     *
-     * @psalm-suppress PossiblyUnusedMethod Reason: Symfony event dispatcher invokes this listener.
      */
     public function onKernelView(ViewEvent $event): void
     {

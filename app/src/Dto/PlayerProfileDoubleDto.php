@@ -7,10 +7,10 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * A double a player checked out with in double-out games, and how often they tried it.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerProfileDoubleDto
 {

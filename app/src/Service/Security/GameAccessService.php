@@ -12,8 +12,6 @@ use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * Enforces game-related authorization rules.
- *
- * @psalm-suppress UnusedClass Reason: service is wired via Symfony DI.
  */
 final readonly class GameAccessService implements GameAccessServiceInterface
 {

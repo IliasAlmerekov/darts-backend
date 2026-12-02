@@ -23,8 +23,6 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerI
 
 /**
  * Returns JSON for API authentication failures instead of browser-style redirects.
- *
- * @psalm-suppress UnusedClass Wired via Symfony security configuration
  */
 #[WithMonologChannel('security')]
 final readonly class ApiAuthenticationFailureHandler implements AuthenticationFailureHandlerInterface

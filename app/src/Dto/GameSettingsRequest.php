@@ -9,7 +9,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * DTO for updating game settings.
  */
 final class GameSettingsRequest

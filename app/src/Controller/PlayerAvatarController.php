@@ -16,7 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** @psalm-suppress UnusedClass Routed by Symfony. */
 #[OA\Tag(name: 'Player')]
 final class PlayerAvatarController extends AbstractController
 {

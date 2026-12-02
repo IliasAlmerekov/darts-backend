@@ -17,8 +17,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Answers a #[MapEntity] Game argument whose game does not exist with GAME_NOT_FOUND.
  * A miss on any other entity keeps the resolver's generic 404 NOT_FOUND.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration (#[AsDecorator])
  */
 #[AsDecorator('doctrine.orm.entity_value_resolver')]
 final readonly class GameEntityValueResolver implements ValueResolverInterface

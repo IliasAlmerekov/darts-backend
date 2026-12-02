@@ -180,16 +180,17 @@ test:static-analysis:
   #  allow_failure: true
   script:
     - cd app
+    - mkdir -p build
     - php bin/console cache:warmup --env=dev
-    - php vendor/bin/psalm --show-info=false --report=build/psalm-quality-report.json
-    - sed -i -e 's#\/builds\/deepblue\/darts\/backend\/app\/src#app\/src#g' build/psalm-quality-report.json
+    - php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress --error-format=gitlab > build/phpstan-quality-report.json
+    - sed -i -e 's#"path": "#"path": "app/#g' build/phpstan-quality-report.json
   needs:
     - job: build:php
       artifacts: true
   artifacts:
     when: always
     reports:
-      codequality: app/build/psalm-quality-report.json
+      codequality: app/build/phpstan-quality-report.json
 
 ###############################################################################
 #

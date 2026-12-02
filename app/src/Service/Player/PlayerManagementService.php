@@ -29,8 +29,6 @@ use Override;
  * locking read of the game and its seats. Under that lock it checks that the game is in the
  * lobby and below Game::MAX_PARTICIPANTS, gives a new seat the next position and the display
  * name snapshot, and flushes.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class PlayerManagementService implements PlayerManagementServiceInterface
 {

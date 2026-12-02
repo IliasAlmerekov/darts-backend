@@ -8,10 +8,10 @@ use App\Enum\GameStatus;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * The game a player currently belongs to; both fields are null when there is none.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['gameId', 'status'])]
 final class CurrentGameResponseDto

@@ -8,7 +8,7 @@ use App\Entity\Game;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * This class is used to serialize game start request
  */
 final class StartGameRequest

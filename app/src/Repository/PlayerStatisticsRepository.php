@@ -15,8 +15,6 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * Player statistics read from the throws: per-game participant totals, the three-dart
  * average per registered player, and a player's throws in the games that count.
- *
- * @psalm-suppress UnusedClass Reason: service is wired via DI and used through its interface.
  */
 final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepositoryInterface
 {

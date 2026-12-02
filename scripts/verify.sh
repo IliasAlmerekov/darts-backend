@@ -23,16 +23,16 @@ x() { bash scripts/php.sh "$@"; }
 step composer
 x composer install --no-interaction --no-progress
 x composer audit
-x mkdir -p build
 
 step php-cs-fixer
 x php vendor/bin/php-cs-fixer check --diff --using-cache=no
 
-# CI starts cold. A warm Psalm cache keeps cross-file findings such as
-# PossiblyUnusedProperty stale, so the local run passes where CI fails.
-step psalm
+# CI starts cold. A warm result cache keeps cross-file findings such as dead code
+# stale, so the local run passes where CI fails.
+step phpstan
 x php bin/console cache:warmup --env=dev
-x php vendor/bin/psalm --no-cache --show-info=false --report=build/psalm-quality-report.json
+x php vendor/bin/phpstan clear-result-cache --quiet
+x php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress
 
 step symfony and doctrine
 x php bin/console lint:yaml -v --ansi --env=test config

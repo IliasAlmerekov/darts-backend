@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Dto;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * A participant of a finished game in a player's Profile; carries no numbers beyond the placement.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerProfileParticipantDto
 {

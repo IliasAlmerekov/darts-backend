@@ -20,9 +20,6 @@ use Override;
 
 /**
  * Service to update game settings in a safe way.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired by the container and used through DI.
- * @psalm-suppress PossiblyUnusedMethod Reason: constructor is used by Symfony autowiring.
  */
 final readonly class GameSettingsService implements GameSettingsServiceInterface
 {

@@ -13,8 +13,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Service to create the SSE stream for a room in the lobby (ADR 0001).
  * The stream sends the players of the room and ends when the game leaves the lobby.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class SseStreamService implements SseStreamServiceInterface
 {

@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Lightweight acknowledgement payload returned after undoing a throw.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class UndoAckDto
 {

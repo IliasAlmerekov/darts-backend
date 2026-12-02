@@ -1,0 +1,66 @@
+includes:
+    - phpstan-baseline.neon
+    # composer.json keeps symplify/phpstan-rules out of phpstan/extension-installer, so
+    # only the rules listed below run. They need the package's services.
+    - vendor/symplify/phpstan-rules/config/services/services.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    # Tests load migration classes, which composer does not autoload.
+    scanDirectories:
+        - migrations
+    tmpDir: var/phpstan
+
+    symfony:
+        # Warm the dev container first: php bin/console cache:warmup --env=dev
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/PHPStan/object-manager.php
+
+    # Replaces Psalm's findUnusedCode. The Symfony provider reads the container XML above.
+    shipmonkDeadCode:
+        usageProviders:
+            symfony:
+                enabled: true
+                configDir: config
+            doctrine:
+                enabled: true
+            phpunit:
+                enabled: true
+
+    # Every entry names its reason. Known violations to fix later go to
+    # phpstan-baseline.neon instead, and the baseline only shrinks.
+    ignoreErrors:
+        -
+            identifier: symfony.noPublicNonActionMethodInController
+            path: src/Controller/ErrorController.php
+            # framework.error_controller calls show(); it has no route but must stay public.
+        -
+            identifier: shipmonk.deadProperty.neverRead
+            path: src/Dto/RoomCreateRequest.php
+            # The server ignores previousGameId; it stays while the frontend still sends it (#133).
+
+services:
+    -
+        class: App\Tests\PHPStan\SerializedDtoUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+
+# Rules picked from symplify/phpstan-rules. The first and the last check rules of
+# docs/architecture.md; the others keep code in the directories and layers it names.
+rules:
+    # Callers depend on the interface of a service or repository, not on the class.
+    - Symplify\PHPStanRules\Rules\Symfony\PreferInterfaceInConstructorRule
+    # Controllers hold route actions only; helpers stay private.
+    - Symplify\PHPStanRules\Rules\Symfony\NoPublicNonActionMethodInControllerRule
+    # Entities live in app/src/Entity/.
+    - Symplify\PHPStanRules\Rules\NoEntityOutsideEntityNamespaceRule
+    # API errors and other exceptions live in app/src/Exception/.
+    - Symplify\PHPStanRules\Rules\Domain\RequireExceptionNamespaceRule
+    # Repository methods, the query layer behind an interface, declare return types.
+    - Symplify\PHPStanRules\Rules\Doctrine\RepositoryMethodMustHaveReturnTypeRule
+    # Unit tests mock service and repository interfaces, never entities.
+    - Symplify\PHPStanRules\Rules\Doctrine\NoEntityMockingRule

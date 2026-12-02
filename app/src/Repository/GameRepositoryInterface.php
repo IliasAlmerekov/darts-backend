@@ -117,8 +117,6 @@ interface GameRepositoryInterface
     public function countFinishedGames(): int;
 
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @param int $limit
      * @param int $offset
      *

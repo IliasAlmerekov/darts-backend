@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Dto;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * Lightweight DTO for game settings reads.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class GameSettingsResponseDto
 {

@@ -7,12 +7,12 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * A player's own statistics. gamesPlayed and scoreAverage are computed like their row in
  * GET /api/players/stats; the rest comes from their throws in the same games.
  * Percentages run from 0 to 100, rounded to one decimal.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerProfileStatsDto
 {

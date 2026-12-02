@@ -7,7 +7,7 @@ namespace App\Http;
 /**
  * Normalizes and stores pagination parameters.
  *
- * @psalm-immutable
+ * @phpstan-immutable
  */
 final readonly class Pagination
 {

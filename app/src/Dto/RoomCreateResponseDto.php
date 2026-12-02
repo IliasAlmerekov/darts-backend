@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Room create response: the game in the lobby (ADR 0003).
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['success', 'gameId'])]
 final class RoomCreateResponseDto

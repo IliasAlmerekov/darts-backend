@@ -15,9 +15,6 @@ use Override;
 
 /**
  * Service responsible for reopening finished games.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired by the container and used through DI.
- * @psalm-suppress PossiblyUnusedMethod Reason: constructor is used by Symfony autowiring.
  */
 final readonly class GameReopenService implements GameReopenServiceInterface
 {

@@ -12,8 +12,6 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Creates guest users and adds them to games.
- *
- * @psalm-suppress UnusedClass Reason: service is wired via DI.
  */
 final readonly class GuestPlayerService implements GuestPlayerServiceInterface
 {

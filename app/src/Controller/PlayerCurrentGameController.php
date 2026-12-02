@@ -18,8 +18,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Player-facing lookups of the games a player belongs to.
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 #[OA\Tag(name: 'Player')]
 final class PlayerCurrentGameController extends AbstractController
