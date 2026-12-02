@@ -498,10 +498,6 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(1);
         $game->setStartScore(301);
 
-        $round = new Round()
-            ->setRoundNumber(1)
-            ->setGame($game);
-
         $userOne = new User()->setUsername('One');
         $this->setPrivateProperty($userOne, 'id', 1);
         $playerOne = new GamePlayers()
@@ -521,17 +517,6 @@ final class GameStateReaderTest extends TestCase
         $game->addGamePlayer($playerOne);
         $game->addGamePlayer($playerTwo);
 
-        $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
-        $roundThrowsRepository->method('findCurrentRoundStateSnapshot')
-            ->with(90, 1)
-            ->willReturn([]);
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-
-        $service = new GameStateReader(
-            $gamePlayersRepository,
-            $roundThrowsRepository,
-            new GameStateVersionService($roundThrowsRepository),
-        );
         $activePlayerId = TurnOrder::activePlayerId($game, []);
 
         self::assertSame(2, $activePlayerId);

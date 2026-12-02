@@ -34,6 +34,9 @@ x php bin/console cache:warmup --env=dev
 x php vendor/bin/phpstan clear-result-cache --quiet
 x php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress
 
+step dead code
+x composer dead-code
+
 step architecture
 x php vendor/bin/deptrac analyse --no-progress
 x php vendor/bin/phparkitect check

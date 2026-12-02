@@ -838,16 +838,6 @@ final class GameThrowServiceTest extends TestCase
             ->setPosition(2);
         $game->addGamePlayer($player2);
 
-        $bustThrow = new RoundThrows()
-            ->setGame($game)
-            ->setRound($round)
-            ->setPlayer($user1)
-            ->setThrowNumber(1)
-            ->setValue(60)
-            ->setIsBust(true)
-            ->setScore(50)
-            ->setTimestamp(new DateTime());
-
         $dto = new ThrowRequest();
         $dto->playerId = 1;
         $dto->value = 20;
@@ -1217,8 +1207,6 @@ final class GameThrowServiceTest extends TestCase
             ->setScore(40)
             ->setTimestamp(new DateTime());
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-
         $roundRepository = $this->createMock(RoundRepositoryInterface::class);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
@@ -1563,8 +1551,6 @@ final class GameThrowServiceTest extends TestCase
         $entityManager->expects(self::once())->method('remove')->with($lastBustThrow);
         $entityManager->expects(self::once())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
-
         $service = new GameThrowService(
             $gamePlayersRepository,
             $roundRepository,
@@ -1668,8 +1654,6 @@ final class GameThrowServiceTest extends TestCase
         $entityManager->expects(self::once())->method('remove')->with($winningThrow);
         $entityManager->expects(self::once())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
-
         $service = new GameThrowService(
             $gamePlayersRepository,
             $roundRepository,
@@ -1727,7 +1711,6 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($otherGamePlayer);
 
         $round2 = new Round()->setGame($game)->setRoundNumber(2);
-        $round1 = new Round()->setGame($game)->setRoundNumber(1);
 
         // Last throw: player 1's first throw in round 2
         $lastThrow = new RoundThrows()
@@ -1759,8 +1742,6 @@ final class GameThrowServiceTest extends TestCase
             ->willReturnCallback(static fn (callable $callback): mixed => $callback());
         $entityManager->expects(self::once())->method('remove')->with($lastThrow);
         $entityManager->expects(self::once())->method('flush');
-
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
 
         $service = new GameThrowService(
             $gamePlayersRepository,

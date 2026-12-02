@@ -69,6 +69,8 @@ jobs:
       - run: php vendor/bin/php-cs-fixer check --diff --using-cache=no
       - run: php bin/console cache:warmup --env=dev
       - run: php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress
+      # Dead code PHPStan misses: Rector and class-leak, see AGENTS.md.
+      - run: composer dead-code
 
   architecture:
     name: Deptrac and PHPArkitect

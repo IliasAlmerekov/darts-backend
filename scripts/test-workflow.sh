@@ -65,6 +65,7 @@ EOF
 grep -q 'vendor/bin/phpunit' "$WORKFLOW_LOG" || fail "verification skipped PHPUnit"
 grep -q 'vendor/bin/deptrac analyse' "$WORKFLOW_LOG" || fail "verification skipped Deptrac"
 grep -q 'vendor/bin/phparkitect check' "$WORKFLOW_LOG" || fail "verification skipped PHPArkitect"
+grep -q 'composer dead-code' "$WORKFLOW_LOG" || fail "verification skipped the dead-code check"
 grep -q '^runtime ' "$WORKFLOW_LOG" || fail "verification skipped the runtime image"
 for kind in host php runtime; do
   : > "$WORKFLOW_LOG"

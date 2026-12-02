@@ -16,7 +16,6 @@ use App\Exception\Game\SeatsNotEditableException;
 use App\Exception\Security\UserNotAuthenticatedException;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\InvitationRepositoryInterface;
-use App\Repository\UserRepositoryInterface;
 use App\Service\Game\PlayerDisplayName;
 use App\Service\Player\PlayerManagementServiceInterface;
 use App\Service\Security\GameAccessServiceInterface;
@@ -34,7 +33,6 @@ final readonly class InvitationService implements InvitationServiceInterface
     /**
      * @param InvitationRepositoryInterface    $invitationRepository
      * @param GamePlayersRepositoryInterface   $gamePlayersRepository
-     * @param UserRepositoryInterface          $userRepository
      * @param PlayerManagementServiceInterface $playerManagementService
      * @param EntityManagerInterface           $entityManager
      * @param RouterInterface                  $router
@@ -43,7 +41,6 @@ final readonly class InvitationService implements InvitationServiceInterface
     public function __construct(
         private InvitationRepositoryInterface $invitationRepository,
         private GamePlayersRepositoryInterface $gamePlayersRepository,
-        private UserRepositoryInterface $userRepository,
         private PlayerManagementServiceInterface $playerManagementService,
         private EntityManagerInterface $entityManager,
         private RouterInterface $router,

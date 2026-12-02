@@ -231,7 +231,6 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $invitations = new InvitationService(
             new InvitationRepository($this->registry()),
             $this->gamePlayersRepository,
-            $this->createMock(UserRepositoryInterface::class),
             $players,
             $this->entityManager,
             $this->createMock(RouterInterface::class),

@@ -114,6 +114,15 @@ check with `scripts/mutation.sh` before the push; it is slow, so `verify.sh` ski
 escaped mutant means no test notices that change: add the assertion or test that kills it.
 Lower the threshold, or add a mutator ignore, only with the reason in the commit.
 
+`composer dead-code` fails on code nothing uses that PHPStan misses: Rector (`app/rector.php`)
+reports unused local variables, private parameters and properties, and class-leak reports
+unused classes. Delete the dead code. Rector checks only the top-level statements of a method,
+so review an unused variable inside `if`, `foreach` or a closure by hand. class-leak sees
+neither config files, `app/phparkitect.php`, nor interfaces injected into controller actions.
+A class used only that way gets a `--skip-path` in the `dead-code` script of
+`app/composer.json`. That list and the `withSkip` entries in `app/rector.php` only shrink: a
+new entry needs the user's OK and its reason in the commit.
+
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.
 
