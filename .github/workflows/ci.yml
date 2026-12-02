@@ -108,7 +108,7 @@ jobs:
         working-directory: app
     env:
       APP_ENV: test
-      DATABASE_URL: mysql://root:root123@127.0.0.1:3306/testphp_db?serverVersion=8.4&charset=utf8mb4
+      DATABASE_URL: mysql://root:root123@127.0.0.1:3306/testphp_db?serverVersion=8.4.8&charset=utf8mb4
     services:
       mysql:
         image: mysql:8.4.8
@@ -159,7 +159,7 @@ jobs:
         working-directory: app
     env:
       APP_ENV: test
-      DATABASE_URL: mysql://root:root123@127.0.0.1:3306/testphp_db?serverVersion=8.4&charset=utf8mb4
+      DATABASE_URL: mysql://root:root123@127.0.0.1:3306/testphp_db?serverVersion=8.4.8&charset=utf8mb4
     services:
       mysql:
         image: mysql:8.4.8

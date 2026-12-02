@@ -54,7 +54,7 @@ RUN composer install \
 
 COPY app/ ./
 RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction \
-    && DATABASE_URL='mysql://warmup@127.0.0.1:3306/warmup?serverVersion=8.4&charset=utf8mb4' \
+    && DATABASE_URL='mysql://warmup@127.0.0.1:3306/warmup?serverVersion=8.4.8&charset=utf8mb4' \
         php -d memory_limit=-1 bin/console cache:warmup --no-interaction \
     && mkdir -p var/log var/sessions
 
@@ -117,7 +117,7 @@ COPY --from=prune --chown=symfony:symfony /app/var ./var
 ENV PORT=10000 \
     APP_SECRET_FILE=/run/secrets/app_secret \
     DATABASE_PASSWORD_FILE=/run/secrets/mysql_password \
-    DATABASE_URL='mysql://darts:%env(urlencode:trim:file:DATABASE_PASSWORD_FILE)%@mysql:3306/darts?serverVersion=8.4&charset=utf8mb4'
+    DATABASE_URL='mysql://darts:%env(urlencode:trim:file:DATABASE_PASSWORD_FILE)%@mysql:3306/darts?serverVersion=8.4.8&charset=utf8mb4'
 
 USER symfony
 
