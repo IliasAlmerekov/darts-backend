@@ -11,14 +11,11 @@
 
 FROM composer:2 AS composer
 
-FROM php:8.4.27-fpm-alpine AS base
+FROM php:8.4.28-fpm-alpine AS base
 
 WORKDIR /app
 
-# php:8.4.27-fpm-alpine still ships brotli-libs 1.2.0-r1 (CVE-2026-111497, #230). Drop the
-# upgrade once the base image carries 1.2.1-r0 or later.
-RUN apk upgrade --no-cache brotli-libs \
-    && apk add --no-cache \
+RUN apk add --no-cache \
         icu-libs \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
