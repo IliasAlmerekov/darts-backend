@@ -8,7 +8,7 @@ use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -37,7 +37,7 @@ final class UnknownRequestKeysEndpointTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus(GameStatus::Lobby);

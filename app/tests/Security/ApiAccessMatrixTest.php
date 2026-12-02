@@ -367,7 +367,7 @@ final class ApiAccessMatrixTest extends WebTestCase
         $loginUser->setPassword($passwordHasher->hashPassword($loginUser, self::LOGIN_PASSWORD));
 
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus(match ($state) {

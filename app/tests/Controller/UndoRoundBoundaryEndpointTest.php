@@ -9,7 +9,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -31,7 +31,7 @@ final class UndoRoundBoundaryEndpointTest extends WebTestCase
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'undoround', 'admin', ['ROLE_ADMIN']);
         $this->player = TestUserFactory::create($this->entityManager, 'undoround', 'player', ['ROLE_PLAYER']);
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);
         $this->entityManager->persist($game);
         $seat = TestSeatFactory::create($this->player)->setPosition(1)->setScore(301);
         $game->addGamePlayer($seat);

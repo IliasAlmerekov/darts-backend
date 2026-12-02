@@ -7,7 +7,7 @@ namespace App\Tests\Http;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,7 +42,7 @@ final class CorsTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'cors', 'admin', ['ROLE_ADMIN']);
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus(GameStatus::Started);

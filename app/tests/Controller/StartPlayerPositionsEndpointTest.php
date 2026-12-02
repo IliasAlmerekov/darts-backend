@@ -9,7 +9,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -34,7 +34,7 @@ final class StartPlayerPositionsEndpointTest extends WebTestCase
         $admin = TestUserFactory::create($this->entityManager, 'startorder', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'startorder', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'startorder', 'second', ['ROLE_PLAYER']);
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setStatus(GameStatus::Lobby);
         $this->entityManager->persist($game);
         foreach ([1 => $this->first, 2 => $this->second] as $position => $user) {
             $seat = TestSeatFactory::create($user)->setPosition($position)->setScore(0)->setIsWinner(false);

@@ -14,7 +14,6 @@ use App\Repository\GamePlayersRepository;
 use App\Repository\GameRepository;
 use App\Service\Game\PlayerDisplayName;
 use App\Service\Game\TurnOrder;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use ReflectionProperty;
@@ -41,7 +40,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
         $bob = $this->user(' bob_'.$this->suffix.' ', '   ');
         $cy = $this->user('cy_'.$this->suffix, 'Cy');
 
-        $this->game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Finished)->setRound(1)->setWinner($ann);
+        $this->game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Finished)->setRound(1)->setWinner($ann);
         $this->entityManager->persist($this->game);
 
         // Bob's seat is created first, so it has the lower seat id but the higher user id.

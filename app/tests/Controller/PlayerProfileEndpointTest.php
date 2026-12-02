@@ -11,7 +11,6 @@ use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -376,7 +375,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
             $this->settle($game, new DateTimeImmutable(sprintf('2026-10-%02d 12:00:00', $day)), [[$player, 1, 0]]);
             $gameIdsByDay[$day] = $game->getGameId();
         }
-        $withoutFinishedAt = $this->createGame(GameStatus::Finished, [$player], new DateTime('2026-10-09'));
+        $withoutFinishedAt = $this->createGame(GameStatus::Finished, [$player], new DateTimeImmutable('2026-10-09'));
         $this->settle($withoutFinishedAt, null, [[$player, 1, 0]]);
         $client->loginUser($player);
 
@@ -743,11 +742,11 @@ final class PlayerProfileEndpointTest extends WebTestCase
     /**
      * @param list<User> $participants seated in this order
      */
-    private function createGame(GameStatus $status, array $participants, ?DateTime $date = null): Game
+    private function createGame(GameStatus $status, array $participants, ?DateTimeImmutable $date = null): Game
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
-            ->setDate($date ?? new DateTime())
+            ->setDate($date ?? new DateTimeImmutable())
             ->setStartScore(301)
             ->setStatus($status);
         $entityManager->persist($game);

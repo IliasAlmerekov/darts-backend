@@ -39,8 +39,8 @@ class Game
     #[ORM\ManyToOne]
     private ?User $winner = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?DateTime $date = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private ?DateTimeImmutable $date = null;
 
     #[ORM\Column(options: ['default' => 301])]
     private int $startScore = 301;
@@ -113,19 +113,19 @@ class Game
     }
 
     /**
-     * @return DateTime|null
+     * @return DateTimeImmutable|null
      */
-    public function getDate(): ?DateTime
+    public function getDate(): ?DateTimeImmutable
     {
         return $this->date;
     }
 
     /**
-     * @param DateTime $date
+     * @param DateTimeImmutable $date
      *
      * @return static
      */
-    public function setDate(DateTime $date): static
+    public function setDate(DateTimeImmutable $date): static
     {
         $this->date = $date;
 

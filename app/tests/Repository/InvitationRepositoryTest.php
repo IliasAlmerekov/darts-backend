@@ -7,7 +7,7 @@ namespace App\Tests\Repository;
 use App\Entity\Game;
 use App\Entity\Invitation;
 use App\Repository\InvitationRepository;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
@@ -58,7 +58,7 @@ final class InvitationRepositoryTest extends KernelTestCase
 
     private function createInvitation(): Invitation
     {
-        $game = new Game()->setDate(new DateTime());
+        $game = new Game()->setDate(new DateTimeImmutable());
         $this->entityManager->persist($game);
         $invitation = new Invitation()
             ->setUuid(Uuid::v4())

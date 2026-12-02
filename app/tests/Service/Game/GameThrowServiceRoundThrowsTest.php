@@ -14,7 +14,7 @@ use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameThrowServiceInterface;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -40,7 +40,7 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
         $admin = TestUserFactory::create($this->entityManager, 'round-throws', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($this->entityManager, 'round-throws', 'player', ['ROLE_PLAYER']);
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStatus(GameStatus::Started)
             ->setStartScore(self::START_SCORE)
             ->setRound(1);

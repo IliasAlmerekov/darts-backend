@@ -10,7 +10,7 @@ use App\Enum\GameStatus;
 use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -206,7 +206,7 @@ final class FinishingThrowEndpointTest extends WebTestCase
 
     private function createGame(int $firstScore, int $secondScore, GameStatus $status = GameStatus::Started): void
     {
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status)->setRound(1);
         $this->entityManager->persist($game);
         foreach ([[$this->first, $firstScore, 1], [$this->second, $secondScore, 2]] as [$user, $score, $position]) {
             $seat = TestSeatFactory::create($user)->setScore($score)->setPosition($position)->setIsWinner(false);

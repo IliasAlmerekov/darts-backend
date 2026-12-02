@@ -8,7 +8,7 @@ use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -26,7 +26,7 @@ final class BustMarkEndpointTest extends WebTestCase
         $this->client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($em, 'bustmark', 'admin', ['ROLE_ADMIN']);
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);
         $em->persist($game);
         foreach (['anna', 'boris', 'vika'] as $index => $name) {
             $player = TestUserFactory::create($em, 'bustmark', $name, ['ROLE_PLAYER']);

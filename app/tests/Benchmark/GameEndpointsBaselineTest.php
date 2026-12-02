@@ -333,7 +333,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
     private function createGame(EntityManagerInterface $entityManager, GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new \DateTime())
+            ->setDate(new \DateTimeImmutable())
             ->setStartScore(501)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus($status);

@@ -8,7 +8,7 @@ use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Service\Game\LockedGameTransactionInterface;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,7 +25,7 @@ final class LockedGameTransactionRetryTest extends KernelTestCase
         $container = static::getContainer();
         $entityManager = $container->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'lockedretry', 'admin', ['ROLE_ADMIN']);
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Lobby);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Lobby);
         $entityManager->persist($game);
         $entityManager->flush();
         $gameId = (int) $game->getGameId();

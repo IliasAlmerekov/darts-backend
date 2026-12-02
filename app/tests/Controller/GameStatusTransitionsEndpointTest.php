@@ -9,7 +9,6 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -203,7 +202,7 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, ?DateTimeImmutable $finishedAt = null): int
     {
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finishedAt);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finishedAt);
         $this->entityManager->persist($game);
         if (GameStatus::Finished === $status) {
             $game->setWinner($this->entityManager->getReference(User::class, $this->second->getId()));

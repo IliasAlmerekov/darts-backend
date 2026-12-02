@@ -46,7 +46,7 @@ final class RoundRepositoryTest extends KernelTestCase
     private function createGame(): Game
     {
         $game = new Game()
-            ->setDate(new \DateTime())
+            ->setDate(new \DateTimeImmutable())
             ->setStatus(GameStatus::Started);
 
         $this->entityManager->persist($game);

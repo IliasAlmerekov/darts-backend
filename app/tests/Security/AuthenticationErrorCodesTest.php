@@ -12,7 +12,7 @@ use App\Exception\Security\SecurityAccessDeniedException;
 use App\Exception\Security\UserNotAuthenticatedException;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -84,7 +84,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'authcodes', 'admin', ['ROLE_ADMIN']);
         $taken = TestUserFactory::create($entityManager, 'authcodes', 'taken', ['ROLE_PLAYER'])->setDisplayName('Alex');
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setStatus(GameStatus::Lobby)->setRound(1);
         $entityManager->persist($game);
         $seat = TestSeatFactory::create($taken)->setScore(301)->setPosition(1);
         $game->addGamePlayer($seat);
