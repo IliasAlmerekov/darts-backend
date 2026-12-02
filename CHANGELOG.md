@@ -101,6 +101,7 @@ und dieses Projekt hält sich an [Semantic Versioning](https://semver.org/spec/v
 - **Verschiedene Services**: Integration von `GameAccessService` in `GameAbortService`, `GameFinishService`, `GameRoomService`, `GameSettingsService`, `GameStartService`, `GameThrowService`, `RematchService` und `InvitationService` für Zugriffskontrollen vor Spielaktionen.
 
 ### Entfernt
+- **Service-Konfiguration**: Die 26 expliziten Aliase `App\...Interface: '@App\...'` in `app/config/services.yaml` entfallen. Autowiring löst jedes Interface weiter auf seine einzige Implementierung auf; kein Service ändert sich (#306)
 - **Code-Review**: CodeRabbit ist nicht mehr im Einsatz. `.coderabbit.yaml` entfällt, und `docs/agents/publishing.md` und `docs/agents/review.md` verlangen kein `@coderabbitai review` mehr (#319)
 - **Code-Stil**: PHPCS mit `phpcs.xml.dist`, `escapestudios/symfony2-coding-standard` und `micheh/phpcs-gitlab` entfällt (#313)
 - **Repositories**: `GameRepositoryInterface` und `RoundThrowsRepositoryInterface` deklarieren `createQueryBuilder()` nicht mehr, damit Abfragen hinter benannten Repository-Methoden bleiben. `findOneByGameId()` entfällt samt Test, weil Produktivcode es nicht aufrief. Keine HTTP-Antwort ändert sich (#268)
