@@ -25,8 +25,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  *
  * shortcut: validates with the default group; no endpoint sets validationGroups, add them
  * here when one does.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements EventSubscriberInterface
 {

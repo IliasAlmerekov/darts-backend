@@ -7,10 +7,10 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * The Public profile of a player: what every other player may see of their Profile.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerPublicProfileResponseDto
 {

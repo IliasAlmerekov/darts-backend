@@ -7,10 +7,10 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * The tablet game and the last finished game; each is null when there is none.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['game', 'lastFinishedGameId'])]
 final class TabletGameResponseDto

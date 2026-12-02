@@ -29,8 +29,6 @@ final class UsernameAlreadyTakenException extends ApiHttpException
 
     /**
      * @return string
-     *
-     * @psalm-suppress PossiblyUnusedMethod
      */
     public function getUsername(): string
     {

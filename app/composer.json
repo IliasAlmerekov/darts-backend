@@ -41,6 +41,7 @@
         "allow-plugins": {
             "cyclonedx/cyclonedx-php-composer": true,
             "php-http/discovery": true,
+            "phpstan/extension-installer": true,
             "symfony/flex": true,
             "symfony/runtime": true
         },
@@ -79,7 +80,10 @@
         ],
         "fix": "php-cs-fixer fix",
         "qa": [
-            "php-cs-fixer check --diff"
+            "php-cs-fixer check --diff",
+            "@php bin/console cache:warmup --env=dev",
+            "@php vendor/bin/phpstan clear-result-cache --quiet",
+            "@php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress"
         ]
     },
     "conflict": {
@@ -89,22 +93,35 @@
         "symfony": {
             "allow-contrib": false,
             "require": "8.1.*"
+        },
+        "phpstan/extension-installer": {
+            "ignore": [
+                "symplify/phpstan-rules"
+            ]
         }
     },
     "require-dev": {
         "cyclonedx/cyclonedx-php-composer": "^6.0",
         "dama/doctrine-test-bundle": "^8.4.1",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpstan/phpstan-symfony": "^2.1",
         "phpunit/php-code-coverage": "^12.5",
         "phpunit/phpunit": "^12.5.8",
-        "psalm/plugin-symfony": ">=5.3",
         "roave/security-advisories": "dev-latest",
+        "shipmonk/dead-code-detector": "^1.4",
         "symfony/browser-kit": "8.1.*",
         "symfony/css-selector": "8.1.*",
         "symfony/debug-bundle": "8.1.*",
+        "symfony/expression-language": "8.1.*",
         "symfony/maker-bundle": "^1.68.0",
         "symfony/stopwatch": "8.1.*",
         "symfony/web-profiler-bundle": "8.1.*",
-        "vimeo/psalm": "^6.13.1"
+        "symplify/phpstan-rules": "^14.19"
     }
 }

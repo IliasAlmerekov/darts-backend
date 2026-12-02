@@ -14,8 +14,6 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 /**
  * Decides the passport's remember-me badge after a successful login: on for players, off for everyone else.
  * A player login also purges expired tokens, because the app has no scheduler to do it.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final class RememberedLoginSubscriber implements EventSubscriberInterface
 {

@@ -21,8 +21,6 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Player-facing Profile: the logged-in player's own statistics and recent finished games, and
  * the Public profile of any registered player (docs/adr/0010-players-read-public-profiles.md).
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 #[OA\Tag(name: 'Player')]
 final class PlayerProfileController extends AbstractController

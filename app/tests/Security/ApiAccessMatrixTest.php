@@ -32,7 +32,7 @@ use Symfony\Component\Uid\Uuid;
  * invitation processing is for players, and everything else under /api is for the admin
  * account on the shared tablet.
  *
- * @psalm-type MatrixEntry = array{route: string, method: string, access: string, parameters: array<string, string>, body: string, state: string, payload: array<string, mixed>, query: array<string, string>, expected: int|array<string, int>, knownIssue: string|null}
+ * @phpstan-type MatrixEntry = array{route: string, method: string, access: string, parameters: array<string, string>, body: string, state: string, payload: array<string, mixed>, query: array<string, string>, expected: int|array<string, int>, knownIssue: string|null}
  */
 final class ApiAccessMatrixTest extends WebTestCase
 {

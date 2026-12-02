@@ -22,8 +22,6 @@ use Symfony\Component\Security\Http\RememberMe\ResponseListener;
  * Symfony only refreshes the token when the remember-me authenticator restores a login.
  * A player whose session stays alive would otherwise never move `lastUsed` forward, and
  * would be logged out 7 days after the last restored login instead of the last visit.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
 {

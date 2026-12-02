@@ -7,9 +7,9 @@ namespace App\Dto;
 /**
  * Response DTO for finished games overview.
  *
- * @psalm-type GameOverviewItems = list<GameOverviewItemDto>
+ * @phpstan-type GameOverviewItems = list<GameOverviewItemDto>
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class GameOverviewResponseDto
 {

@@ -14,8 +14,6 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 interface UserRepositoryInterface extends PasswordUpgraderInterface
 {
     /**
-     * @psalm-suppress PossiblyUnusedMethod
-     *
      * @param mixed $id
      *
      * @return User|object|null

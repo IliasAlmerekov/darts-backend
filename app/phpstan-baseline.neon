@@ -1,0 +1,3745 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Controller/GameStatsController.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 2
+			path: src/Controller/GameStatsController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/Controller/SecurityController.php
+
+		-
+			message: '#^Parameter \#1 \$datetime of class DateTimeImmutable constructor expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Dto/GameFinishDto.php
+
+		-
+			message: '#^Property App\\Dto\\GameFinishDto\:\:\$finishedAt is never read$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: src/Dto/GameFinishDto.php
+
+		-
+			message: '#^Unused App\\Dto\\GameFinishDto\:\:fromArray$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Dto/GameFinishDto.php
+
+		-
+			message: '#^@readonly property cannot have a default value\.$#'
+			identifier: property.readOnlyByPhpDocDefaultValue
+			count: 1
+			path: src/Dto/GameResponseDto.php
+
+		-
+			message: '#^Method App\\Dto\\GameResponseDto\:\:__construct\(\) has parameter \$settings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Dto/GameResponseDto.php
+
+		-
+			message: '#^@readonly property cannot have a default value\.$#'
+			identifier: property.readOnlyByPhpDocDefaultValue
+			count: 4
+			path: src/Dto/StartGameRequest.php
+
+		-
+			message: '#^@readonly property cannot have a default value\.$#'
+			identifier: property.readOnlyByPhpDocDefaultValue
+			count: 4
+			path: src/Dto/ThrowRequest.php
+
+		-
+			message: '#^Cannot call method getScore\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Cannot call method isWinner\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Cannot call method setIsWinner\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Cannot call method setPlacement\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: GameRepository\:\:class\)
+				This class represents a game\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Property App\\Entity\\Game\:\:\$date type mapping mismatch\: property can contain DateTime\|null but database expects DateTimeInterface\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Property App\\Entity\\Game\:\:\$gamePlayers type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\GamePlayers\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Property App\\Entity\\Game\:\:\$gamePlayers with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Property App\\Entity\\Game\:\:\$rounds type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\Round\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Property App\\Entity\\Game\:\:\$rounds with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Unused App\\Entity\\Game\:\:getDate$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '#^Unused App\\Entity\\Game\:\:removeGamePlayer$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Game.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: GamePlayersRepository\:\:class\)
+				This class represents the association between a Game and its Players\.\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/GamePlayers.php
+
+		-
+			message: '#^Property App\\Entity\\GamePlayers\:\:\$displayNameSnapshot type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/GamePlayers.php
+
+		-
+			message: '#^Property App\\Entity\\GamePlayers\:\:\$game type mapping mismatch\: property can contain App\\Entity\\Game\|null but database expects App\\Entity\\Game\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/GamePlayers.php
+
+		-
+			message: '#^Property App\\Entity\\GamePlayers\:\:\$player type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/GamePlayers.php
+
+		-
+			message: '#^Unused App\\Entity\\GamePlayers\:\:setGamePlayerId$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/GamePlayers.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: InvitationRepository\:\:class\)
+				This class represents an invitation to join a game\.\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/Invitation.php
+
+		-
+			message: '#^Property App\\Entity\\Invitation\:\:\$game type mapping mismatch\: property can contain App\\Entity\\Game\|null but database expects App\\Entity\\Game\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Invitation.php
+
+		-
+			message: '#^Property App\\Entity\\Invitation\:\:\$uuid type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Invitation.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: RoundRepository\:\:class\)
+				This class represents a round of a game\.\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$finishedAt type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeImmutable\|null\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$game type mapping mismatch\: property can contain App\\Entity\\Game\|null but database expects App\\Entity\\Game\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$roundNumber type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$roundThrows type mapping mismatch\: property can contain Doctrine\\Common\\Collections\\Collection but database expects Doctrine\\Common\\Collections\\Collection&iterable\<App\\Entity\\RoundThrows\>\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$roundThrows with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Property App\\Entity\\Round\:\:\$startedAt type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeImmutable\|null\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Unused App\\Entity\\Round\:\:getRoundId$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Unused App\\Entity\\Round\:\:getStartedAt$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Unused App\\Entity\\Round\:\:removeRoundThrow$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '#^Unused App\\Entity\\Round\:\:setRoundId$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Entity/Round.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: RoundThrowsRepository\:\:class\)
+				This class represents a round throw\.\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$game type mapping mismatch\: property can contain App\\Entity\\Game\|null but database expects App\\Entity\\Game\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$player type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$round type mapping mismatch\: property can contain App\\Entity\\Round\|null but database expects App\\Entity\\Round\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$score type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$throwNumber type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$timestamp type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeImmutable\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Property App\\Entity\\RoundThrows\:\:\$value type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/RoundThrows.php
+
+		-
+			message: '#^Method App\\Entity\\User\:\:__serialize\(\) should return array\<string, mixed\> but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '''
+				#^PHPDoc tag @ORM\\Entity has invalid value \(\(repositoryClass\: UserRepository\:\:class\)
+				This class represents a registered user\.\)\: Unexpected token "\:", expected '\)' at offset 34 on line 2$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$displayName type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$email type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$password type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$username type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Method App\\EventSubscriber\\ApiViewSubscriber\:\:resolveRequestScopedHeaders\(\) should return array\<string, string\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/EventSubscriber/ApiViewSubscriber.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: src/Http/ViolationCode.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, int\|false given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/Logging/RequestProcessor.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 7
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GamePlayersRepository\:\:findGameStatePlayersByGameId\(\) should return array\<int, array\{playerId\: int, name\: string, position\: int\|null, placement\: int\|null, score\: int\|null, isGuest\: bool\}\> but returns array\<array\{playerId\: int, name\: string, position\: int\|null, placement\: int\|null, score\: int\|null, isGuest\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GamePlayersRepository\:\:findPlayersWithUserInfo\(\) should return array\<int, array\{id\: int\|null, name\: string\|null, position\: int\|null, placement\: int\|null, isGuest\: bool\}\> but returns array\<array\{id\: int\|null, name\: mixed, position\: int\|null, placement\: int\|null, isGuest\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{id\: int\|null, name\: mixed, position\: int\|null, placement\: int\|null, isGuest\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{playerId\: int, name\: string, position\: int\|null, placement\: int\|null, score\: int\|null, isGuest\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/GamePlayersRepository.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 8
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GameRepository\:\:findFinishedOverview\(\) should return list\<array\{id\: int, date\: DateTimeImmutable\|null, finishedAt\: DateTimeImmutable\|null, playersCount\: int, winnerName\: string\|null, winnerId\: int\|null, winnerRounds\: int\}\> but returns non\-empty\-list\<array\{id\: int, date\: mixed, finishedAt\: mixed, playersCount\: int, winnerName\: string\|null, winnerId\: int\|null, winnerRounds\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GameRepository\:\:findOneByGameIdWithSeatsForUpdate\(\) should return App\\Entity\\Game\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GameRepository\:\:findOpenLobby\(\) should return App\\Entity\\Game\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GameRepository\:\:findOpenLobbyForShare\(\) should return App\\Entity\\Game\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/GameRepository.php
+
+		-
+			message: '#^Unused App\\Repository\\GameRepositoryInterface\:\:findFinished$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Repository/GameRepositoryInterface.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 6
+			path: src/Repository/PlayerStatisticsRepository.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Repository/PlayerStatisticsRepository.php
+
+		-
+			message: '#^Unused App\\Repository\\RoundRepositoryInterface\:\:findBy$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Repository/RoundRepositoryInterface.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 9
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Method App\\Repository\\RoundThrowsRepository\:\:findEntityLatestForGame\(\) should return App\\Entity\\RoundThrows\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Method App\\Repository\\RoundThrowsRepository\:\:findLatestForGameAndPlayer\(\) should return App\\Entity\\RoundThrows\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Method App\\Repository\\RoundThrowsRepository\:\:findLatestForGameAndPlayerBeforeThrow\(\) should return App\\Entity\\RoundThrows\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Method App\\Repository\\RoundThrowsRepository\:\:getRoundAveragesForGame\(\) should return array\<int, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method App\\Repository\\RoundThrowsRepository\:\:normalizeGameStateThrowRows\(\) expects array\<int, array\<string, mixed\>\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Repository/RoundThrowsRepository.php
+
+		-
+			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:findByGameIdOrdered$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Repository/RoundThrowsRepositoryInterface.php
+
+		-
+			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:findOneBy$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Repository/RoundThrowsRepositoryInterface.php
+
+		-
+			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:getRoundAveragesForGame$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Repository/RoundThrowsRepositoryInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Method App\\Repository\\UserRepository\:\:findByIds\(\) has parameter \$ids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/UserRepository.php
+
+		-
+			message: '#^Cannot access offset ''placement'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Cannot access offset ''position'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Cannot access offset ''roundAverage'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Cannot access offset ''roundsPlayed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Cannot access offset ''username'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Method App\\Service\\Game\\GameFinishService\:\:createFinishedPlayerDtos\(\) has parameter \$finishedPlayers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$placement of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$playerId of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$position of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$roundAverage of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects float, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$roundsPlayed of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Parameter \$username of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>turns" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Service/Game/GameFinishService.php
+
+		-
+			message: '#^Unused App\\Service\\Game\\GameFinishServiceInterface\:\:buildFinishedPlayersList$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Service/Game/GameFinishServiceInterface.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between false and array\{playerId\: int, roundNumber\: int, throwNumber\: int, value\: int, isDouble\: bool, isTriple\: bool, isBust\: bool\} will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Service/Game/GameStateReader.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 1
+			path: src/Service/Game/GameStatisticsService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: src/Service/Game/GameStatisticsService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Service/Game/GameStatisticsService.php
+
+		-
+			message: '#^Parameter \#2 \$snapshot of static method App\\Service\\Game\\TurnOrder\:\:activePlayerId\(\) expects array\<int, array\<string, bool\|int\|null\>\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameThrowService.php
+
+		-
+			message: '#^Parameter \#2 \$snapshot of static method App\\Service\\Game\\TurnOrder\:\:isRoundComplete\(\) expects array\<int, array\<string, bool\|int\|null\>\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Game/GameThrowService.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: src/Service/Game/ParticipantResult.php
+
+		-
+			message: '#^Method App\\Service\\Game\\RematchService\:\:createRematch\(\) has Doctrine\\ORM\\Exception\\ORMException in PHPDoc @throws tag but it''s not thrown\.$#'
+			identifier: throws.unusedType
+			count: 1
+			path: src/Service/Game/RematchService.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, App\\Entity\\RoundThrows\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: src/Service/Game/UndoThrowService.php
+
+		-
+			message: '#^Property App\\Service\\Invitation\\InvitationService\:\:\$userRepository is never read$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: src/Service/Invitation/InvitationService.php
+
+		-
+			message: '#^Property App\\Service\\Invitation\\InvitationService\:\:\$userRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Service/Invitation/InvitationService.php
+
+		-
+			message: '#^Unused App\\Service\\Invitation\\InvitationServiceInterface\:\:getUsersForGame$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Service/Invitation/InvitationServiceInterface.php
+
+		-
+			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Service/Player/PlayerManagementService.php
+
+		-
+			message: '#^Cannot access offset ''position'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Service/Player/PlayerManagementService.php
+
+		-
+			message: '#^Method App\\Service\\Player\\PlayerManagementService\:\:updatePlayerPositions\(\) has parameter \$positions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/Player/PlayerManagementService.php
+
+		-
+			message: '#^Method App\\Service\\Player\\PlayerManagementServiceInterface\:\:updatePlayerPositions\(\) has parameter \$positions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/Player/PlayerManagementServiceInterface.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>gamesPlayed" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Service/Player/PlayerProfileService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>hits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Service/Player/PlayerThrowStatistics.php
+
+		-
+			message: '#^Binary operation "\+" between float\|string and 1\.0 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Service/Sse/SseStreamService.php
+
+		-
+			message: '#^Binary operation "\+" between float\|string and 15\.0 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Service/Sse/SseStreamService.php
+
+		-
+			message: '#^Binary operation "\+" between float\|string and float results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Service/Sse/SseStreamService.php
+
+		-
+			message: '#^Access to an undefined property DOMNameSpaceNode\|DOMNode\:\:\$textContent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Benchmark/BenchmarkGroupExclusionTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDuration\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getQueryCount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getTime\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Method App\\Tests\\Benchmark\\GameEndpointsBaselineTest\:\:measureRequest\(\) should return array\{sqlCount\: int, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float\} but returns array\{sqlCount\: mixed, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$players$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^PHPDoc tag @var with type object is not subtype of native type Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\.$#'
+			identifier: varTag.nativeType
+			count: 2
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<float\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function min expects non\-empty\-array, list\<float\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/GameEndpointsBaselineTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDuration\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getQueryCount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getTime\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Method App\\Tests\\Benchmark\\GameSettingsReadBaselineTest\:\:measureRequest\(\) should return array\{sqlCount\: int, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float, payloadBytes\: int\} but returns array\{sqlCount\: mixed, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float, payloadBytes\: int\<0, max\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^PHPDoc tag @var with type object is not subtype of native type Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\.$#'
+			identifier: varTag.nativeType
+			count: 2
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<float\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function min expects non\-empty\-array, list\<float\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/GameSettingsReadBaselineTest.php
+
+		-
+			message: '#^Cannot access offset ''mostHitSegment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Cannot access offset ''stats'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \$directory of function rmdir expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Property App\\Tests\\Benchmark\\PlayerProfileMemoryBaselineTest\:\:\$server \(resource\|null\) does not accept resource\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: tests/Benchmark/PlayerProfileMemoryBaselineTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Monolog\\\\Logger'' and Monolog\\Logger will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''\$ref'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/invite/create/\{id\}''\|''/api/room/\{id\}/guest''\|''/api/room/\{id\}/positions'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''200'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''GuestPlayerDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''GuestPlayerResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''InvitationResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''application/json'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''content'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''gameId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''invitationLink'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''items'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''nullable'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''player'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''properties'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 5
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''required'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''responses'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''schema'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''schemas'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''username'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''users'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of static method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ApiContractEndpointTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''changedPlayers'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''isBust'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''players'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''undoneThrow'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\BustMarkEndpointTest\:\:throwDart\(\) should return array\<string, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$ack of method App\\Tests\\Controller\\BustMarkEndpointTest\:\:assertMark\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/BustMarkEndpointTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/ConcurrentChangeEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''error'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: tests/Controller/ErrorControllerTest.php
+
+		-
+			message: '#^Cannot access offset ''message'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/ErrorControllerTest.php
+
+		-
+			message: '#^You should use assertFalse\(\) instead of assertSame\(\) when expecting "false"$#'
+			identifier: phpunit.assertFalse
+			count: 1
+			path: tests/Controller/ErrorControllerTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/FinishingThrowEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Controller/FinishingThrowEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\FinishingThrowEndpointTest\:\:decodeResponse\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/FinishingThrowEndpointTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSummaryResponseDto'' and App\\Dto\\GameSummaryResponseDto will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/Controller/GameLifecycleControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\HttpFoundation\\\\Response'' and Symfony\\Component\\HttpFoundation\\Response will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/GameLifecycleControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 4
+			path: tests/Controller/GameLifecycleControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 15
+			path: tests/Controller/GameLifecycleControllerTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 13
+			path: tests/Controller/GameLifecycleControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameRoomControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameRoomControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:identicalTo\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameRoomControllerTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$doubleOut is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$startScore is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSettingsResponseDto'' and App\\Dto\\GameSettingsResponseDto will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 4
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertFalse\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 6
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 4
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 4
+			path: tests/Controller/GameSettingsControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\GameStartResponseEndpointTest\:\:decode\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/GameStartResponseEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/GameStartResponseEndpointTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameOverviewResponseDto'' and App\\Dto\\GameOverviewResponseDto will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/GameStatsControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\PlayerStatsResponseDto'' and App\\Dto\\PlayerStatsResponseDto will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/GameStatsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameStatsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/GameStatsControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 5
+			path: tests/Controller/GameStatsControllerTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Controller/GameStatusTransitionsEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: tests/Controller/GameStatusTransitionsEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\GameStatusTransitionsEndpointTest\:\:decodeResponse\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/GameStatusTransitionsEndpointTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\UndoAckDto'' and App\\Dto\\UndoAckDto will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/GameThrowControllerTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\ThrowAckDto'' and App\\Dto\\ThrowAckDto will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/GameThrowControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameThrowControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/GameThrowControllerTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 1
+			path: tests/Controller/GameThrowControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/InvitationControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/InvitationControllerTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 6
+			path: tests/Controller/InvitationControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$options \(array\<string, mixed\>\) of method App\\Tests\\Controller\\LegacyThrowRoutesEndpointTest\:\:createKernel\(\) should be contravariant with parameter \$options \(array\) of method Symfony\\Bundle\\FrameworkBundle\\Test\\KernelTestCase\:\:createKernel\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: tests/Controller/LegacyThrowRoutesEndpointTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Monolog\\\\Logger'' and Monolog\\Logger will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''sql'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Cannot call method getCollector\(\) on Symfony\\Component\\HttpKernel\\Profiler\\Profile\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Controller/LobbySeatsEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''success'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/LoginSuccessInvitationEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\LoginSuccessInvitationEndpointTest\:\:decodeLoginSuccess\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/LoginSuccessInvitationEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$needle of static method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/LoginSuccessInvitationEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/LoginSuccessInvitationEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\LoginSuccessRedirectEndpointTest\:\:decodeLoginSuccess\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/LoginSuccessRedirectEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$game of method App\\Entity\\Invitation\:\:setGame\(\) expects App\\Entity\\Game, App\\Entity\\Game\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/LoginSuccessRedirectEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$url of function parse_url expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Controller/LoginSuccessRedirectEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/OneStartedGameEndpointTest.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: tests/Controller/OneStartedGameEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/OneStartedGameEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/OpenLobbyEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\|null\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Controller/OpenLobbyEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$player of static method App\\Tests\\Support\\TestSeatFactory\:\:create\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/OpenLobbyEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/OutRuleEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: tests/Controller/PlacementApartFromPositionEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlacementApartFromPositionEndpointTest\:\:placements\(\) should return array\<string, int\|null\> but returns array\<string, bool\|int\|null\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlacementApartFromPositionEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlacementApartFromPositionEndpointTest\:\:positions\(\) should return array\<string, int\|null\> but returns array\<string, bool\|int\|null\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlacementApartFromPositionEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlacementApartFromPositionEndpointTest\:\:winnerFlags\(\) should return array\<string, bool\|null\> but returns array\<string, bool\|int\|null\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlacementApartFromPositionEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''GameSummaryFinishedPlayerDto''\|''GuestPlayerDto''\|''PlayerResponseDto''\|''ScoreboardPlayerDeltaDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''nullable'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''properties'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''schemas'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/PlacementApiContractEndpointTest.php
+
+		-
+			message: '#^Property App\\Tests\\Controller\\PlayerAvatarEndpointTest\:\:\$originalEnv \(string\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Controller/PlayerAvatarEndpointTest.php
+
+		-
+			message: '#^Property App\\Tests\\Controller\\PlayerAvatarEndpointTest\:\:\$originalServer \(string\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Controller/PlayerAvatarEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlayerCurrentGameEndpointTest\:\:getCurrentGame\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlayerCurrentGameEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlayerGameSeatEndpointTest\:\:getSeat\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlayerGameSeatEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''favoriteDoubles'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''finishedAt'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''gamesPlayed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''highestFinish'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''hitDistribution'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''hitDistributionByOutRule'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''mostHitSegment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''placement'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''roundAverage'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''scoreAverage'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''winRate'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''wins'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot access offset 3 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Cannot call method getCollector\(\) on Symfony\\Component\\HttpKernel\\Profiler\\Profile\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlayerProfileEndpointTest\:\:getProfile\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\PlayerProfileEndpointTest\:\:getPublicProfile\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_intersect_key expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, Closure\(array\)\: bool given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/PlayerProfileEndpointTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Controller/PlayerStatsSortEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/PlayerStatsSortEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/PlayerStatsSortEndpointTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/ReadinessEndpointTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/RegistrationControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/RegistrationControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:identicalTo\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/RegistrationControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Controller/RegistrationControllerTest.php
+
+		-
+			message: '#^Cannot access offset ''email'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''error'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''gameId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''message'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''redirect'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''registeredAt'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''success'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\RegistrationEndpointTest\:\:loginRedirect\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{mixed, mixed, mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$payload of method App\\Tests\\Controller\\RegistrationEndpointTest\:\:assertValidationFailed\(\) expects array\<mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$url of function parse_url expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$trustedHeaderSet of static method Symfony\\Component\\HttpFoundation\\Request\:\:setTrustedProxies\(\) expects int\<0, 63\>, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RegistrationEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/RematchSeatOrderEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/RematchSeatOrderEndpointTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\Game'' and App\\Entity\\Game will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/RematchStartEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\RequestValidationPayloadCodeEndpointTest\:\:createKernel\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Controller/RequestValidationPayloadCodeEndpointTest.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: tests/Controller/RoomStreamEndpointTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 4
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 1
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\SecurityControllerTest\:\:createUserMock\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Part \$service \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 2
+			path: tests/Controller/SecurityControllerTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Controller/StartPlayerPositionsEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Controller/StartPlayerPositionsEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{field\: mixed, code\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/StartSettingsKeysEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/StartSettingsKeysEndpointTest.php
+
+		-
+			message: '#^Cannot call method getCollector\(\) on Symfony\\Component\\HttpKernel\\Profiler\\Profile\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Controller/TabletGameEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\TabletGameEndpointTest\:\:getTabletGame\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/TabletGameEndpointTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 3
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''roundAverage'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 5
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''roundsPlayed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''scoreAverage'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Method App\\Tests\\Controller\\ThreeDartAverageEndpointTest\:\:statsRow\(\) should return array\<mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{mixed, mixed, mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, Closure\(array\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 2
+			path: tests/Controller/ThreeDartAverageEndpointTest.php
+
+		-
+			message: '#^Cannot call method getCollector\(\) on Symfony\\Component\\HttpKernel\\Profiler\\Profile\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Controller/TurnPointsEndpointTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Controller/UndoRoundBoundaryEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$string1 of function strcmp expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/UnknownRequestKeysEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort expects callable\(mixed, mixed\)\: int, Closure\(array, array\)\: int\<\-1, 1\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/UnknownRequestKeysEndpointTest.php
+
+		-
+			message: '#^Parameter \#2 \$string2 of function strcmp expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Controller/UnknownRequestKeysEndpointTest.php
+
+		-
+			message: '#^Parameter \$playerIds of class App\\Dto\\RoomCreateRequest constructor expects list\<int\>\|null, array\{1, 1, \-2, ''x''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Dto/RoomCreateRequestValidationTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 3
+			path: tests/EventSubscriber/ApiViewSubscriberTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 8
+			path: tests/EventSubscriber/ApiViewSubscriberTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/EventSubscriber/ApiViewSubscriberTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 4
+			path: tests/EventSubscriber/ApiViewSubscriberTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 5
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''null'', array\{\}\|array\{''integer''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''null'', array\{\}\|array\{''string''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 62 and array\{''S1'', ''D1'', ''T1'', ''S2'', ''D2'', ''T2'', ''S3'', ''D3'', \.\.\.\} will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\Routing\\\\RouterInterface'' and Symfony\\Bundle\\FrameworkBundle\\Routing\\Router will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''\$ref'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 23
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/settings''\|''/api/game/\{gameId\}/rematch/start''\|''/api/games/\{gameId\}''\|''/api/games/\{gameId\}/finished'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/\{gameId\}/abort''\|''/api/game/\{gameId\}/finish''\|''/api/game/\{gameId\}/reopen''\|''/api/game/\{gameId\}/settings''\|''/api/game/\{gameId\}/start''\|''/api/game/\{gameId\}/throw/delta''\|''/api/invite/create/\{id\}''\|''/api/login''\|''/api/login/success''\|''/api/register''\|''/api/room/create''\|''/api/room/\{id\}''\|''/api/room/\{id\}/guest''\|''/api/room/\{id\}/positions''\|''/api/room/\{id\}/rematch'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/\{gameId\}/abort''\|''/api/game/\{gameId\}/finish''\|''/api/game/\{gameId\}/throw/delta'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/\{gameId\}/finished'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/\{gameId\}/settings'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/game/\{gameId\}/start'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/invite/create/\{id\}'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/login'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/login/success'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/logout'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/player/current\-game'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/player/games/\{gameId\}/seat'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/player/profile'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/player/\{id\}/avatar'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/player/\{id\}/profile'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/register'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/room/create'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/room/create''\|''/api/room/\{id\}/rematch'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/room/\{id\}'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/room/\{id\}/guest'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''/api/room/\{id\}/rematch'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''200'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 7
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''201'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''204'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''400'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''401'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''401''\|''429'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''403'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''404'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''409'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''409''\|''429'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''422'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''ApiError'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''CurrentGameResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''GameResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''GameSeatResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileDoubleDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileFieldHitsDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileFinishDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileGameDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileHitDistributionByOutRuleDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileMostHitSegmentDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileParticipantDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerProfileStatsDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''PlayerPublicProfileResponseDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''RegistrationRequest'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''RequestValidationFailed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''RoomCreateRequest'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''StartGameRequest'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''ThrowAckDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''UndoAckDto'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''_csrf_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''aborted'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''anyOf'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''application/json'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 24
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''application/x\-www\-form\-urlencoded'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''checkoutAttempts''\|''checkoutHits''\|''checkoutRate''\|''favoriteDoubles''\|''highestFinish''\|''hitDistribution''\|''mostHitSegment''\|''winRate''\|''wins'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''code'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''content'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 26
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''delete'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''delete''\|''get''\|''patch''\|''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''delete''\|''patch''\|''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''deprecated'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''description'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 26
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''double'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''email'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''enum'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 12
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''error'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''example'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''examples'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''favoriteDoubles'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''field'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''finished'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''gameId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 5
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''get'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 9
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''get''\|''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''headers'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''highestFinish'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''hitDistribution'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''hitDistributionByOutRule'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''items'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''lobby'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''maxItems'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''message'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''minItems'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''minLength'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''mostHitSegment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''none'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''nullable'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 5
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''parameters'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''participants'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''plainPassword'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 21
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''previousGameId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''properties'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 38
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''registeredAt'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''removed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''requestBody'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''required'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 11
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''responses'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 40
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''schema'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 23
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''schemas'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 14
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''seated'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''segment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''stats'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''status'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 7
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''tags'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 9
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''value'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset ''violations'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset non\-falsy\-string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot access offset string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 6
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Method App\\Tests\\Http\\OpenApiDocumentTest\:\:createKernel\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Method App\\Tests\\Http\\OpenApiDocumentTest\:\:document\(\) should return array\<string, mixed\> but returns array\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Method App\\Tests\\Http\\OpenApiDocumentTest\:\:operations\(\) should return list\<array\{string, string, array\<string, mixed\>\}\> but returns list\<array\{string, string, non\-empty\-array\<mixed, mixed\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Method App\\Tests\\Http\\OpenApiDocumentTest\:\:routeFor\(\) should return array\{name\: string, methods\: list\<string\>, controller\: string\}\|null but returns array\{name\: string, methods\: array\<string\>, controller\: string\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 14
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function substr expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 13
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, Closure\(array\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 20
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$property of method App\\Tests\\Http\\OpenApiDocumentTest\:\:assertNullableReference\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of static method PHPUnit\\Framework\\Assert\:\:assertDoesNotMatchRegularExpression\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Parameter \#3 \$message of static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Property App\\Tests\\Http\\OpenApiDocumentTest\:\:\$document \(array\<string, mixed\>\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Http/OpenApiDocumentTest.php
+
+		-
+			message: '#^Assign to protected\(set\) property App\\Http\\Pagination\:\:\$limit\.$#'
+			identifier: assign.propertyProtectedSet
+			count: 1
+			path: tests/Http/PaginationTest.php
+
+		-
+			message: '#^Parameter \#1 \$violation of static method App\\Http\\ViolationCode\:\:of\(\) expects Symfony\\Component\\Validator\\ConstraintViolationInterface, Symfony\\Component\\Validator\\ConstraintViolationInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/ViolationCodeTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$playerId is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 2
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$value is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 2
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 6
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Dead catch \- App\\Exception\\Game\\GameNotNewestException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Dead catch \- App\\Exception\\Game\\SeatsNotEditableException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 8
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^PHPDoc tag @var with type Doctrine\\ORM\\EntityManagerInterface is not subtype of type Doctrine\\ORM\\EntityManager\.$#'
+			identifier: varTag.type
+			count: 2
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: tests/Repository/ConcurrentSeatingTest.php
+
+		-
+			message: '#^Anonymous function should return int but returns int\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\GamePlayersRepository\:\:existsNameInGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\GamePlayersRepository\:\:findByGameId\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\GamePlayersRepository\:\:findGameStatePlayersByGameId\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\GamePlayersRepository\:\:findPlayersWithUserInfo\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\GamePlayersRepository\:\:isPlayerInGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Parameter \#2 \$playerId of method App\\Repository\\GamePlayersRepository\:\:isPlayerInGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Repository/GamePlayersRepositoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/GameTypeMigrationTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: tests/Repository/GameTypeMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/IrreversibleStatusMigrationTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method listTableNames\(\) of class Doctrine\\DBAL\\Schema\\AbstractSchemaManager\:
+				Use \{@see introspectTableNames\(\)\} instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: tests/Repository/MessengerMessagesMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/MessengerMessagesMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/OpenLobbyMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/OutRuleMigrationTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Repository/OutRuleMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/PlacementMigrationTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Repository/PlacementMigrationTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/PlacementMigrationTest.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 6
+			path: tests/Repository/PlayerStatisticsRepositoryTest.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 3
+			path: tests/Repository/PlayerStatisticsRepositoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/RegistrationDateMigrationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/RoundInvitationKeysTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: tests/Repository/RoundInvitationKeysTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Repository/RoundInvitationKeysTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, int\=\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundInvitationKeysTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundRepository\:\:existsForGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Repository/RoundRepositoryTest.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findByGameIdOrdered\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findCurrentRoundStateSnapshot\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findEntityLatestForGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findLatestForGameAndPlayer\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findRoundHistoryForGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:getRoundAveragesForGame\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Parameter \#2 \$playerId of method App\\Repository\\RoundThrowsRepository\:\:findLatestForGameAndPlayer\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/RoundThrowsRepositoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Repository/UniqueSeatTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, int\=\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/UniqueSeatTest.php
+
+		-
+			message: '#^Anonymous function should return int but returns int\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Repository/UserRepositoryTest.php
+
+		-
+			message: '#^Cannot use \+\+ on mixed\.$#'
+			identifier: postInc.type
+			count: 1
+			path: tests/Repository/UserRepositoryTest.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Repository/UserRepositoryTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method listTableNames\(\) of class Doctrine\\DBAL\\Schema\\AbstractSchemaManager\:
+				Use \{@see introspectTableNames\(\)\} instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Security/ApiAccessMatrixTest.php
+
+		-
+			message: '#^Parameter \#5 \$payload of method App\\Tests\\Security\\ApiAccessMatrixTest\:\:sendRequest\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Security/ApiAccessMatrixTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Security/ApiAuthenticationEntryPointTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:anything\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 3
+			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 3
+			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 12
+			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 7
+			path: tests/Security/ApiAuthenticationSuccessHandlerTest.php
+
+		-
+			message: '#^Cannot access offset ''access_control'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Cannot access offset ''path'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Cannot access offset ''roles'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Cannot access offset ''security'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Parameter \#1 \$options \(array\<string, mixed\>\) of method App\\Tests\\Security\\ApiDocExposureTest\:\:createKernel\(\) should be contravariant with parameter \$options \(array\) of method Symfony\\Bundle\\FrameworkBundle\\Test\\KernelTestCase\:\:createKernel\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: tests/Security/ApiDocExposureTest.php
+
+		-
+			message: '#^Method App\\Tests\\Security\\AuthenticationErrorCodesTest\:\:body\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Security/AuthenticationErrorCodesTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Monolog\\\\Logger'' and Monolog\\Logger will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Security/LoginLoggerWiringTest.php
+
+		-
+			message: '#^Method App\\Tests\\Security\\PublicProfileRuleAnchorTest\:\:createKernel\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Security/PublicProfileRuleAnchorTest.php
+
+		-
+			message: '#^Method App\\Tests\\Security\\ReadyRuleAnchorTest\:\:createKernel\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Security/ReadyRuleAnchorTest.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' UTC'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Security/RememberedLoginTest.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/RememberedLoginTest.php
+
+		-
+			message: '#^Cannot access offset ''success'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Security/RememberedLoginTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Security/RememberedLoginTest.php
+
+		-
+			message: '#^Parameter \#2 \$fields of static method App\\Tests\\Support\\SameOriginLogin\:\:postFields\(\) expects array\<string, string\>, array\<string, string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Security/RememberedLoginTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSummaryResponseDto'' and App\\Dto\\GameSummaryResponseDto will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 2
+			path: tests/Service/Game/GameFinishServiceTest.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Dto\\GameSummaryWinnerDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/Service/Game/GameFinishServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 7
+			path: tests/Service/Game/GameReopenServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Service/Game/GameRoomServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$doubleOut is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 3
+			path: tests/Service/Game/GameSettingsServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$startScore is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 5
+			path: tests/Service/Game/GameSettingsServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$tripleOut is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 3
+			path: tests/Service/Game/GameSettingsServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 5
+			path: tests/Service/Game/GameSettingsServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\StartGameRequest\:\:\$doubleOut is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\StartGameRequest\:\:\$playerPositions is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\StartGameRequest\:\:\$startScore is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\StartGameRequest\:\:\$tripleOut is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^Cannot call method getRoundNumber\(\) on App\\Entity\\Round\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 6
+			path: tests/Service/Game/GameStartServiceTest.php
+
+		-
+			message: '#^Cannot call method setPlacement\(\) on App\\Entity\\GamePlayers\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/Game/GameStateVersionServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Service/Game/GameStateVersionServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$playerId is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameThrowServiceRoundThrowsTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$value is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 1
+			path: tests/Service/Game/GameThrowServiceRoundThrowsTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Service/Game/GameThrowServiceRoundThrowsTest.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Dto\\ThrowDeltaDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: tests/Service/Game/GameThrowServiceRoundThrowsTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$isDouble is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 10
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$isTriple is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 10
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$playerId is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 17
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^@readonly property App\\Dto\\ThrowRequest\:\:\$value is assigned outside of its declaring class\.$#'
+			identifier: property.readOnlyByPhpDocAssignOutOfClass
+			count: 17
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getScore\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getThrowNumber\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getValue\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isBust\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\RoundThrows will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with false and ''Expected game…'' will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 72
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
+			identifier: doctrine.noEntityMocking
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Parameter \#4 \$gameRepository of class App\\Service\\Game\\LockedGameTransaction constructor expects App\\Repository\\GameRepositoryInterface, App\\Entity\\Game\|App\\Repository\\GameRepositoryInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/Game/GameThrowServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''done'' and ''done'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 2
+			path: tests/Service/Game/LockedGameTransactionTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 9
+			path: tests/Service/Game/LockedGameTransactionTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Service/Game/OpenLobbyServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Service/Game/RematchServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Service\\Game\\ThrowScoringContractTest\:\:cases\(\) should return list\<array\{outRule\: string, scoreBefore\: int, dart\: array\{value\: int, isDouble\: bool, isTriple\: bool\}, bust\: bool, scoreAfter\: int\}\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Service/Game/ThrowScoringContractTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{\} and array\{\} will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/Game/TurnOrderTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\Invitation'' and App\\Entity\\Invitation will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/Invitation/InvitationServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''done'' and ''done'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/Persistence/RetryingTransactionTest.php
+
+		-
+			message: '#^Dead catch \- App\\Exception\\Request\\UsernameAlreadyTakenException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 2
+			path: tests/Service/Player/GuestPlayerServiceTest.php
+
+		-
+			message: '#^Dead catch \- DomainException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: tests/Service/Player/PlayerManagementServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Service/Player/PlayerManagementServiceTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: tests/Service/Player/PlayerManagementServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 5
+			path: tests/Service/Player/PlayerProfileServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/Registration/RegistrationServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 1
+			path: tests/Service/Registration/RegistrationServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Service\\Security\\SecurityServiceTest\:\:userWithIdAndRoles\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/Security/SecurityServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$roles of method App\\Entity\\User\:\:setRoles\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/Security/SecurityServiceTest.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 4
+			path: tests/Service/Sse/SseStreamServiceTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: tests/Service/Sse/SseStreamServiceTest.php
+
+		-
+			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
+			identifier: staticMethod.dynamicCall
+			count: 2
+			path: tests/Service/Sse/SseStreamServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/Sse/SseStreamServiceTest.php
+
+		-
+			message: '#^Property App\\Tests\\Support\\PayloadCode\\PayloadCodeRequest\:\:\$email is never read$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: tests/Support/PayloadCode/PayloadCodeRequest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Support/ScratchDatabase.php
+
+		-
+			message: '#^Parameter \#1 \$params of static method Doctrine\\DBAL\\DriverManager\:\:getConnection\(\) expects array\{application_name\?\: string, charset\?\: string, connectstring\?\: string, dbname\?\: string, defaultTableOptions\?\: array\<string, mixed\>, driver\?\: ''ibm_db2''\|''mysqli''\|''oci8''\|''pdo_mysql''\|''pdo_oci''\|''pdo_pgsql''\|''pdo_sqlite''\|''pdo_sqlsrv''\|''pgsql''\|''sqlite3''\|''sqlsrv'', driverClass\?\: class\-string\<Doctrine\\DBAL\\Driver\>, driverOptions\?\: array\<mixed\>, \.\.\.\}, array\<''charset''\|''driver''\|''host''\|''password''\|''port''\|''serverVersion''\|''user'', mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/ScratchDatabase.php
+
+		-
+			message: '#^Parameter \#1 \$params of static method Doctrine\\DBAL\\DriverManager\:\:getConnection\(\) expects array\{application_name\?\: string, charset\?\: string, connectstring\?\: string, dbname\?\: string, defaultTableOptions\?\: array\<string, mixed\>, driver\?\: ''ibm_db2''\|''mysqli''\|''oci8''\|''pdo_mysql''\|''pdo_oci''\|''pdo_pgsql''\|''pdo_sqlite''\|''pdo_sqlsrv''\|''pgsql''\|''sqlite3''\|''sqlsrv'', driverClass\?\: class\-string\<Doctrine\\DBAL\\Driver\>, driverOptions\?\: array\<mixed\>, \.\.\.\}, non\-empty\-array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Support/ScratchDatabase.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/bootstrap.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: tests/bootstrap.php

@@ -15,8 +15,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Admin lookup of the game on the tablet.
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 #[OA\Tag(name: 'Game')]
 final class TabletGameController extends AbstractController

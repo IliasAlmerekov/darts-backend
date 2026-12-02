@@ -7,10 +7,10 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * Unified summary payload for finished-game responses.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class GameSummaryResponseDto
 {

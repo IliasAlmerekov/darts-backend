@@ -14,7 +14,6 @@ use App\Repository\RoundThrowsRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 
-/** @psalm-suppress UnusedClass Reason: Symfony autowires this service. */
 final readonly class UndoThrowService implements UndoThrowServiceInterface
 {
     /**

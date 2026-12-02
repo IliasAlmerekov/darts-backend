@@ -42,7 +42,7 @@ jobs:
       - run: sh scripts/check-runtime-image.sh darts-backend:ci
 
   static-analysis:
-    name: PHPCS and Psalm
+    name: PHP-CS-Fixer and PHPStan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -66,10 +66,9 @@ jobs:
           restore-keys: composer-
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: composer audit
-      - run: mkdir -p build
       - run: php vendor/bin/php-cs-fixer check --diff --using-cache=no
       - run: php bin/console cache:warmup --env=dev
-      - run: php vendor/bin/psalm --show-info=false --report=build/psalm-quality-report.json
+      - run: php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress
 
   tests:
     name: PHPUnit

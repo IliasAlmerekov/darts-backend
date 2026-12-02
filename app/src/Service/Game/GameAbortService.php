@@ -12,8 +12,6 @@ use App\Exception\Game\GameNotFoundException;
 /**
  * Service to handle aborting games.
  * This class is responsible for setting the game status to aborted.
- *
- * @psalm-suppress UnusedClass Routed by Symfony framework
  */
 final readonly class GameAbortService implements GameAbortServiceInterface
 {

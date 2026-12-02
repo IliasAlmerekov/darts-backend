@@ -69,8 +69,8 @@ RUN rm -rf \
         docker \
         Dockerfile \
         phpunit.dist.xml \
-        psalm.xml \
-        psalm-baseline.xml \
+        phpstan.dist.neon \
+        phpstan-baseline.neon \
         .php-cs-fixer.dist.php \
         build
 

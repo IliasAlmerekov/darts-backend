@@ -32,13 +32,15 @@ Report executed checks, gaps, and remaining risks concisely; distinguish remote 
 ## Conventions
 
 Match the neighbouring code. PHP-CS-Fixer enforces style and `declare(strict_types=1);`;
-Psalm enforces types. After editing PHP, run `scripts/php.sh composer fix`, then
+PHPStan enforces types. After editing PHP, run `scripts/php.sh composer fix`, then
 `scripts/php.sh composer qa`. These are the conventions no tool checks:
 
 - PHP files carry no license or file header comment.
 - Controller input binds through `#[MapRequestPayload]` / `#[MapQueryParameter]` into DTOs
   in `app/src/Dto/`, validated with Symfony Validator attributes. Entities stay out of
   request binding.
+- A response DTO that the serializer writes out has `@serialized` in its class docblock.
+  PHPStan's dead-code check then counts its public properties as read.
 - An error the client should see is an exception that extends
   `App\Exception\ApiHttpException` (or implements `ApiExceptionInterface` and Symfony's
   `HttpExceptionInterface`) with a code from `ErrorCode`. `App\Controller\ErrorController`
@@ -46,8 +48,6 @@ Psalm enforces types. After editing PHP, run `scripts/php.sh composer fix`, then
 - Optional `UserInterface` methods are guarded with `method_exists(...)` unless the code
   already depends on `App\Entity\User`.
 - `FormErrorIterator` is iterable directly, without `getIterator()`.
-- A `@psalm-suppress` for a promoted constructor property goes in the class docblock, with
-  its reason; Psalm 6 skips it on the property and on the constructor.
 - Frontend URLs and redirects come from configuration such as `FRONTEND_URL`.
 
 ## API contract
@@ -107,9 +107,10 @@ when the user accepts the deviation.
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.
 
-A green result comes from fixing the code. The Psalm, PHP-CS-Fixer, and PHPUnit configs and
-`app/psalm-baseline.xml` change only on purpose: the baseline only shrinks, and a
-deliberate config change, such as excluding the slow `benchmark` group from the default
+A green result comes from fixing the code. The PHPStan, PHP-CS-Fixer, and PHPUnit configs and
+`app/phpstan-baseline.neon` change only on purpose: the baseline only shrinks, an
+`ignoreErrors` entry in `app/phpstan.dist.neon` names its reason, and a deliberate
+config change, such as excluding the slow `benchmark` group from the default
 PHPUnit run, ships with its reason in the commit and a test that pins it.
 
 ## Branches

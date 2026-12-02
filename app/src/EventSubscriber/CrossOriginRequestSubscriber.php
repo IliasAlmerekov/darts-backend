@@ -23,8 +23,6 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * touches neither the database nor the session. It covers /api/login too, so a foreign-origin
  * login never reaches the throttler. The login token check is separate (form_login,
  * SameOriginCsrfTokenManager): it runs after the throttler and may use the session.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final readonly class CrossOriginRequestSubscriber implements EventSubscriberInterface
 {

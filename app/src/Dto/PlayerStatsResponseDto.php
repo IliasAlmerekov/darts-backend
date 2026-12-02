@@ -9,7 +9,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 /**
  * Response DTO for aggregated player stats.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerStatsResponseDto
 {

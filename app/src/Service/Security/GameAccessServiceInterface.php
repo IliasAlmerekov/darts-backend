@@ -21,8 +21,6 @@ interface GameAccessServiceInterface
     /**
      * Ensure the current user is admin.
      *
-     * @psalm-suppress PossiblyUnusedReturnValue Reason: the interface retains the authenticated user for callers.
-     *
      * @return User
      */
     public function assertAdmin(): User;

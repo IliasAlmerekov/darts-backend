@@ -14,8 +14,6 @@ use Override;
  * Runs an operation in a transaction, and once more in a new transaction when MySQL rolls the
  * first one back for a deadlock or a lock wait timeout. Room create and rematch use it for the
  * deadlock described in ADR 0003.
- *
- * @psalm-suppress UnusedClass Reason: service is auto-wired and used via interface.
  */
 final readonly class RetryingTransaction implements RetryingTransactionInterface
 {

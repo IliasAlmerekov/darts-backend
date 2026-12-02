@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Rematch response: the game in the lobby and the link that invites players to it.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['success', 'gameId', 'invitationLink'])]
 final class RematchResponseDto

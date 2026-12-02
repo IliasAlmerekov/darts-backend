@@ -10,7 +10,7 @@ use Exception;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * This class is used to serialize game stats
  */
 final readonly class GameFinishDto

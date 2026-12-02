@@ -8,10 +8,10 @@ use App\Enum\GameStatus;
 use OpenApi\Attributes as OA;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * The tablet game: the game in the lobby or started.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['id', 'status'])]
 final class TabletGameDto

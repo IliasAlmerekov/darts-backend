@@ -20,7 +20,7 @@ use App\Enum\OutRule;
  * stored per game and a started game may still change it; store the rule per throw once a
  * mid-game change has to count correctly.
  *
- * @psalm-type ThrowRow = array{
+ * @phpstan-type ThrowRow = array{
  *     gameId:int,
  *     roundId:int,
  *     value:int,

@@ -42,8 +42,6 @@ final class RegistrationController extends AbstractController
      * @param Security                     $security
      *
      * @return Response
-     *
-     * @psalm-suppress PossiblyUnusedMethod Symfony route entry point
      */
     #[OA\Response(
         response: Response::HTTP_CREATED,

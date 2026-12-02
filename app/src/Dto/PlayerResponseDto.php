@@ -7,7 +7,7 @@ namespace App\Dto;
 /**
  * This class is used to serialize player stats.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class PlayerResponseDto
 {

@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Guest add response: the guest player and the seat they got.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['success', 'player'])]
 final class GuestPlayerResponseDto

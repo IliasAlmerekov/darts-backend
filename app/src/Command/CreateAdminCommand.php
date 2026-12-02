@@ -28,8 +28,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  *
  * The password is read only through hidden prompts: there is no argument or option for it,
  * so it never lands in shell history, process lists, or container logs.
- *
- * @psalm-suppress UnusedClass Reason: registered through Symfony command autoconfiguration.
  */
 #[AsCommand(name: 'app:create-admin', description: 'Create the first administrator interactively.')]
 final class CreateAdminCommand extends Command

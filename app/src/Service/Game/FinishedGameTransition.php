@@ -9,7 +9,6 @@ use App\Enum\GameStatus;
 use App\Repository\GameRepositoryInterface;
 use Override;
 
-/** @psalm-suppress UnusedClass Reason: Symfony autowires this service. */
 final readonly class FinishedGameTransition implements FinishedGameTransitionInterface
 {
     /**

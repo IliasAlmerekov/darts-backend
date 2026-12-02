@@ -7,7 +7,7 @@ namespace App\Dto;
 /**
  * Standard success response with a human-readable message.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class SuccessMessageDto
 {

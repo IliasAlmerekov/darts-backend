@@ -13,9 +13,6 @@ use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 
-/**
- * @psalm-suppress UnusedClass Reason: service is wired via DI.
- */
 final readonly class LockedGameTransaction implements LockedGameTransactionInterface
 {
     /**

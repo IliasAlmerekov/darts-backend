@@ -7,7 +7,7 @@ namespace App\Dto;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @psalm-immutable
+ * @phpstan-immutable
  * This class is used to serialize a throw request
  */
 final class ThrowRequest

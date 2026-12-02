@@ -16,8 +16,6 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Symfony's persistent handler keeps the cookie's expiry at the previous visit plus the
  * lifetime, while the token row in the database already slides. Without this the browser
  * drops the cookie earlier than the server would reject it.
- *
- * @psalm-suppress UnusedClass Registered via Symfony service container autoconfiguration
  */
 final class RememberedLoginCookieSubscriber implements EventSubscriberInterface
 {

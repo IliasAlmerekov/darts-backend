@@ -7,7 +7,7 @@ namespace App\Dto;
 /**
  * Compact scoreboard row used in delta updates.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 final class ScoreboardPlayerDeltaDto
 {

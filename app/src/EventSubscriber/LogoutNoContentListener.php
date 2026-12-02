@@ -14,8 +14,6 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  * Symfony's DefaultLogoutListener runs at priority 64 and sets the redirect first. This listener
  * runs at priority 0 and replaces that response with the 204. The CookieClearingLogoutListener
  * runs at priority -255, so the remember-me and session cookies are still cleared on the 204.
- *
- * @psalm-suppress UnusedClass Registered through the AsEventListener attribute
  */
 #[AsEventListener(event: LogoutEvent::class, dispatcher: 'security.event_dispatcher.main')]
 final class LogoutNoContentListener

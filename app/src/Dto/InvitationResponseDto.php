@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Invitation create response: the invitation link of a game and who is seated in it.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['success', 'gameId', 'invitationLink'])]
 final class InvitationResponseDto

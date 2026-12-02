@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Success response without a message.
  *
- * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
+ * @serialized
  */
 #[OA\Schema(required: ['success'])]
 final class SuccessResponseDto
