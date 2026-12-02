@@ -32,7 +32,8 @@ final class GameFinishServiceTest extends TestCase
         $third = new GamePlayers()->setPlayer(new User())->setPosition(3)->setScore(40);
         $game->addGamePlayer($winner)->addGamePlayer($second)->addGamePlayer($third);
         $seats = $this->createMock(GamePlayersRepositoryInterface::class);
-        $service = $this->createService($seats, $this->createMock(PlayerStatisticsRepositoryInterface::class), $game);
+        $lockedGame = new LockedGameTransactionFake($game);
+        $service = $this->createService($seats, $this->createMock(PlayerStatisticsRepositoryInterface::class), $game, $lockedGame);
 
         $service->recordCheckout($game, $winner);
         self::assertSame(1, $winner->getPlacement());
@@ -47,6 +48,7 @@ final class GameFinishServiceTest extends TestCase
         self::assertSame(GameStatus::Finished, $game->getStatus());
         self::assertNotNull($game->getFinishedAt());
         self::assertSame($winner->getPlayer(), $game->getWinner());
+        self::assertSame([], $lockedGame->calls);
     }
 
     /**
