@@ -42,6 +42,12 @@ parameters:
             identifier: shipmonk.deadProperty.neverRead
             path: src/Dto/RoomCreateRequest.php
             # The server ignores previousGameId; it stays while the frontend still sends it (#133).
+        -
+            identifiers:
+                - shipmonk.deadProperty.neverRead
+                - property.onlyWritten
+            path: tests/PHPStan/SerializedDtoUsageProviderTest.php
+            # The fixtures are unread on purpose: the test checks which of them count as read.
 
 services:
     -

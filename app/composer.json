@@ -82,6 +82,7 @@
         "qa": [
             "php-cs-fixer check --diff",
             "@php bin/console cache:warmup --env=dev",
+            "@php vendor/bin/phpstan clear-result-cache --quiet",
             "@php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress"
         ]
     },

@@ -35,6 +35,6 @@ final class SerializedDtoUsageProvider extends ReflectionBasedMemberUsageProvide
 
     private function isTagged(string|false $docComment): bool
     {
-        return false !== $docComment && 1 === preg_match('/^\s*\*\s*'.preg_quote(self::TAG, '/').'\b/m', $docComment);
+        return false !== $docComment && 1 === preg_match('/(?:\/\*\*|\*|\s)'.preg_quote(self::TAG, '/').'\b/', $docComment);
     }
 }
