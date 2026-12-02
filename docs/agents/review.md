@@ -19,7 +19,7 @@ A finding has five parts:
 - **Fix**: the smallest change inside `AGENTS.md` `## Scope`.
 
 A suspicion without that failure path is one `Question:` line in the summary, never an
-inline comment. Report only what PHPCS, Psalm, and the tests cannot catch; a short list of
+inline comment. Report only what PHP-CS-Fixer, Psalm, and the tests cannot catch; a short list of
 real defects is the goal.
 
 - **P0**: data loss or corruption, an access bypass, a leaked secret, or a migration that

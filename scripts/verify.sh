@@ -25,8 +25,8 @@ x composer install --no-interaction --no-progress
 x composer audit
 x mkdir -p build
 
-step phpcs
-x php -d memory_limit=-1 vendor/bin/phpcs
+step php-cs-fixer
+x php vendor/bin/php-cs-fixer check --diff --using-cache=no
 
 # CI starts cold. A warm Psalm cache keeps cross-file findings such as
 # PossiblyUnusedProperty stale, so the local run passes where CI fails.

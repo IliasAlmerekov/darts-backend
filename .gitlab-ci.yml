@@ -158,20 +158,21 @@ test:line-endings:
     - bash scripts/check-secrets.sh
   needs: []
 
-test:codesniffer:
+test:coding-standard:
   image: ${HARBOR_REGISTRY}/library/php:${PHP_VERSION}-dev
   stage: test
   script:
     - cd app
-    - php -d memory_limit=-1 vendor/bin/phpcs
-    - sed -i -e 's#/builds/deepblue/darts/backend/app/src#app/src#g' build/phpcs-quality-report.json
+    - php vendor/bin/php-cs-fixer check --using-cache=no --format=gitlab > build/php-cs-fixer-quality-report.json || true
+    - sed -i -e 's#"path":"#"path":"app/#g' build/php-cs-fixer-quality-report.json
+    - php vendor/bin/php-cs-fixer check --diff --using-cache=no
   needs:
     - job: build:php
       artifacts: true
   artifacts:
     when: always
     reports:
-      codequality: app/build/phpcs-quality-report.json
+      codequality: app/build/php-cs-fixer-quality-report.json
 
 test:static-analysis:
   image: ${HARBOR_REGISTRY}/library/php:${PHP_VERSION}-dev

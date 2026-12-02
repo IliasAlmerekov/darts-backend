@@ -71,7 +71,7 @@ RUN rm -rf \
         phpunit.dist.xml \
         psalm.xml \
         psalm-baseline.xml \
-        phpcs.xml.dist \
+        .php-cs-fixer.dist.php \
         build
 
 FROM base AS test

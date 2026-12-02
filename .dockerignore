@@ -11,6 +11,7 @@ app/vendor
 app/var
 app/build
 app/.phpunit.cache
+app/.php-cs-fixer.cache
 app/public/bundles
 app/public/assets
 app/assets/vendor
