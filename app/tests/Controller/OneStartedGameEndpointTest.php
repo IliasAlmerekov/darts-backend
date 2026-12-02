@@ -9,7 +9,6 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -345,7 +344,7 @@ final class OneStartedGameEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, array $players): Game
     {
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStatus($status);
         if (GameStatus::Finished === $status) {
             $game->setFinishedAt(new DateTimeImmutable());

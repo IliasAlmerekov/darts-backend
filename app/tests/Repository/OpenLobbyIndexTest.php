@@ -6,7 +6,7 @@ namespace App\Tests\Repository;
 
 use App\Entity\Game;
 use App\Enum\GameStatus;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -77,7 +77,7 @@ final class OpenLobbyIndexTest extends KernelTestCase
     private function persistGame(GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStatus($status);
         $this->entityManager->persist($game);
 

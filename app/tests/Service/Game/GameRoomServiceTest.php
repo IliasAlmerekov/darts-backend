@@ -16,7 +16,7 @@ use App\Service\Game\OpenLobbyServiceInterface;
 use App\Service\Persistence\RetryingTransactionInterface;
 use App\Service\Player\PlayerManagementServiceInterface;
 use App\Service\Security\GameAccessServiceInterface;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\Exception\ORMException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,7 +39,7 @@ final class GameRoomServiceTest extends TestCase
         $this->gameAccessService = $this->createMock(GameAccessServiceInterface::class);
         $this->gameAccessService->method('requireAuthenticatedUser')->willReturn(new User());
         $this->gameAccessService->method('assertAdmin')->willReturn(new User());
-        $this->lobbyGame = new Game()->setGameId(99)->setDate(new DateTime());
+        $this->lobbyGame = new Game()->setGameId(99)->setDate(new DateTimeImmutable());
         $this->openLobbyService = $this->createMock(OpenLobbyServiceInterface::class);
         $this->gameSettingsService = $this->createMock(GameSettingsServiceInterface::class);
         $this->transaction = $this->createMock(RetryingTransactionInterface::class);

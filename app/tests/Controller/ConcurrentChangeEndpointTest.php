@@ -9,7 +9,7 @@ use App\Enum\GameStatus;
 use App\Tests\Support\ScratchDatabase;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -62,7 +62,7 @@ final class ConcurrentChangeEndpointTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'concchange', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, 'concchange', 'player', ['ROLE_PLAYER']);
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);
         $entityManager->persist($game);
         $seat = TestSeatFactory::create($player)->setPosition(1)->setScore(301);
         $game->addGamePlayer($seat);

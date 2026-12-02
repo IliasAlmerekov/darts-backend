@@ -9,7 +9,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -54,7 +54,7 @@ final class GameStartResponseEndpointTest extends WebTestCase
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
 
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus($status);

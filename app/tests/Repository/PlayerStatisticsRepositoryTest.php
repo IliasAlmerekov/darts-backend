@@ -333,7 +333,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
     private function createGame(GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new \DateTime())
+            ->setDate(new \DateTimeImmutable())
             ->setStatus($status);
 
         $this->em->persist($game);

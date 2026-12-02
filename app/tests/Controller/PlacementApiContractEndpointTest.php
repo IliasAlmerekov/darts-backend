@@ -9,7 +9,6 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -98,7 +97,7 @@ final class PlacementApiContractEndpointTest extends WebTestCase
      */
     private function createGame(GameStatus $status, array $seats): int
     {
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setOutRule(\App\Enum\OutRule::Single)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(\App\Enum\OutRule::Single)->setStatus($status)->setRound(1);
         if (GameStatus::Finished === $status) {
             $game->setFinishedAt(new DateTimeImmutable());
         }

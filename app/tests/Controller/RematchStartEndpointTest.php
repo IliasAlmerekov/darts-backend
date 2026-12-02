@@ -10,7 +10,6 @@ use App\Enum\GameStatus;
 use App\Repository\GameRepository;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -34,7 +33,7 @@ final class RematchStartEndpointTest extends WebTestCase
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
 
         $oldGame = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus(GameStatus::Finished)

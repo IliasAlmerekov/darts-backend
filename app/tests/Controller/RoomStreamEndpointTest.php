@@ -7,7 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -44,7 +44,7 @@ final class RoomStreamEndpointTest extends WebTestCase
     #[DataProvider('statusOutsideTheLobby')]
     public function testStreamOnAGameOutsideTheLobbyAnswersNoContent(GameStatus $status): void
     {
-        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setStatus($status)->setRound(1);
         $this->entityManager->persist($game);
         $this->entityManager->flush();
 

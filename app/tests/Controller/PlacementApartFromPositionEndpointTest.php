@@ -9,7 +9,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -140,7 +140,7 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
      */
     private function createGame(int $startScore, array $seats): int
     {
-        $game = new Game()->setDate(new DateTime())->setStartScore($startScore)->setOutRule(\App\Enum\OutRule::Single)->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore($startScore)->setOutRule(\App\Enum\OutRule::Single)->setStatus(GameStatus::Started)->setRound(1);
         $this->entityManager->persist($game);
         foreach ($seats as [$user, $position, $score]) {
             $seat = TestSeatFactory::create($user)->setPosition($position)->setScore($score);

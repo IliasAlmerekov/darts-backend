@@ -9,7 +9,7 @@ use App\Entity\Invitation;
 use App\Entity\Round;
 use App\Enum\GameStatus;
 use App\Tests\Support\ScratchDatabase;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -153,7 +153,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
 
     private function createGame(): Game
     {
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Finished);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Finished);
         $this->entityManager->persist($game);
         $this->entityManager->flush();
 

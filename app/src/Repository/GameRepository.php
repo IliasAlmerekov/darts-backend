@@ -8,13 +8,11 @@ use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Enum\GameStatus;
 use App\Util\SqlResultValueAccessor;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\ParameterType;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -96,19 +94,15 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             $rows
         ));
 
-        $platform = $connection->getDatabasePlatform();
-        $dateType = Type::getType(Types::DATE_IMMUTABLE);
-        $dateTimeType = Type::getType(Types::DATETIME_IMMUTABLE);
-
-        return array_map(static function (array $row) use ($winnerRoundsByGameId, $platform, $dateType, $dateTimeType): array {
+        return array_map(static function (array $row) use ($winnerRoundsByGameId, $connection): array {
             $gameId = (int) (SqlResultValueAccessor::find($row, ['id']) ?? 0);
             $winnerId = SqlResultValueAccessor::find($row, ['winnerId']);
             $winnerName = SqlResultValueAccessor::find($row, ['winnerName']);
 
             return [
                 'id' => $gameId,
-                'date' => $dateType->convertToPHPValue(SqlResultValueAccessor::find($row, ['date']), $platform),
-                'finishedAt' => $dateTimeType->convertToPHPValue(SqlResultValueAccessor::find($row, ['finishedAt']), $platform),
+                'date' => $connection->convertToPHPValue(SqlResultValueAccessor::find($row, ['date']), Types::DATE_IMMUTABLE),
+                'finishedAt' => $connection->convertToPHPValue(SqlResultValueAccessor::find($row, ['finishedAt']), Types::DATETIME_IMMUTABLE),
                 'playersCount' => (int) (SqlResultValueAccessor::find($row, ['playersCount']) ?? 0),
                 'winnerName' => null !== $winnerName ? (string) $winnerName : null,
                 'winnerId' => null !== $winnerId ? (int) $winnerId : null,
@@ -184,8 +178,8 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         $connection = $this->getEntityManager()->getConnection();
         $connection->insert(
             'game',
-            ['date' => new DateTime(), 'status' => GameStatus::Lobby->value],
-            ['date' => Types::DATE_MUTABLE],
+            ['date' => new DateTimeImmutable(), 'status' => GameStatus::Lobby->value],
+            ['date' => Types::DATE_IMMUTABLE],
         );
 
         return (int) $connection->lastInsertId();

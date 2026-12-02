@@ -13,7 +13,6 @@ use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\UserRepository;
 use App\Tests\Support\SameOriginLogin;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Connection;
@@ -524,7 +523,7 @@ final class RegistrationEndpointTest extends WebTestCase
     private function createGame(EntityManagerInterface $entityManager, GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new DateTime())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
             ->setStatus($status);

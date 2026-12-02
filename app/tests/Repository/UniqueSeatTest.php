@@ -10,7 +10,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\ScratchDatabase;
 use App\Tests\Support\TestUserFactory;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,7 +36,7 @@ final class UniqueSeatTest extends KernelTestCase
     public function testSecondSeatForTheSamePlayerInTheSameGameFailsAtTheDatabase(): void
     {
         $player = TestUserFactory::create($this->entityManager, 'uniqueseat', 'player', ['ROLE_PLAYER']);
-        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started);
         $this->entityManager->persist($game);
         $this->seat($game, $player, 1);
         $this->entityManager->flush();
