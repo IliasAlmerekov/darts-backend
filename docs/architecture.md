@@ -93,4 +93,34 @@ entity manager. A flow that touches several aggregates or the database is a serv
   one entity's own fields, a method on that entity.
 - New query: a method on the repository and its interface.
 
-Nothing checks these rules automatically. Code review checks them.
+## Checks
+
+Two configs enforce the rules they can express, and they win over this page when the two
+disagree:
+
+- `app/deptrac.yaml` (Deptrac) holds the layers and which layer may depend on which. Only
+  services and repositories may use the `EntityManager`, `ManagerRegistry` or DBAL
+  `Connection`, so a controller holds no entity manager to flush, and an entity reaches no service or repository.
+- `app/phparkitect.php` (PHPArkitect) holds the class rules: services and repositories are
+  `final`; each implements an `App\` interface, except a static rule class and a readonly
+  value object, neither with an injected interface in its constructor; callers depend on
+  that interface; services sit in an area folder; `*Dto` classes live in `App\Dto`; and
+  every class in `App\Exception` is an `ApiExceptionInterface` and an
+  `HttpExceptionInterface`.
+
+Run both from the repository root; CI runs them in the `architecture` job:
+
+```bash
+scripts/php.sh composer architecture
+```
+
+`app/deptrac.baseline.yaml` lists the violations that existed when the checks came in. It
+only shrinks: fix one, then delete its entry, because Deptrac fails on an entry that no
+longer matches. An entry covers a class and its target, not each use, so a new use of a
+listed pair still passes; review catches that. PHPArkitect started without violations.
+
+Code review checks what the tools cannot: that a controller calls a service for every write,
+that no controller writes through a repository method that flushes, that the use-case
+service opens the transaction and calls `flush()`, the
+`LockedGameTransactionInterface` preamble, the seat module, SQL aggregates, and entity methods
+that touch only their own state.

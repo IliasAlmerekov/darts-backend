@@ -1,0 +1,162 @@
+# Layer rules of docs/architecture.md, checked by Deptrac.
+#
+#   scripts/php.sh php vendor/bin/deptrac analyse
+#
+# Each layer lists the layers it may depend on; any other dependency between layers fails.
+# deptrac.baseline.yaml holds the violations that existed when the check was added. It only
+# shrinks: fix a listed violation, then delete its line.
+imports:
+  - deptrac.baseline.yaml
+
+deptrac:
+  paths:
+    - ./src
+
+  layers:
+    - name: Controller
+      collectors:
+        - { type: directory, value: src/Controller/.* }
+    - name: Service
+      collectors:
+        - { type: directory, value: src/Service/.* }
+    - name: Repository
+      collectors:
+        - { type: directory, value: src/Repository/.* }
+    - name: Entity
+      collectors:
+        - { type: directory, value: src/Entity/.* }
+    - name: Dto
+      collectors:
+        - { type: directory, value: src/Dto/.* }
+    - name: Enum
+      collectors:
+        - { type: directory, value: src/Enum/.* }
+    - name: Exception
+      collectors:
+        - { type: directory, value: src/Exception/.* }
+    - name: EventSubscriber
+      collectors:
+        - { type: directory, value: src/EventSubscriber/.* }
+    - name: Security
+      collectors:
+        - { type: directory, value: src/Security/.* }
+    - name: Http
+      collectors:
+        - { type: directory, value: src/Http/.* }
+    - name: Logging
+      collectors:
+        - { type: directory, value: src/Logging/.* }
+    - name: Util
+      collectors:
+        - { type: directory, value: src/Util/.* }
+    - name: Command
+      collectors:
+        - { type: directory, value: src/Command/.* }
+    # Doctrine's write and connection API, including the registry and repository base
+    # classes that hand out the entity manager. "The use-case service owns the write
+    # transaction. It opens the transaction itself and calls flush()", and repositories
+    # run the queries; no other layer touches the database directly.
+    - name: EntityManager
+      collectors:
+        - type: classNameRegex
+          value: '#^Doctrine\\(ORM\\(EntityManager\w*|EntityRepository|Decorator\\EntityManagerDecorator)|Persistence\\(ObjectManager|\w*ManagerRegistry)|DBAL\\Connection|Bundle\\DoctrineBundle\\(Registry|Repository\\ServiceEntityRepository\w*))$#'
+
+  ruleset:
+    # Writes: Controller -> Service -> Repository / Entity. Reads: Controller -> Repository.
+    # A controller never holds the EntityManager, so it cannot flush.
+    Controller:
+      - Service
+      - Repository
+      - Entity
+      - Dto
+      - Enum
+      - Exception
+      - Util
+      - Http
+      - Security
+      - EventSubscriber
+    # A service never calls up into a controller or the HTTP layer around it.
+    Service:
+      - Repository
+      - Entity
+      - EntityManager
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    Repository:
+      - Entity
+      - EntityManager
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    # "An entity changes only its own state. It calls no service, repository, or entity
+    # manager." The repositoryClass mapping is the only allowed reference, see below.
+    Entity:
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    Dto:
+      - Entity
+      - Enum
+      - Exception
+      - Util
+    Enum: ~
+    Exception:
+      - Enum
+    Util: ~
+    # Cross-cutting HTTP concerns around the layers: origin check, remembered login, rate
+    # limits, authentication responses.
+    EventSubscriber:
+      - Controller
+      - Service
+      - Http
+      - Security
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    Security:
+      - Service
+      - Entity
+      - Http
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    Http:
+      - Entity
+      - Dto
+      - Enum
+      - Exception
+      - Util
+    Logging:
+      - Http
+      - Exception
+      - Util
+    Command:
+      - Service
+      - Repository
+      - Entity
+      - Dto
+      - Enum
+      - Exception
+      - Util
+
+  # Doctrine needs the concrete repository in #[ORM\Entity(repositoryClass: ...)]. That is
+  # mapping, not a call, so these references stay for good and are not baseline entries.
+  skip_violations:
+    App\Entity\Game:
+      - App\Repository\GameRepository
+    App\Entity\GamePlayers:
+      - App\Repository\GamePlayersRepository
+    App\Entity\Invitation:
+      - App\Repository\InvitationRepository
+    App\Entity\Round:
+      - App\Repository\RoundRepository
+    App\Entity\RoundThrows:
+      - App\Repository\RoundThrowsRepository
+    App\Entity\User:
+      - App\Repository\UserRepository

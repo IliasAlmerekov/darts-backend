@@ -13,6 +13,10 @@ lobby and one started game.
 
 Before adding a class or moving code between controller, service, repository, and entity,
 read `docs/architecture.md`. It says which layer owns what and where new code goes.
+`app/deptrac.yaml` and `app/phparkitect.php` enforce its layer and class rules and are the
+source of truth where they apply; run both with `scripts/php.sh composer architecture`.
+Their configs and `app/deptrac.baseline.yaml` change only on purpose, and the baseline only
+shrinks.
 
 ## Scope
 

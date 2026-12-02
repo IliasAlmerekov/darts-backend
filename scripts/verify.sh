@@ -34,6 +34,10 @@ x php bin/console cache:warmup --env=dev
 x php vendor/bin/phpstan clear-result-cache --quiet
 x php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress
 
+step architecture
+x php vendor/bin/deptrac analyse --no-progress
+x php vendor/bin/phparkitect check
+
 step symfony and doctrine
 x php bin/console lint:yaml -v --ansi --env=test config
 x php -d memory_limit=-1 bin/console lint:container --env=test
