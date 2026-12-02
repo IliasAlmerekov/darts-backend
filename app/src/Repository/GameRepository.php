@@ -285,25 +285,6 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
     }
 
     /**
-     * @param int $limit
-     * @param int $offset
-     *
-     * @return Game[]
-     */
-    #[\Override]
-    public function findFinished(int $limit, int $offset): array
-    {
-        return $this->createQueryBuilder('g')
-            ->andWhere('g.status = :status')
-            ->setParameter('status', GameStatus::Finished)
-            ->orderBy('g.gameId', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * @param int $playerId
      * @param int $limit
      *

@@ -52,13 +52,6 @@ interface RoundThrowsRepositoryInterface
 
     /**
      * @param int $gameId
-     *
-     * @return list<RoundThrows>
-     */
-    public function findByGameIdOrdered(int $gameId): array;
-
-    /**
-     * @param int $gameId
      * @param int $roundNumber
      *
      * @return array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}>
@@ -81,11 +74,4 @@ interface RoundThrowsRepositoryInterface
      * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
      */
     public function findRoundAndLatestThrowsForGame(int $gameId, int $roundNumber): array;
-
-    /**
-     * @param int $gameId
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function getRoundAveragesForGame(int $gameId): array;
 }

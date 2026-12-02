@@ -421,12 +421,6 @@ parameters:
 			path: src/Repository/GameRepository.php
 
 		-
-			message: '#^Unused App\\Repository\\GameRepositoryInterface\:\:findFinished$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Repository/GameRepositoryInterface.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 6
@@ -469,31 +463,13 @@ parameters:
 			path: src/Repository/RoundThrowsRepository.php
 
 		-
-			message: '#^Method App\\Repository\\RoundThrowsRepository\:\:getRoundAveragesForGame\(\) should return array\<int, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Repository/RoundThrowsRepository.php
-
-		-
 			message: '#^Parameter \#1 \$rows of method App\\Repository\\RoundThrowsRepository\:\:normalizeGameStateThrowRows\(\) expects array\<int, array\<string, mixed\>\>, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/Repository/RoundThrowsRepository.php
 
 		-
-			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:findByGameIdOrdered$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Repository/RoundThrowsRepositoryInterface.php
-
-		-
 			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:findOneBy$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Repository/RoundThrowsRepositoryInterface.php
-
-		-
-			message: '#^Unused App\\Repository\\RoundThrowsRepositoryInterface\:\:getRoundAveragesForGame$#'
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: src/Repository/RoundThrowsRepositoryInterface.php
@@ -3130,24 +3106,6 @@ parameters:
 			path: tests/Repository/RoundRepositoryTest.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: tests/Repository/RoundThrowsRepositoryTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: tests/Repository/RoundThrowsRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findByGameIdOrdered\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Repository/RoundThrowsRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findCurrentRoundStateSnapshot\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 2
@@ -3167,12 +3125,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:findRoundHistoryForGame\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Repository/RoundThrowsRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$gameId of method App\\Repository\\RoundThrowsRepository\:\:getRoundAveragesForGame\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Repository/RoundThrowsRepositoryTest.php
