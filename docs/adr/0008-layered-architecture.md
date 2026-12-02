@@ -27,13 +27,12 @@ over their own state only.
   adapter. Rejected: the API has one database and one client, so the ports would add a
   layer of interfaces that no second adapter ever uses. `AGENTS.md` asks for the least
   new code.
-- An automated layer check such as deptrac. Rejected for now: it adds a dependency and a
-  config to keep in step, and code review catches the same mistakes at this size.
+- An automated layer check such as Deptrac. Initially deferred to avoid extra config and
+  maintenance while code review sufficed; later adopted in #315 together with PHPArkitect.
 
 ## Consequences
 
 - New code follows the rules in `docs/architecture.md`; a reviewer cites that file.
 - Every write use case opens its own transaction in its service. #195 moved start, reopen and rematch there; #205 moved room create into `GameRoomService::openRoom()`.
-- If the rules start to slip in review, revisit the automated check.
-- #315 revisited it: Deptrac and PHPArkitect now check the layer and class rules in CI, so a
-  slip fails the build before review (see `docs/architecture.md`, Checks).
+- Deptrac and PHPArkitect check the layer and class rules in CI (#315), so a slip fails
+  the build before review (see `docs/architecture.md`, Checks).
