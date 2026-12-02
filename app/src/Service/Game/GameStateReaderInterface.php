@@ -10,10 +10,10 @@ declare(strict_types=1);
 namespace App\Service\Game;
 
 use App\Dto\GameResponseDto;
-use App\Entity\Game;
-use App\Entity\RoundThrows;
 use App\Dto\ThrowAckDto;
 use App\Dto\UndoAckDto;
+use App\Entity\Game;
+use App\Entity\RoundThrows;
 
 /**
  * Builds the game state view: the game response DTO, the active player, and the state version.
@@ -22,8 +22,6 @@ use App\Dto\UndoAckDto;
  */
 interface GameStateReaderInterface
 {
-
-
     /**
      * Create a complete game response DTO from a game entity.
      * Includes all players, their scores, throw history, and game settings.
@@ -46,6 +44,7 @@ interface GameStateReaderInterface
      * @return string Deterministic version hash for the current game state
      */
     public function stateVersion(Game $game, ?int $latestThrowId = null): string;
+
     /** @param Game             $game
      * @param RoundThrows|null $throw
      *

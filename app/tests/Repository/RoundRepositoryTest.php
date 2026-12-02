@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -45,7 +50,7 @@ final class RoundRepositoryTest extends KernelTestCase
 
     private function createGame(): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new \DateTime())
             ->setStatus(GameStatus::Started);
 
@@ -56,7 +61,7 @@ final class RoundRepositoryTest extends KernelTestCase
 
     private function createRound(Game $game, int $roundNumber, bool $finished): Round
     {
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new \DateTimeImmutable('-5 minutes'));

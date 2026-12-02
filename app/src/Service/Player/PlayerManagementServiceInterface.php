@@ -93,11 +93,11 @@ interface PlayerManagementServiceInterface
      * @param int  $toGameId           Target game ID
      * @param bool $reverseByPlacement Take the seats in reverse placement order (last placed first) and number them 1, 2, 3
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
      * @throws ORMException
-     *
-     * @return void
      */
     public function copyPlayers(int $fromGameId, int $toGameId, bool $reverseByPlacement = false): void;
 
@@ -110,11 +110,11 @@ interface PlayerManagementServiceInterface
      * @param int  $toGameId           Target game ID
      * @param bool $reverseByPlacement Take the seats in reverse placement order (last placed first)
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
      * @throws ORMException
-     *
-     * @return void
      */
     public function appendMissingPlayers(int $fromGameId, int $toGameId, bool $reverseByPlacement = false): void;
 

@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -32,7 +37,6 @@ final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
      * @param RememberMeHandlerInterface $rememberMeHandler
      * @param RememberedLoginPolicy      $policy
      * @param string                     $cookieName
-     *
      */
     public function __construct(
         private readonly TokenStorageInterface $tokenStorage,

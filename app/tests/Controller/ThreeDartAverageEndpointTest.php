@@ -59,7 +59,7 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
         self::assertSame(
             [[$this->anna->getId(), 2, 60.6], [$this->boris->getId(), 1, 3.0]],
             array_map(
-                static fn(array $player): array => [$player['playerId'], $player['roundsPlayed'], $player['roundAverage']],
+                static fn (array $player): array => [$player['playerId'], $player['roundsPlayed'], $player['roundAverage']],
                 $summary['finishedPlayers']
             )
         );
@@ -156,7 +156,7 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
 
     private function createStartedGame(): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus(GameStatus::Started)
             ->setRound(1)
@@ -221,7 +221,7 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
     {
         $rows = array_values(array_filter(
             $this->get('/api/players/stats?limit=100')['items'],
-            static fn(array $row): bool => $row['playerId'] === $player->getId()
+            static fn (array $row): bool => $row['playerId'] === $player->getId()
         ));
         self::assertCount(1, $rows);
 

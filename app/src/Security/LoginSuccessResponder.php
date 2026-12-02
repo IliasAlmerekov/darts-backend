@@ -20,7 +20,6 @@ final readonly class LoginSuccessResponder
 {
     /**
      * @param string $frontendUrl
-     *
      */
     public function __construct(
         private string $frontendUrl,

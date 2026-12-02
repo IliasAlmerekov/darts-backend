@@ -29,7 +29,6 @@ final class LogoutNoContentListener
      * @param LogoutEvent $event
      *
      * @return void
-     *
      */
     public function __invoke(LogoutEvent $event): void
     {

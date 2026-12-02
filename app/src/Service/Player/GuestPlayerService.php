@@ -53,7 +53,7 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
                 throw new UsernameAlreadyTakenException($normalized, []);
             }
 
-            return (new User())
+            return new User()
                 ->setUsername($this->generateGuestUsername())
                 ->setDisplayName($normalized)
                 ->setEmail($this->generateGuestEmail())

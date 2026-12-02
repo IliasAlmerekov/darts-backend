@@ -528,7 +528,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     private function createGame(EntityManagerInterface $entityManager, GameStatus $status): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
@@ -541,7 +541,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     private function createInvitation(EntityManagerInterface $entityManager, Game $game): Invitation
     {
-        $invitation = (new Invitation())->setUuid(Uuid::v4())->setGame($game);
+        $invitation = new Invitation()->setUuid(Uuid::v4())->setGame($game);
         $entityManager->persist($invitation);
         $entityManager->flush();
 
@@ -570,7 +570,7 @@ final class RegistrationEndpointTest extends WebTestCase
         for ($position = 1; $position <= 10; ++$position) {
             $member = TestUserFactory::create($entityManager, self::USER_PREFIX, 'm'.$position, ['ROLE_PLAYER']);
             $entityManager->persist(
-                (new GamePlayers())
+                new GamePlayers()
                     ->setGame($game)
                     ->setPlayer($member)
                     ->setPosition($position)
@@ -629,7 +629,7 @@ final class RegistrationEndpointTest extends WebTestCase
     }
 
     /**
-     * @param array<array-key, mixed>                  $payload
+     * @param array<array-key, mixed>             $payload
      * @param list<array{string, string, string}> $expected field, code and message of each violation, in order
      */
     private function assertValidationFailed(array $payload, array $expected): void

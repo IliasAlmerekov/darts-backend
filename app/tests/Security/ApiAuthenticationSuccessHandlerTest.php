@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -10,7 +15,6 @@ use App\Exception\Security\UserNotAuthenticatedException;
 use App\Security\ApiAuthenticationSuccessHandler;
 use App\Security\LoginSuccessResponder;
 use App\Service\Security\SecurityServiceInterface;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -38,7 +42,7 @@ final class ApiAuthenticationSuccessHandlerTest extends TestCase
         $session->set('game_id', 42);
         $request->setSession($session);
 
-        $user = (new User())->setUsername('alice')->setEmail('alice@test.dev')->setRoles(['ROLE_PLAYER']);
+        $user = new User()->setUsername('alice')->setEmail('alice@test.dev')->setRoles(['ROLE_PLAYER']);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
 

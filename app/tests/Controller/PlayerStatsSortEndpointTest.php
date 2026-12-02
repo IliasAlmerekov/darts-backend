@@ -81,7 +81,7 @@ final class PlayerStatsSortEndpointTest extends WebTestCase
      */
     private function playFinishedGame(array $seats): array
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus(GameStatus::Started)
             ->setRound(1)
@@ -171,8 +171,8 @@ final class PlayerStatsSortEndpointTest extends WebTestCase
     private function namesOf(array $players, array $ids): array
     {
         return array_values(array_map(
-            static fn(int $id): string => $players[$id],
-            array_filter($ids, static fn(int $id): bool => isset($players[$id]))
+            static fn (int $id): string => $players[$id],
+            array_filter($ids, static fn (int $id): bool => isset($players[$id]))
         ));
     }
 }

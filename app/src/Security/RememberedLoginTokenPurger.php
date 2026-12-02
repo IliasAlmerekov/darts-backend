@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -19,7 +24,6 @@ final readonly class RememberedLoginTokenPurger
     /**
      * @param Connection $connection
      * @param int        $lifetime
-     *
      */
     public function __construct(
         private Connection $connection,

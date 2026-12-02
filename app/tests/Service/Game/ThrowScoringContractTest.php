@@ -65,8 +65,8 @@ final class ThrowScoringContractTest extends TestCase
                 self::assertContains(2, $remainders, $rule->value);
             }
             self::assertNotEmpty(array_filter($remainders, static fn (int $remaining): bool => $remaining < 0), $rule->value);
-            self::assertTrue($normal, $rule->value . ': normal dart');
-            self::assertTrue($miss, $rule->value . ': miss');
+            self::assertTrue($normal, $rule->value.': normal dart');
+            self::assertTrue($miss, $rule->value.': miss');
         }
     }
 
@@ -75,7 +75,7 @@ final class ThrowScoringContractTest extends TestCase
      */
     private function cases(): array
     {
-        $json = file_get_contents(__DIR__ . '/../../../../docs/contract/throw-scoring-cases.json');
+        $json = file_get_contents(__DIR__.'/../../../../docs/contract/throw-scoring-cases.json');
         self::assertNotFalse($json);
 
         return json_decode($json, true, 512, JSON_THROW_ON_ERROR);

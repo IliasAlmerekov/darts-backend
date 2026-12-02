@@ -47,7 +47,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
     private ?string $workDir = null;
 
     /** @var resource|null */
-    private $server = null;
+    private $server;
 
     protected function tearDown(): void
     {
@@ -92,7 +92,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
 
         $outputPath = $projectDir.self::OUTPUT_FILE;
         if (!is_dir(dirname($outputPath))) {
-            mkdir(dirname($outputPath), 0775, true);
+            mkdir(dirname($outputPath), 0o775, true);
         }
         file_put_contents($outputPath, $this->buildReport($rows));
 
@@ -130,10 +130,10 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
         $connection->transactional(function (Connection $connection) use ($playerNumber, $playerId, $opponentId, $throwCount): void {
             $gameCount = (int) ceil($throwCount / self::DARTS_PER_GAME);
             $firstGameId = $playerNumber * 1_000_000;
-            $values = array_map(static fn(int $dart): int => self::patternDart($dart)[0], range(0, self::DARTS_PER_GAME - 2));
+            $values = array_map(static fn (int $dart): int => self::patternDart($dart)[0], range(0, self::DARTS_PER_GAME - 2));
             $startScore = array_sum($values) + 40;
             $throwRows = [];
-            for ($game = 0; $game < $gameCount; $game++) {
+            for ($game = 0; $game < $gameCount; ++$game) {
                 $gameId = $firstGameId + $game;
                 $outRule = (0 === $game % 2 ? OutRule::Double : OutRule::Single)->value;
                 $date = gmdate('Y-m-d H:i:s', 1_700_000_000 + $game * 3600);
@@ -148,9 +148,9 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
                 );
                 $remaining = $startScore;
                 $roundId = $gameId * 100;
-                for ($dart = 0; $dart < self::DARTS_PER_GAME; $dart++) {
+                for ($dart = 0; $dart < self::DARTS_PER_GAME; ++$dart) {
                     if (0 === $dart % 3) {
-                        $roundId++;
+                        ++$roundId;
                         $connection->executeStatement(
                             'INSERT INTO round (round_id, game_id, round_number, started_at, finished_at) VALUES (?, ?, ?, ?, ?)',
                             [$roundId, $gameId, intdiv($dart, 3) + 1, $date, $date],
@@ -275,7 +275,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
         self::assertIsResource($this->server);
 
         $origin = 'http://'.$address;
-        for ($attempt = 0; $attempt < 100; $attempt++) {
+        for ($attempt = 0; $attempt < 100; ++$attempt) {
             if (200 === $this->request($origin, 'GET', '/api/health')['status']) {
                 return $origin;
             }
@@ -330,7 +330,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
         $times = [];
         $peaks = [];
         $response = ['status' => 0, 'body' => '', 'cookies' => []];
-        for ($sample = 0; $sample < self::SAMPLES; $sample++) {
+        for ($sample = 0; $sample < self::SAMPLES; ++$sample) {
             $start = hrtime(true);
             $response = $this->request($origin, 'GET', self::PROFILE_PATH, null, $cookie);
             $times[] = (hrtime(true) - $start) / 1_000_000;
@@ -357,7 +357,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
     private function lastPeak(): int
     {
         $file = (string) $this->workDir.'/peak.log';
-        for ($attempt = 0; $attempt < 100; $attempt++) {
+        for ($attempt = 0; $attempt < 100; ++$attempt) {
             clearstatcache();
             $lines = is_file($file) ? (array) file($file, FILE_IGNORE_NEW_LINES) : [];
             $last = (string) end($lines);

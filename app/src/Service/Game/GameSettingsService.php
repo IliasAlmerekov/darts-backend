@@ -9,17 +9,16 @@ declare(strict_types=1);
 
 namespace App\Service\Game;
 
-use App\Enum\OutRule;
-
 use App\Dto\GameSettingsRequest;
 use App\Entity\Game;
+use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Exception\Game\ConflictingOutRulesException;
 use App\Exception\Game\GameNotFoundException;
 use App\Exception\Game\NoSettingsProvidedException;
 use App\Exception\Game\OutRuleCannotBeChangedAfterFirstThrowException;
 use App\Exception\Game\SettingsNotEditableException;
 use App\Exception\Game\StartScoreCannotBeChangedAfterStartException;
-use App\Enum\GameStatus;
 use App\Repository\RoundThrowsRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
@@ -36,7 +35,6 @@ final readonly class GameSettingsService implements GameSettingsServiceInterface
      * @param EntityManagerInterface         $entityManager
      * @param RoundThrowsRepositoryInterface $roundThrowsRepository
      * @param LockedGameTransactionInterface $lockedGameTransaction
-     *
      */
     public function __construct(
         private EntityManagerInterface $entityManager,

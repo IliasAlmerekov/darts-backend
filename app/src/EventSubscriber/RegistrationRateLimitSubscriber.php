@@ -29,7 +29,6 @@ final readonly class RegistrationRateLimitSubscriber implements EventSubscriberI
 {
     /**
      * @param RateLimiterFactoryInterface $registrationLimiter
-     *
      */
     public function __construct(private RateLimiterFactoryInterface $registrationLimiter)
     {
@@ -50,7 +49,6 @@ final readonly class RegistrationRateLimitSubscriber implements EventSubscriberI
      * @param ControllerEvent $event
      *
      * @return void
-     *
      */
     public function onKernelController(ControllerEvent $event): void
     {

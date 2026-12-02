@@ -28,7 +28,7 @@ interface GameFinishServiceInterface
     public function recordCheckout(Game $game, GamePlayers $seat): void;
 
     /**
-    * Finish a game and return the normalized summary.
+     * Finish a game and return the normalized summary.
      *
      * @param Game                   $game
      * @param DateTimeInterface|null $finishedAt

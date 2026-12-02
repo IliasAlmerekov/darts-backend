@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -76,7 +81,7 @@ final class RoomCreateRequestValidationTest extends TestCase
 
     /**
      * @param iterable<\Symfony\Component\Validator\ConstraintViolationInterface> $violations
-     * @param string                                                               $path
+     * @param string                                                              $path
      *
      * @return bool
      */

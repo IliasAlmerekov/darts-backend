@@ -28,7 +28,6 @@ final readonly class LockedGameTransaction implements LockedGameTransactionInter
      * @param EntityManagerInterface       $entityManager
      * @param RetryingTransactionInterface $retryingTransaction
      * @param GameRepositoryInterface      $gameRepository
-     *
      */
     public function __construct(
         private GameAccessServiceInterface $gameAccessService,

@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Http\ApiRequest;
-
 use App\Http\Attribute\ApiResponse;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -32,7 +31,6 @@ final class ApiViewSubscriber implements EventSubscriberInterface
 
     /**
      * @param SerializerInterface $serializer
-     *
      */
     public function __construct(private readonly SerializerInterface $serializer)
     {

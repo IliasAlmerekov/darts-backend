@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -190,7 +195,7 @@ class Round
     public function removeRoundThrow(RoundThrows $roundThrow): static
     {
         if ($this->roundThrows->removeElement($roundThrow)) {
-// orphanRemoval will delete on a flush
+            // orphanRemoval will delete on a flush
         }
 
         return $this;

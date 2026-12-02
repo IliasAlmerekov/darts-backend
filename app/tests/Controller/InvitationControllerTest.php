@@ -1,11 +1,16 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-use App\Controller\InvitationController;
 use App\Controller\HealthController;
+use App\Controller\InvitationController;
 use App\Dto\InvitationResponseDto;
 use App\Entity\Game;
 use App\Entity\Invitation;
@@ -14,8 +19,8 @@ use App\Service\Invitation\InvitationServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Uid\Uuid;
@@ -142,15 +147,16 @@ final class InvitationControllerTest extends TestCase
         self::assertSame(Response::HTTP_FOUND, $response->getStatusCode());
         self::assertSame('http://example.test/app/', $response->headers->get('Location'));
     }
+
     public function testJoinLogsDoNotContainInvitationUuid(): void
     {
         $uuid = Uuid::v4()->toRfc4122();
         $invitation = $this->createMock(Invitation::class);
-        $invitation->method("getGameId")->willReturn(77);
-        $invitation->method("getUuid")->willReturn($uuid);
+        $invitation->method('getGameId')->willReturn(77);
+        $invitation->method('getUuid')->willReturn($uuid);
         $handler = new \Monolog\Handler\TestHandler();
-        $logger = new \Monolog\Logger("test", [$handler]);
-        $controller = new InvitationController("http://example.test", $logger);
+        $logger = new \Monolog\Logger('test', [$handler]);
+        $controller = new InvitationController('http://example.test', $logger);
         $controller->setContainer($this->container);
         $controller->joinInvitation($invitation, $this->createMock(SessionInterface::class));
         self::assertNotEmpty($handler->getRecords());

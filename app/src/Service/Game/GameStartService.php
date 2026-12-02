@@ -9,18 +9,17 @@ declare(strict_types=1);
 
 namespace App\Service\Game;
 
-use App\Enum\OutRule;
-
 use App\Dto\StartGameRequest;
 use App\Entity\Game;
 use App\Entity\Round;
+use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Exception\Game\ConflictingOutRulesException;
 use App\Exception\Game\GameMustHaveValidPlayerCountException;
 use App\Exception\Game\GameNotFoundException;
 use App\Exception\Game\GameStartNotAllowedException;
 use App\Exception\Game\InvalidPlayerOrderException;
 use App\Exception\Game\PlayerPositionsCountMismatchException;
-use App\Enum\GameStatus;
 use App\Repository\GameRepositoryInterface;
 use App\Repository\RoundRepositoryInterface;
 use DateTime;
@@ -31,7 +30,6 @@ use Override;
  * Service to start a game and initialize settings.
  *
  * @psalm-suppress UnusedClass
- *
  */
 final readonly class GameStartService implements GameStartServiceInterface
 {

@@ -41,7 +41,7 @@ final class UnknownRequestKeysEndpointTest extends WebTestCase
         $this->client = static::createClient();
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

@@ -1,12 +1,16 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Enum\OutRule;
-
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Repository\GameRepository;
 use DateTime;
 use DateTimeImmutable;
@@ -89,7 +93,6 @@ class Game
     private ?DateTimeImmutable $finishedAt = null;
 
     /**
-     *
      * @return void
      */
     public function __construct()
@@ -324,7 +327,7 @@ class Game
     public function openNextRound(): Round
     {
         $this->round = ($this->round ?? 1) + 1;
-        $next = (new Round())->setRoundNumber($this->round)->setStartedAt(new DateTime());
+        $next = new Round()->setRoundNumber($this->round)->setStartedAt(new DateTime());
         $this->addRound($next);
 
         return $next;

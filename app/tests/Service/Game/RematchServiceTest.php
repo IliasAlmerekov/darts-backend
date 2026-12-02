@@ -17,10 +17,10 @@ use App\Exception\Game\GameNotFoundException;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\GameRepositoryInterface;
 use App\Repository\UserRepositoryInterface;
-use App\Service\Invitation\InvitationServiceInterface;
 use App\Service\Game\OpenLobby;
 use App\Service\Game\OpenLobbyServiceInterface;
 use App\Service\Game\RematchService;
+use App\Service\Invitation\InvitationServiceInterface;
 use App\Service\Player\PlayerManagementService;
 use App\Tests\Support\LockedGameTransactionFake;
 use Doctrine\ORM\EntityManagerInterface;
@@ -59,7 +59,7 @@ final class RematchServiceTest extends TestCase
 
     public function testCreateRematchCreatesGameCopiesPlayersAndBuildsInvitation(): void
     {
-        $oldGame = (new Game())->setStatus(GameStatus::Finished);
+        $oldGame = new Game()->setStatus(GameStatus::Finished);
         $this->setPrivateProperty($oldGame, 'gameId', 42);
 
         $gameRepository = $this->createMock(GameRepositoryInterface::class);
@@ -83,7 +83,7 @@ final class RematchServiceTest extends TestCase
         $openLobbyService->method('findOrCreate')->willReturn(new OpenLobby($newLobby, true));
 
         $invitationService = $this->createMock(InvitationServiceInterface::class);
-        $invitation = (new Invitation())->setUuid('existing-uuid')->setGame($newLobby);
+        $invitation = new Invitation()->setUuid('existing-uuid')->setGame($newLobby);
         $invitationService->expects(self::once())->method('createOrGetInvitation')->with($newLobby)->willReturn($invitation);
         $entityManager->expects(self::never())->method('persist');
 

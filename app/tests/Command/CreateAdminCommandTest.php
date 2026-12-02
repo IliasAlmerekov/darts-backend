@@ -209,7 +209,7 @@ final class CreateAdminCommandTest extends KernelTestCase
      */
     private function persistUser(string $username, string $email, array $roles): void
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
             ->setEmail($email)
             ->setRoles($roles)

@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -46,10 +51,10 @@ interface InvitationServiceInterface
      *
      * @return int the joined game's id
      *
-     * @throws GameNotFoundException        when the game no longer exists
-     * @throws GameAlreadyStartedException  when the game has started
-     * @throws GameJoinNotAllowedException  when the game has ended
-     * @throws GameRoomFullException        when every seat is taken
+     * @throws GameNotFoundException       when the game no longer exists
+     * @throws GameAlreadyStartedException when the game has started
+     * @throws GameJoinNotAllowedException when the game has ended
+     * @throws GameRoomFullException       when every seat is taken
      */
     public function joinInvitedGame(int $gameId, User $user): int;
 

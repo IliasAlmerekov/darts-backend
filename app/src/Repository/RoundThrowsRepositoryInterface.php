@@ -27,7 +27,6 @@ interface RoundThrowsRepositoryInterface
     public function findOneBy(array $criteria, ?array $orderBy = null): ?object;
 
     /**
-     *
      * @param array<string, mixed> $criteria
      *
      * @return int

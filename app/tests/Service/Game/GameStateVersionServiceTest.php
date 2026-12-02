@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -74,7 +79,7 @@ final class GameStateVersionServiceTest extends TestCase
     {
         $game = $this->createGame();
 
-        $latestThrow = (new RoundThrows())
+        $latestThrow = new RoundThrows()
             ->setThrowId(200);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
@@ -104,10 +109,10 @@ final class GameStateVersionServiceTest extends TestCase
         $game->setRound(3);
         $game->setStartScore(301);
 
-        $user = (new User())->setUsername('Alex');
+        $user = new User()->setUsername('Alex');
         $this->setPrivateProperty($user, 'id', 15);
 
-        $gamePlayer = (new GamePlayers())
+        $gamePlayer = new GamePlayers()
             ->setPlayer($user)
             ->setPosition(1)
             ->setScore(220);

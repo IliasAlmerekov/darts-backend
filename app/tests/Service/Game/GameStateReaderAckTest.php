@@ -27,12 +27,12 @@ final class GameStateReaderAckTest extends TestCase
 {
     public function testThrowAckUsesSeatNameAndKeepsBustDartValue(): void
     {
-        $game = (new Game())->setGameId(44)->setStatus(GameStatus::Started)->setRound(2)->setStartScore(301);
-        $player = (new User())->setUsername('alex')->setDisplayName('Original');
-        (new ReflectionProperty(User::class, 'id'))->setValue($player, 10);
-        $throw = (new RoundThrows())->setPlayer($player)->setRound((new Round())->setRoundNumber(2))
+        $game = new Game()->setGameId(44)->setStatus(GameStatus::Started)->setRound(2)->setStartScore(301);
+        $player = new User()->setUsername('alex')->setDisplayName('Original');
+        new ReflectionProperty(User::class, 'id')->setValue($player, 10);
+        $throw = new RoundThrows()->setPlayer($player)->setRound(new Round()->setRoundNumber(2))
             ->setValue(25)->setIsBust(true)->setScore(26);
-        (new ReflectionProperty(RoundThrows::class, 'throwId'))->setValue($throw, 501);
+        new ReflectionProperty(RoundThrows::class, 'throwId')->setValue($throw, 501);
         $players = $this->createMock(GamePlayersRepositoryInterface::class);
         $players->method('findGameStatePlayersByGameId')->willReturn([[
             'playerId' => 10, 'name' => 'Seat Name', 'position' => 1, 'placement' => null,
@@ -46,7 +46,7 @@ final class GameStateReaderAckTest extends TestCase
         ]]);
         $versions = $this->createMock(GameStateVersionServiceInterface::class);
         $versions->expects(self::once())->method('buildStateVersion')->with($game, 501)->willReturn('state-v2');
-        $ack = (new GameStateReader($players, $throws, $versions))->buildThrowAck($game, $throw);
+        $ack = new GameStateReader($players, $throws, $versions)->buildThrowAck($game, $throw);
         self::assertNotNull($ack->throw);
         self::assertSame('Seat Name', $ack->throw->playerName);
         self::assertSame(25, $ack->throw->value);
@@ -57,7 +57,7 @@ final class GameStateReaderAckTest extends TestCase
 
     public function testUndoAckReadsOnlyTheCurrentRoundAndTheLatestThrows(): void
     {
-        $game = (new Game())->setGameId(45)->setStatus(GameStatus::Started)->setRound(7)->setStartScore(301);
+        $game = new Game()->setGameId(45)->setStatus(GameStatus::Started)->setRound(7)->setStartScore(301);
         $players = $this->createMock(GamePlayersRepositoryInterface::class);
         $players->method('findGameStatePlayersByGameId')->willReturn([
             ['playerId' => 10, 'name' => 'Anna', 'position' => 1, 'placement' => null, 'score' => 120, 'isGuest' => false],
@@ -73,7 +73,7 @@ final class GameStateReaderAckTest extends TestCase
         $versions = $this->createMock(GameStateVersionServiceInterface::class);
         $versions->method('buildStateVersion')->willReturn('state-v7');
 
-        $ack = (new GameStateReader($players, $throws, $versions))->buildUndoAck($game, null);
+        $ack = new GameStateReader($players, $throws, $versions)->buildUndoAck($game, null);
 
         self::assertSame('state-v7', $ack->stateVersion);
         self::assertNull($ack->undoneThrow);

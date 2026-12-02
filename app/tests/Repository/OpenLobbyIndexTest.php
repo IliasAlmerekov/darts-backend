@@ -81,7 +81,7 @@ final class OpenLobbyIndexTest extends KernelTestCase
 
     private function persistGame(GameStatus $status): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus($status);
         $this->entityManager->persist($game);

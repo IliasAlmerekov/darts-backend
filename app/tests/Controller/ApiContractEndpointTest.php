@@ -72,7 +72,6 @@ final class ApiContractEndpointTest extends WebTestCase
 
         $undo = $this->requestJson($client, Request::METHOD_DELETE, sprintf('/api/game/%d/throw/delta', $gameId));
         self::assertSame('ack', $undo['type'] ?? null);
-
     }
 
     public function testRematchBodyListsSuccessGameIdAndInvitationLinkInThatOrder(): void
@@ -294,7 +293,7 @@ final class ApiContractEndpointTest extends WebTestCase
     private function createGame(User $player, GameStatus $status): int
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

@@ -211,7 +211,7 @@ final class FinishingThrowEndpointTest extends WebTestCase
 
     private function createGame(int $firstScore, int $secondScore, GameStatus $status = GameStatus::Started): void
     {
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status)->setRound(1);
         $this->entityManager->persist($game);
         foreach ([[$this->first, $firstScore, 1], [$this->second, $secondScore, 2]] as [$user, $score, $position]) {
             $seat = TestSeatFactory::create($user)->setScore($score)->setPosition($position)->setIsWinner(false);

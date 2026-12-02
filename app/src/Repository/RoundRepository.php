@@ -1,4 +1,11 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
+
+declare(strict_types=1);
 
 namespace App\Repository;
 
@@ -13,7 +20,6 @@ final class RoundRepository extends ServiceEntityRepository implements RoundRepo
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {

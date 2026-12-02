@@ -32,10 +32,10 @@ final class ParticipantResult
         foreach ($game->getGamePlayers() as $other) {
             $score = $other->getScore() ?? $game->getStartScore();
             if ($other !== $seat && 0 === $score) {
-                $finished++;
+                ++$finished;
             }
             if ($score > 0) {
-                $active++;
+                ++$active;
             }
         }
 
@@ -80,6 +80,7 @@ final class ParticipantResult
             $game->setWinner($seats[0]->getPlayer());
         }
     }
+
     /**
      * Orders seats by placement, seats without one last by remaining score.
      *

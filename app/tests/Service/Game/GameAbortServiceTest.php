@@ -20,10 +20,10 @@ final class GameAbortServiceTest extends TestCase
 {
     public function testAbortMarksTheLockedGameAbortedInATransactionWithoutRetry(): void
     {
-        $game = (new Game())->setGameId(7)->setStatus(GameStatus::Started);
+        $game = new Game()->setGameId(7)->setStatus(GameStatus::Started);
         $lockedGame = new LockedGameTransactionFake($game);
 
-        (new GameAbortService($lockedGame))->abortGame($game);
+        new GameAbortService($lockedGame)->abortGame($game);
 
         self::assertSame(GameStatus::Aborted, $game->getStatus());
         self::assertSame(['run'], $lockedGame->calls);
@@ -31,9 +31,9 @@ final class GameAbortServiceTest extends TestCase
 
     public function testAbortRejectsAFinishedGame(): void
     {
-        $game = (new Game())->setGameId(7)->setStatus(GameStatus::Finished);
+        $game = new Game()->setGameId(7)->setStatus(GameStatus::Finished);
 
         $this->expectException(GameAbortNotAllowedException::class);
-        (new GameAbortService(new LockedGameTransactionFake($game)))->abortGame($game);
+        new GameAbortService(new LockedGameTransactionFake($game))->abortGame($game);
     }
 }

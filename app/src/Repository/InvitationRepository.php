@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -17,7 +22,6 @@ final class InvitationRepository extends ServiceEntityRepository implements Invi
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {

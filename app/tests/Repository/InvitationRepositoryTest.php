@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -58,9 +63,9 @@ final class InvitationRepositoryTest extends KernelTestCase
 
     private function createInvitation(): Invitation
     {
-        $game = (new Game())->setDate(new DateTime());
+        $game = new Game()->setDate(new DateTime());
         $this->entityManager->persist($game);
-        $invitation = (new Invitation())
+        $invitation = new Invitation()
             ->setUuid(Uuid::v4())
             ->setGame($game);
 

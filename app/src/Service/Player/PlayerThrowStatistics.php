@@ -74,7 +74,7 @@ final class PlayerThrowStatistics
         $highestFinish = null;
 
         foreach ($throws as $throw) {
-            $throwCount++;
+            ++$throwCount;
             $gameId = $throw['gameId'];
             $remaining = $remainingByGame[$gameId] ?? $throw['startScore'];
             $remainingByGame[$gameId] = $throw['score'];
@@ -93,23 +93,23 @@ final class PlayerThrowStatistics
             $turnReadable = $turnReadable && null !== $label;
             $turnDarts[] = $label ?? self::MISS;
             if (null !== $segment && isset($segmentHits[$segment])) {
-                $segmentHits[$segment]++;
+                ++$segmentHits[$segment];
             }
             // MISS is no board field, and neither is a label such as T21 from a stored value.
             if (null !== $label && isset($fieldHits[$label])) {
-                $fieldHits[$label]++;
-                $fieldHitsByOutRule[$throw['outRule']->value][$label]++;
+                ++$fieldHits[$label];
+                ++$fieldHitsByOutRule[$throw['outRule']->value][$label];
             }
 
             $isCheckout = !$throw['isBust'] && 0 === $throw['score'];
             $isAttempt = $throw['outRule']->canCheckOutInOneDart($remaining);
             if ($isAttempt) {
-                $checkoutAttempts++;
+                ++$checkoutAttempts;
                 $checkoutHits += $isCheckout ? 1 : 0;
             }
             if ($isAttempt && OutRule::Double === $throw['outRule']) {
                 $doubles[$remaining] ??= ['hits' => 0, 'attempts' => 0];
-                $doubles[$remaining]['attempts']++;
+                ++$doubles[$remaining]['attempts'];
                 $doubles[$remaining]['hits'] += $isCheckout ? 1 : 0;
             }
 
@@ -153,7 +153,7 @@ final class PlayerThrowStatistics
     private static function fieldHitsList(array $fieldHits): array
     {
         return array_map(
-            static fn(string $field, int $hits): PlayerProfileFieldHitsDto => new PlayerProfileFieldHitsDto($field, $hits),
+            static fn (string $field, int $hits): PlayerProfileFieldHitsDto => new PlayerProfileFieldHitsDto($field, $hits),
             array_keys($fieldHits),
             array_values($fieldHits)
         );
@@ -248,7 +248,7 @@ final class PlayerThrowStatistics
         });
 
         return array_map(
-            static fn(array $favorite): PlayerProfileDoubleDto => $favorite['dto'],
+            static fn (array $favorite): PlayerProfileDoubleDto => $favorite['dto'],
             array_slice($favorites, 0, self::FAVORITE_DOUBLES_LIMIT)
         );
     }

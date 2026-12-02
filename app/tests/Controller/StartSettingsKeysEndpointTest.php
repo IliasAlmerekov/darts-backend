@@ -110,7 +110,7 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
         $first = TestUserFactory::create($entityManager, self::USER_PREFIX, 'first', ['ROLE_PLAYER']);
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
 
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

@@ -1,12 +1,17 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
 namespace App\Tests\Service\Game;
 
 use App\Dto\PlayerStatsDto;
-use App\Service\Game\GameStatisticsService;
 use App\Repository\PlayerStatisticsRepositoryInterface;
+use App\Service\Game\GameStatisticsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

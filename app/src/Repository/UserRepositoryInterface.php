@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -23,7 +28,6 @@ interface UserRepositoryInterface extends PasswordUpgraderInterface
     public function find(mixed $id): ?object;
 
     /**
-     *
      * @param array<int> $ids
      *
      * @return User[]
@@ -31,7 +35,6 @@ interface UserRepositoryInterface extends PasswordUpgraderInterface
     public function findByIds(array $ids): array;
 
     /**
-     *
      * @param string $username
      *
      * @return User|null
@@ -48,7 +51,6 @@ interface UserRepositoryInterface extends PasswordUpgraderInterface
     public function hasUserWithRole(string $role): bool;
 
     /**
-     *
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
      * @param int|null                   $limit

@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -24,6 +29,7 @@ final class PaginationTest extends TestCase
         self::assertSame(100, $pagination->limit);
         self::assertSame(5, $pagination->offset);
     }
+
     public function testLimitCannotBeChanged(): void
     {
         $pagination = Pagination::from(20, 0);
@@ -31,4 +37,3 @@ final class PaginationTest extends TestCase
         $pagination->limit = 10;
     }
 }
-

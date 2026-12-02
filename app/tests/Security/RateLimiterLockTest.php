@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -33,7 +38,7 @@ final class RateLimiterLockTest extends KernelTestCase
         $limiter = static::getContainer()->get($serviceId);
         self::assertInstanceOf(RateLimiterFactory::class, $limiter);
 
-        $lockFactory = (new ReflectionProperty(RateLimiterFactory::class, 'lockFactory'))->getValue($limiter);
+        $lockFactory = new ReflectionProperty(RateLimiterFactory::class, 'lockFactory')->getValue($limiter);
 
         self::assertInstanceOf(LockFactory::class, $lockFactory);
     }

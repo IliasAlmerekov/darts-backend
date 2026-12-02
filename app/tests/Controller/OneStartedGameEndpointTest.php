@@ -349,7 +349,7 @@ final class OneStartedGameEndpointTest extends WebTestCase
      */
     private function createGame(GameStatus $status, array $players): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus($status);
         if (GameStatus::Finished === $status) {

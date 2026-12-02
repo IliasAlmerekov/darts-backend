@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -44,7 +49,7 @@ final class RegistrationControllerTest extends TestCase
             )
             ->willReturn($loginResponse);
 
-        $response = (new RegistrationController())->register($payload, $service, $security);
+        $response = new RegistrationController()->register($payload, $service, $security);
 
         $this->assertSame($loginResponse, $response);
         $this->assertSame(Response::HTTP_CREATED, $response->getStatusCode());
@@ -59,7 +64,7 @@ final class RegistrationControllerTest extends TestCase
 
         $this->expectException(LogicException::class);
 
-        (new RegistrationController())->register($this->payload(), $service, $security);
+        new RegistrationController()->register($this->payload(), $service, $security);
     }
 
     private function payload(): RegistrationRequest

@@ -40,7 +40,7 @@ final class OutRuleMigrationTest extends KernelTestCase
 
             $database->migrate('DoctrineMigrations\Version20261026160250');
             self::assertSame([[0, 0], [1, 0], [0, 1], [1, 0]], array_map(
-                static fn(array $row): array => [(int) $row['double_out'], (int) $row['triple_out']],
+                static fn (array $row): array => [(int) $row['double_out'], (int) $row['triple_out']],
                 $connection->fetchAllAssociative('SELECT double_out, triple_out FROM game ORDER BY game_id'),
             ));
         } finally {

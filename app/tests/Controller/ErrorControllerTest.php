@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-use App\Exception\Game\PlayerAlreadyThrewThreeTimesException;
+use App\Controller\ErrorController;
+use App\Enum\GameStatus;
 use App\Exception\Game\GameIdMissingException;
-use App\Exception\Game\InvalidThrowException;
 use App\Exception\Game\GamePlayerNotActiveException;
-use App\Exception\Game\InvalidPlayerOrderException;
 use App\Exception\Game\GameRoomFullException;
 use App\Exception\Game\GameStartNotAllowedException;
-use App\Enum\GameStatus;
-use App\Controller\ErrorController;
+use App\Exception\Game\InvalidPlayerOrderException;
+use App\Exception\Game\InvalidThrowException;
+use App\Exception\Game\PlayerAlreadyThrewThreeTimesException;
 use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
@@ -153,7 +153,7 @@ final class ErrorControllerTest extends TestCase
     #[DataProvider('unnamedStatuses')]
     public function testRendersAnUnnamedStatusWithItsCatchAllCode(int $status, string $error, string $message): void
     {
-        $response = (new ErrorController())->show(new HttpException($status));
+        $response = new ErrorController()->show(new HttpException($status));
 
         self::assertSame($status, $response->getStatusCode());
         self::assertSame(['success' => false, 'error' => $error, 'message' => $message], json_decode((string) $response->getContent(), true));
@@ -171,7 +171,7 @@ final class ErrorControllerTest extends TestCase
     #[DataProvider('retryableExceptions')]
     public function testRendersARolledBackTransactionAsConcurrentChange(RetryableException $exception): void
     {
-        $response = (new ErrorController())->show($exception);
+        $response = new ErrorController()->show($exception);
 
         self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
         self::assertSame(
@@ -193,7 +193,7 @@ final class ErrorControllerTest extends TestCase
         ]);
         $exception = new HttpException(Response::HTTP_UNPROCESSABLE_ENTITY, 'joined messages', new ValidationFailedException($value, $violations));
 
-        $response = (new ErrorController())->show($exception);
+        $response = new ErrorController()->show($exception);
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
         self::assertSame(

@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Round;
-use App\Entity\GamePlayers;
 use App\Entity\RoundThrows;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ParameterType;
@@ -24,7 +23,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {
@@ -125,28 +123,28 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
         $rows = $connection->fetchAllAssociative(
             sprintf(
                 <<<'SQL'
-SELECT
-    round_state.playerId AS playerId,
-    round_state.throwsCount AS throwsCount,
-    round_state.nonBustPoints AS nonBustPoints,
-    latest.throw_number AS lastThrowNumber,
-    latest.value AS lastThrowValue,
-    latest.is_bust AS lastThrowBust
-FROM (
-    SELECT
-        rt.player_id AS playerId,
-        COUNT(rt.throw_id) AS throwsCount,
-        SUM(CASE WHEN rt.is_bust = 0 THEN COALESCE(rt.value, 0) ELSE 0 END) AS nonBustPoints,
-        MAX(rt.throw_id) AS lastThrowId
-    FROM round_throws rt
-    INNER JOIN %s r ON r.round_id = rt.round_id
-    WHERE rt.game_id = :gameId
-      AND r.round_number = :roundNumber
-    GROUP BY rt.player_id
-) round_state
-INNER JOIN round_throws latest ON latest.throw_id = round_state.lastThrowId
-ORDER BY round_state.playerId ASC
-SQL,
+                    SELECT
+                        round_state.playerId AS playerId,
+                        round_state.throwsCount AS throwsCount,
+                        round_state.nonBustPoints AS nonBustPoints,
+                        latest.throw_number AS lastThrowNumber,
+                        latest.value AS lastThrowValue,
+                        latest.is_bust AS lastThrowBust
+                    FROM (
+                        SELECT
+                            rt.player_id AS playerId,
+                            COUNT(rt.throw_id) AS throwsCount,
+                            SUM(CASE WHEN rt.is_bust = 0 THEN COALESCE(rt.value, 0) ELSE 0 END) AS nonBustPoints,
+                            MAX(rt.throw_id) AS lastThrowId
+                        FROM round_throws rt
+                        INNER JOIN %s r ON r.round_id = rt.round_id
+                        WHERE rt.game_id = :gameId
+                          AND r.round_number = :roundNumber
+                        GROUP BY rt.player_id
+                    ) round_state
+                    INNER JOIN round_throws latest ON latest.throw_id = round_state.lastThrowId
+                    ORDER BY round_state.playerId ASC
+                    SQL,
                 $roundTable,
             ),
             [

@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -17,9 +22,9 @@ final class RememberedLoginPolicyTest extends TestCase
     #[DataProvider('provideRoles')]
     public function testOnlyPlayersWithoutAdminRoleAreRemembered(array $roles, bool $expected): void
     {
-        $user = (new User())->setRoles($roles);
+        $user = new User()->setRoles($roles);
 
-        self::assertSame($expected, (new RememberedLoginPolicy())->isRemembered($user));
+        self::assertSame($expected, new RememberedLoginPolicy()->isRemembered($user));
     }
 
     /**

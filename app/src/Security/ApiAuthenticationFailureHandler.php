@@ -1,15 +1,19 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Http\ApiRequest;
-
 use App\Exception\ApiHttpException;
 use App\Exception\Security\CrossOriginRequestException;
 use App\Exception\Security\LoginInvalidCredentialsException;
 use App\Exception\Security\LoginRateLimitedException;
+use App\Http\ApiRequest;
 use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;

@@ -150,7 +150,7 @@ final class PlayerThrowStatisticsTest extends TestCase
                 'S16', 'D16', 'T16', 'S17', 'D17', 'T17', 'S18', 'D18', 'T18', 'S19', 'D19', 'T19', 'S20', 'D20', 'T20',
                 'BULL', 'BULLSEYE',
             ],
-            array_map(static fn(PlayerProfileFieldHitsDto $entry): string => $entry->field, $stats->hitDistribution)
+            array_map(static fn (PlayerProfileFieldHitsDto $entry): string => $entry->field, $stats->hitDistribution)
         );
         self::assertSame([], $this->fieldsWithHits($stats));
     }
@@ -176,7 +176,7 @@ final class PlayerThrowStatisticsTest extends TestCase
         foreach ([$byOutRule->singleout, $byOutRule->doubleout, $byOutRule->tripleout] as $distribution) {
             self::assertSame(
                 PlayerProfileFieldHitsDto::FIELDS,
-                array_map(static fn(PlayerProfileFieldHitsDto $entry): string => $entry->field, $distribution)
+                array_map(static fn (PlayerProfileFieldHitsDto $entry): string => $entry->field, $distribution)
             );
         }
         self::assertSame(['S20' => 2, 'T20' => 1, 'BULL' => 1, 'BULLSEYE' => 1], $this->fieldsWithHits($stats));
@@ -316,8 +316,8 @@ final class PlayerThrowStatisticsTest extends TestCase
     /**
      * One turn in a new finished game the player won.
      *
-     * @param 'single'|'double'|'triple' $outRule
-     * @param list<array{int, string, int}> $darts value as stored, ring S, D or T, score after the dart
+     * @param 'single'|'double'|'triple'    $outRule
+     * @param list<array{int, string, int}> $darts   value as stored, ring S, D or T, score after the dart
      *
      * @return list<array{gameId:int, roundId:int, value:int, isDouble:bool, isTriple:bool, isBust:bool, score:int, startScore:int, outRule:OutRule, placement:int|null}>
      */
@@ -325,7 +325,7 @@ final class PlayerThrowStatisticsTest extends TestCase
     {
         $gameId = $this->nextGameId++;
 
-        return array_map(static fn(array $dart): array => [
+        return array_map(static fn (array $dart): array => [
             'gameId' => $gameId,
             'roundId' => $gameId,
             'value' => $dart[0],

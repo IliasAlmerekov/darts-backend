@@ -43,6 +43,7 @@ enum OutRule: string
             self::Triple => 1 === $remaining || 2 === $remaining,
         };
     }
+
     /**
      * @param bool $isDouble
      * @param bool $isTriple

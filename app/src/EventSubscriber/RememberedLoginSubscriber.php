@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -22,7 +27,6 @@ final class RememberedLoginSubscriber implements EventSubscriberInterface
     /**
      * @param RememberedLoginPolicy      $policy
      * @param RememberedLoginTokenPurger $purger
-     *
      */
     public function __construct(
         private readonly RememberedLoginPolicy $policy,

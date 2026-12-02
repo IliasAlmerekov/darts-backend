@@ -47,7 +47,7 @@ final class PlayerManagementServiceTest extends TestCase
         $this->gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('wrapInTransaction')->willReturnCallback(function (callable $func): mixed {
-            $this->ownTransactions++;
+            ++$this->ownTransactions;
 
             return $func();
         });
@@ -196,8 +196,8 @@ final class PlayerManagementServiceTest extends TestCase
     }
 
     /**
-     * @param GameStatus                $status
-     * @param int                       $seats
+     * @param GameStatus               $status
+     * @param int                      $seats
      * @param class-string<\Throwable> $exception
      */
     #[DataProvider('rejectedNewPlayerCases')]
@@ -312,9 +312,9 @@ final class PlayerManagementServiceTest extends TestCase
             ->method('findByGameId')
             ->with(10)
             ->willReturn([
-                (new GamePlayers())->setPlayer($this->userWithId(1, 'alpha', 'Alpha'))->setPosition(2),
-                (new GamePlayers())->setPlayer($this->userWithId(2, 'beta')),
-                (new GamePlayers())->setPlayer($this->userWithId(3, 'gamma'))->setPosition(5),
+                new GamePlayers()->setPlayer($this->userWithId(1, 'alpha', 'Alpha'))->setPosition(2),
+                new GamePlayers()->setPlayer($this->userWithId(2, 'beta')),
+                new GamePlayers()->setPlayer($this->userWithId(3, 'gamma'))->setPosition(5),
             ]);
 
         $this->service->copyPlayers(fromGameId: 10, toGameId: 20);
@@ -426,8 +426,8 @@ final class PlayerManagementServiceTest extends TestCase
     public function testUpdatePlayerPositionsUpdatesExistingPlayers(): void
     {
         $this->lockGame(GameStatus::Lobby, []);
-        $playerOne = (new GamePlayers())->setPlayer($this->userWithId(1))->setPosition(1);
-        $playerTwo = (new GamePlayers())->setPlayer($this->userWithId(2))->setPosition(2);
+        $playerOne = new GamePlayers()->setPlayer($this->userWithId(1))->setPosition(1);
+        $playerTwo = new GamePlayers()->setPlayer($this->userWithId(2))->setPosition(2);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -487,8 +487,8 @@ final class PlayerManagementServiceTest extends TestCase
     public function testUpdatePlayerPositionsThrowsWhenPartialUpdateCreatesDuplicateWithExistingPosition(): void
     {
         $this->lockGame(GameStatus::Lobby, []);
-        $playerOne = (new GamePlayers())->setPlayer($this->userWithId(1))->setPosition(1);
-        $playerTwo = (new GamePlayers())->setPlayer($this->userWithId(2))->setPosition(2);
+        $playerOne = new GamePlayers()->setPlayer($this->userWithId(1))->setPosition(1);
+        $playerTwo = new GamePlayers()->setPlayer($this->userWithId(2))->setPosition(2);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -508,8 +508,8 @@ final class PlayerManagementServiceTest extends TestCase
     public function testUpdatePlayerPositionsThrowsWhenPayloadDoesNotIncludeAllPlayers(): void
     {
         $this->lockGame(GameStatus::Lobby, []);
-        $playerOne = (new GamePlayers())->setPlayer($this->userWithId(1))->setPosition(1);
-        $playerTwo = (new GamePlayers())->setPlayer($this->userWithId(2))->setPosition(2);
+        $playerOne = new GamePlayers()->setPlayer($this->userWithId(1))->setPosition(1);
+        $playerTwo = new GamePlayers()->setPlayer($this->userWithId(2))->setPosition(2);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -529,8 +529,8 @@ final class PlayerManagementServiceTest extends TestCase
     public function testUpdatePlayerPositionsThrowsWhenPayloadContainsUnknownPlayer(): void
     {
         $this->lockGame(GameStatus::Lobby, []);
-        $playerOne = (new GamePlayers())->setPlayer($this->userWithId(1))->setPosition(1);
-        $playerTwo = (new GamePlayers())->setPlayer($this->userWithId(2))->setPosition(2);
+        $playerOne = new GamePlayers()->setPlayer($this->userWithId(1))->setPosition(1);
+        $playerTwo = new GamePlayers()->setPlayer($this->userWithId(2))->setPosition(2);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -551,9 +551,9 @@ final class PlayerManagementServiceTest extends TestCase
     public function testUpdatePlayerPositionsThrowsWhenPositionsAreNotContiguous(): void
     {
         $this->lockGame(GameStatus::Lobby, []);
-        $playerOne = (new GamePlayers())->setPlayer($this->userWithId(1))->setPosition(1);
-        $playerTwo = (new GamePlayers())->setPlayer($this->userWithId(2))->setPosition(2);
-        $playerThree = (new GamePlayers())->setPlayer($this->userWithId(3))->setPosition(3);
+        $playerOne = new GamePlayers()->setPlayer($this->userWithId(1))->setPosition(1);
+        $playerTwo = new GamePlayers()->setPlayer($this->userWithId(2))->setPosition(2);
+        $playerThree = new GamePlayers()->setPlayer($this->userWithId(3))->setPosition(3);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -576,15 +576,15 @@ final class PlayerManagementServiceTest extends TestCase
      * The game the locking read returns, with one seat per entry.
      *
      * @param GameStatus           $status
-     * @param array<int, int|null> $seats player id => position
+     * @param array<int, int|null> $seats  player id => position
      *
      * @return Game
      */
     private function lockGame(GameStatus $status, array $seats): Game
     {
-        $game = (new Game())->setGameId(1)->setStatus($status);
+        $game = new Game()->setGameId(1)->setStatus($status);
         foreach ($seats as $playerId => $position) {
-            $seat = (new GamePlayers())->setPlayer($this->userWithId($playerId));
+            $seat = new GamePlayers()->setPlayer($this->userWithId($playerId));
             if (null !== $position) {
                 $seat->setPosition($position);
             }
@@ -604,8 +604,8 @@ final class PlayerManagementServiceTest extends TestCase
     private function oldSeats(int $count): void
     {
         $seats = [];
-        for ($playerId = 1; $playerId <= $count; $playerId++) {
-            $seats[] = (new GamePlayers())->setPlayer($this->userWithId($playerId, 'player'.$playerId))->setPosition($playerId);
+        for ($playerId = 1; $playerId <= $count; ++$playerId) {
+            $seats[] = new GamePlayers()->setPlayer($this->userWithId($playerId, 'player'.$playerId))->setPosition($playerId);
         }
         $this->gamePlayersRepository->method('findByGameId')->willReturn($seats);
     }

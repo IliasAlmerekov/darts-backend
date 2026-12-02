@@ -49,7 +49,7 @@ final class ApiAuthenticationEntryPointTest extends TestCase
         $exception = new InsufficientAuthenticationException();
         $exception->setToken(new RememberMeToken(new InMemoryUser('player', null), 'main'));
 
-        $response = (new ApiAuthenticationEntryPoint($generator))->start(Request::create('/page'), $exception);
+        $response = new ApiAuthenticationEntryPoint($generator)->start(Request::create('/page'), $exception);
 
         self::assertSame(Response::HTTP_FOUND, $response->getStatusCode());
         self::assertSame('/login', $response->headers->get('Location'));

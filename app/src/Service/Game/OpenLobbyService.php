@@ -48,7 +48,7 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
         // The tablet runs one game at a time, so opening a lobby ends the game it left (ADR 0004).
         $this->gameRepository->abortStartedGames();
 
-        for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
+        for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; ++$attempt) {
             $found = $this->reuse($this->gameRepository->findOpenLobby());
             if (null !== $found) {
                 return $found;

@@ -110,7 +110,7 @@ final class GuestPlayerServiceTest extends TestCase
      */
     private function seatTheCreatedPlayer(int $gameId): GamePlayers
     {
-        $seat = (new GamePlayers())->setPosition(2);
+        $seat = new GamePlayers()->setPosition(2);
         $this->playerManagementService
             ->expects(self::once())
             ->method('addNewPlayer')
@@ -118,7 +118,7 @@ final class GuestPlayerServiceTest extends TestCase
             ->willReturnCallback(static function (int $gameId, Closure $createPlayer) use ($seat): GamePlayers {
                 $player = $createPlayer();
                 self::assertInstanceOf(User::class, $player);
-                (new \ReflectionProperty(User::class, 'id'))->setValue($player, 55);
+                new \ReflectionProperty(User::class, 'id')->setValue($player, 55);
 
                 return $seat->setPlayer($player);
             });

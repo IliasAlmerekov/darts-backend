@@ -74,10 +74,10 @@ final class PlayerProfileServiceTest extends TestCase
     public function testStatisticsReadsShareOneTransaction(): void
     {
         $this->gameStatisticsService->method('getPlayerStatsForPlayer')->willReturnCallback(
-            fn(): PlayerStatsDto => new PlayerStatsDto(self::PLAYER_ID, 'ilias', $this->inTransaction ? 1 : 0, 40.0)
+            fn (): PlayerStatsDto => new PlayerStatsDto(self::PLAYER_ID, 'ilias', $this->inTransaction ? 1 : 0, 40.0)
         );
         $this->playerStatisticsRepository->method('findThrowsInCountedGamesForPlayer')->willReturnCallback(
-            fn(): array => $this->inTransaction ? [] : [['gameId' => 1, 'roundId' => 1, 'value' => 0, 'isDouble' => false, 'isTriple' => false, 'isBust' => false, 'score' => 301, 'startScore' => 301, 'doubleOut' => false, 'tripleOut' => false, 'placement' => 1]]
+            fn (): array => $this->inTransaction ? [] : [['gameId' => 1, 'roundId' => 1, 'value' => 0, 'isDouble' => false, 'isTriple' => false, 'isBust' => false, 'score' => 301, 'startScore' => 301, 'doubleOut' => false, 'tripleOut' => false, 'placement' => 1]]
         );
         $this->gameRepository->method('findRecentFinishedForPlayer')->willReturn([]);
 
@@ -158,14 +158,14 @@ final class PlayerProfileServiceTest extends TestCase
 
     private function createUser(int $id, string $username): User
     {
-        $user = (new User())->setUsername($username);
-        (new ReflectionProperty(User::class, 'id'))->setValue($user, $id);
+        $user = new User()->setUsername($username);
+        new ReflectionProperty(User::class, 'id')->setValue($user, $id);
 
         return $user;
     }
 
     private function createSeat(User $user, int $placement, int $score): GamePlayers
     {
-        return (new GamePlayers())->setPlayer($user)->setPlacement($placement)->setScore($score);
+        return new GamePlayers()->setPlayer($user)->setPlacement($placement)->setScore($score);
     }
 }

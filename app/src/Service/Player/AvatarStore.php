@@ -35,7 +35,7 @@ final class AvatarStore implements AvatarStoreInterface
             $this->logger->error('Avatar directory is unavailable.');
             throw new AvatarDirectoryUnavailableException();
         }
-        if (str_starts_with($email, '.') || str_contains($email, '/') || str_contains($email, "\\")) {
+        if (str_starts_with($email, '.') || str_contains($email, '/') || str_contains($email, '\\')) {
             return null;
         }
         foreach (['png' => 'image/png', 'jpg' => 'image/jpeg'] as $extension => $type) {
@@ -44,7 +44,7 @@ final class AvatarStore implements AvatarStoreInterface
                 continue;
             }
             $bytes = @file_get_contents($path);
-            if (false === $bytes || (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) !== $type) {
+            if (false === $bytes || new \finfo(FILEINFO_MIME_TYPE)->buffer($bytes) !== $type) {
                 $this->logger->warning('Avatar file could not be read or has an invalid type.');
 
                 continue;

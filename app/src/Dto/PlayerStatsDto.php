@@ -13,7 +13,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
- * This class is used to serialize player stats
+ * This class is used to serialize player stats.
  */
 final class PlayerStatsDto
 {

@@ -1,24 +1,29 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
 use App\Controller\GameLifecycleController;
+use App\Dto\GameResponseDto;
 use App\Dto\GameSummaryFinishedPlayerDto;
 use App\Dto\GameSummaryResponseDto;
 use App\Dto\GameSummaryWinnerDto;
-use App\Dto\StartGameRequest;
-use App\Dto\GameResponseDto;
 use App\Dto\PlayerResponseDto;
+use App\Dto\StartGameRequest;
 use App\Dto\ThrowResponseDto;
 use App\Entity\Game;
 use App\EventSubscriber\ApiViewSubscriber;
 use App\Exception\Game\GameMustHaveValidPlayerCountException;
 use App\Service\Game\GameFinishServiceInterface;
 use App\Service\Game\GameReopenServiceInterface;
-use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameStartServiceInterface;
+use App\Service\Game\GameStateReaderInterface;
 use App\Service\Security\GameAccessServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;

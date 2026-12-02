@@ -225,7 +225,7 @@ final class OutRuleEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, bool $doubleOut = false, int $score = 301): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus($status)
             ->setStartScore(301)

@@ -45,7 +45,7 @@ final class ThrowClientBustFlagEndpointTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'player', ['ROLE_PLAYER']);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(OutRule::Single)

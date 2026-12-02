@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
-use OpenApi\Attributes as OA;
 use App\Entity\Game;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -27,7 +27,6 @@ final class RoomCreateRequest
      * @param int|null       $startScore
      * @param bool|null      $doubleOut
      * @param bool|null      $tripleOut
-     *
      */
     public function __construct(
         // shortcut: kept only because the current frontend still sends it; remove it once the frontend stops (#133).

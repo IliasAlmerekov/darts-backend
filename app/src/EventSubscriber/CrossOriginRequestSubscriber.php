@@ -55,7 +55,6 @@ final readonly class CrossOriginRequestSubscriber implements EventSubscriberInte
      * @param RequestEvent $event
      *
      * @return void
-     *
      */
     public function onKernelRequest(RequestEvent $event): void
     {

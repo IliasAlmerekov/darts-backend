@@ -116,10 +116,10 @@ final class GameSettingsControllerTest extends TestCase
 
     public function testCompactSettingsOperationsAreDocumentedAsPreferredFlow(): void
     {
-        $updateOperation = (new \ReflectionMethod(GameSettingsController::class, 'updateSettings'))
+        $updateOperation = new \ReflectionMethod(GameSettingsController::class, 'updateSettings')
             ->getAttributes(OA\Patch::class)[0]
             ->newInstance();
-        $readOperation = (new \ReflectionMethod(GameSettingsController::class, 'getSettings'))
+        $readOperation = new \ReflectionMethod(GameSettingsController::class, 'getSettings')
             ->getAttributes(OA\Get::class)[0]
             ->newInstance();
 

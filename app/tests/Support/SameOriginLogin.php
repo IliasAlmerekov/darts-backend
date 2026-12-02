@@ -33,7 +33,7 @@ final class SameOriginLogin
     }
 
     /**
-     * @param array<string, string> $fields   form fields; `_csrf_token` is added
+     * @param array<string, string> $fields form fields; `_csrf_token` is added
      * @param array<string, string> $server extra server parameters, merged over the same-origin ones
      */
     public static function postFields(KernelBrowser $client, array $fields, array $server = []): void

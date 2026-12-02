@@ -37,7 +37,6 @@ final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements Eve
 {
     /**
      * @param ValidatorInterface $validator
-     *
      */
     public function __construct(private ValidatorInterface $validator)
     {
@@ -58,7 +57,6 @@ final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements Eve
      * @param ExceptionEvent $event
      *
      * @return void
-     *
      */
     public function onKernelException(ExceptionEvent $event): void
     {

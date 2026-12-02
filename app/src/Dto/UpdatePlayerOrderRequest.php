@@ -19,7 +19,6 @@ final class UpdatePlayerOrderRequest
 {
     /**
      * @param list<array{playerId:int, position:int}> $positions
-     *
      */
     public function __construct(
         #[Assert\NotNull]

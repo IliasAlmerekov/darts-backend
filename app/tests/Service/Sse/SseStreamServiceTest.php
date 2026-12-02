@@ -12,7 +12,7 @@ namespace App\Service\Sse;
 function connection_aborted(): bool
 {
     $calls = (int) ($GLOBALS['__sse_connection_aborted_calls'] ?? 0);
-    $calls++;
+    ++$calls;
     $GLOBALS['__sse_connection_aborted_calls'] = $calls;
     $falseLoops = (int) ($GLOBALS['__sse_connection_aborted_false_loops'] ?? 1);
 

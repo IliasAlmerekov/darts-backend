@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -22,9 +27,9 @@ interface GameStartServiceInterface
      * @param Game             $game The game to start
      * @param StartGameRequest $dto  Game start configuration
      *
-     * @throws ApiExceptionInterface If game cannot be started (e.g., not enough players)
-     *
      * @return Game the locked, started game; read the response from it, not from $game
+     *
+     * @throws ApiExceptionInterface If game cannot be started (e.g., not enough players)
      */
     public function start(Game $game, StartGameRequest $dto): Game;
 }

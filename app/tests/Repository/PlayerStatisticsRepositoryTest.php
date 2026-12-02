@@ -246,7 +246,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $list = array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0),
-            static fn(array $row): bool => (int) $row['playerId'] === $alice->getId()
+            static fn (array $row): bool => (int) $row['playerId'] === $alice->getId()
         ));
         $single = $this->repo->getPlayerStatisticsForPlayer((int) $alice->getId());
 
@@ -288,7 +288,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $listRows = array_values(array_filter(
             $this->repo->getPlayerStatistics(100, 0),
-            static fn(array $row): bool => (int) $row['playerId'] === $alice->getId()
+            static fn (array $row): bool => (int) $row['playerId'] === $alice->getId()
         ));
 
         self::assertSame($listRows[0], $this->repo->getPlayerStatisticsForPlayer((int) $alice->getId()));
@@ -307,7 +307,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $listRows = array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0),
-            static fn(array $row): bool => (int) $row['playerId'] === $blank->getId()
+            static fn (array $row): bool => (int) $row['playerId'] === $blank->getId()
         ));
         $single = $this->repo->getPlayerStatisticsForPlayer((int) $blank->getId());
 
@@ -329,7 +329,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $names = array_column(array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0, 'name', 'ASC'),
-            static fn(array $row): bool => in_array((int) $row['playerId'], [$blank->getId(), $named->getId()], true)
+            static fn (array $row): bool => in_array((int) $row['playerId'], [$blank->getId(), $named->getId()], true)
         )), 'username');
 
         self::assertSame(['Mm sort', 'zz-sort-blank'], $names);
@@ -337,7 +337,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
     private function createGame(GameStatus $status): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new \DateTime())
             ->setStatus($status);
 
@@ -348,7 +348,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
     private function createRound(Game $game, int $roundNumber, bool $finished = false): Round
     {
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new \DateTimeImmutable('-1 minute'));
@@ -364,9 +364,9 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
     private function createUser(string $username): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
-            ->setEmail($username . '@test.dev')
+            ->setEmail($username.'@test.dev')
             ->setPassword('secret');
 
         $this->em->persist($user);
@@ -383,7 +383,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
         int $score,
         bool $isBust = false
     ): RoundThrows {
-        $throw = (new RoundThrows())
+        $throw = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($player)

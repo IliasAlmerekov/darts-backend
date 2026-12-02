@@ -69,7 +69,7 @@ final class PlayerAvatarEndpointTest extends WebTestCase
             $client->request('GET', $url, server: ['HTTP_IF_NONE_MATCH' => $etag]);
             self::assertResponseStatusCodeSame(304);
             self::assertSame('', $client->getResponse()->getContent());
-            imagesetpixel($image, 0, 0, 0xffffff);
+            imagesetpixel($image, 0, 0, 0xFFFFFF);
             imagejpeg($image, $path);
             $client->request('GET', $url, server: ['HTTP_IF_NONE_MATCH' => $etag]);
             self::assertResponseStatusCodeSame(200);
@@ -168,7 +168,7 @@ final class PlayerAvatarEndpointTest extends WebTestCase
         $em->flush();
         $dir = sys_get_temp_dir().'/darts-avatar-'.bin2hex(random_bytes(8));
         mkdir($dir);
-        chmod($dir, 0444);
+        chmod($dir, 0o444);
         clearstatcache(true, $dir);
         try {
             if (is_executable($dir)) {
@@ -181,7 +181,7 @@ final class PlayerAvatarEndpointTest extends WebTestCase
             self::assertResponseStatusCodeSame(503);
             self::assertStringContainsString('AVATAR_DIRECTORY_UNAVAILABLE', (string) $client->getResponse()->getContent());
         } finally {
-            chmod($dir, 0700);
+            chmod($dir, 0o700);
             rmdir($dir);
         }
     }
@@ -312,7 +312,7 @@ final class PlayerAvatarEndpointTest extends WebTestCase
      * Points AVATAR_DIR at a new temporary folder with a 2x2 PNG for each user, runs the check,
      * then removes the folder. tearDown() restores AVATAR_DIR.
      *
-     * @param list<User>                  $users
+     * @param list<User>                   $users
      * @param callable(list<string>): void $check gets the PNG paths in the order of $users
      */
     private function withPngAvatars(array $users, callable $check): void

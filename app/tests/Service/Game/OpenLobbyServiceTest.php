@@ -58,7 +58,7 @@ final class OpenLobbyServiceTest extends KernelTestCase
      */
     public function testReturnsTheOtherRequestsLobbyWhenTheIndexRejectsTheInsert(): void
     {
-        $winner = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Lobby);
+        $winner = new Game()->setDate(new DateTime())->setStatus(GameStatus::Lobby);
         $this->entityManager->persist($winner);
         $this->entityManager->flush();
         $gameCount = $this->countGames();
@@ -86,7 +86,7 @@ final class OpenLobbyServiceTest extends KernelTestCase
 
     public function testCreatesALobbyWhenTheFoundLobbyStartedBeforeTheLock(): void
     {
-        $started = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Lobby);
+        $started = new Game()->setDate(new DateTime())->setStatus(GameStatus::Lobby);
         $this->entityManager->persist($started);
         $this->entityManager->flush();
         // Another request starts the game after this request read it as the lobby.
@@ -107,8 +107,8 @@ final class OpenLobbyServiceTest extends KernelTestCase
 
     public function testRetriesWhenTheOtherRequestsLobbyStartedBeforeTheLock(): void
     {
-        $lobby = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Lobby);
-        $started = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started);
+        $lobby = new Game()->setDate(new DateTime())->setStatus(GameStatus::Lobby);
+        $started = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started);
         $this->entityManager->persist($lobby);
         $this->entityManager->persist($started);
         $this->entityManager->flush();

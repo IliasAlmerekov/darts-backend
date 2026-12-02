@@ -30,9 +30,9 @@ final readonly class GameFinishDto
     /**
      * @param array<string, mixed> $data
      *
-     * @throws Exception
-     *
      * @return self
+     *
+     * @throws Exception
      */
     public static function fromArray(array $data): self
     {

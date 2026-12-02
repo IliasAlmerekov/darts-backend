@@ -1,4 +1,9 @@
 <?php
+/**
+ * This file is part of the darts backend.
+ *
+ * @license Proprietary
+ */
 
 declare(strict_types=1);
 
@@ -26,11 +31,11 @@ final class GameFinishServiceTest extends TestCase
 {
     public function testRecordCheckoutSetsPlacementsWinnerAndFinishesWithoutTransaction(): void
     {
-        $game = (new Game())->setStartScore(301)->setStatus(GameStatus::Started);
+        $game = new Game()->setStartScore(301)->setStatus(GameStatus::Started);
         $this->setPrivateProperty($game, 'gameId', 42);
-        $winner = (new GamePlayers())->setPlayer(new User())->setPosition(1)->setScore(0);
-        $second = (new GamePlayers())->setPlayer(new User())->setPosition(2)->setScore(30);
-        $third = (new GamePlayers())->setPlayer(new User())->setPosition(3)->setScore(40);
+        $winner = new GamePlayers()->setPlayer(new User())->setPosition(1)->setScore(0);
+        $second = new GamePlayers()->setPlayer(new User())->setPosition(2)->setScore(30);
+        $third = new GamePlayers()->setPlayer(new User())->setPosition(3)->setScore(40);
         $game->addGamePlayer($winner)->addGamePlayer($second)->addGamePlayer($third);
         $seats = $this->createMock(GamePlayersRepositoryInterface::class);
         $em = $this->createMock(EntityManagerInterface::class);
@@ -61,16 +66,16 @@ final class GameFinishServiceTest extends TestCase
         $this->setPrivateProperty($game, 'gameId', 42);
         $game->setStatus(GameStatus::Started);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setPosition(2)
             ->setScore(0); // already finished
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setPosition(1)
             ->setScore(10);
@@ -135,7 +140,7 @@ final class GameFinishServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $winnerUser = new User();
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $winner = (new GamePlayers())
+        $winner = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setPosition(1)
             ->setIsWinner(true)
@@ -143,7 +148,7 @@ final class GameFinishServiceTest extends TestCase
 
         $secondUser = new User();
         $this->setPrivateProperty($secondUser, 'id', 2);
-        $second = (new GamePlayers())
+        $second = new GamePlayers()
             ->setPlayer($secondUser)
             ->setPosition(2)
             ->setIsWinner(false)
@@ -151,7 +156,7 @@ final class GameFinishServiceTest extends TestCase
 
         $thirdUser = new User();
         $this->setPrivateProperty($thirdUser, 'id', 3);
-        $third = (new GamePlayers())
+        $third = new GamePlayers()
             ->setPlayer($thirdUser)
             ->setPosition(3)
             ->setIsWinner(false)
@@ -181,7 +186,7 @@ final class GameFinishServiceTest extends TestCase
         self::assertSame(5, $summary->winnerRoundsPlayed);
         self::assertSame(60.0, $summary->winnerRoundAverage);
         self::assertCount(3, $summary->finishedPlayers);
-        self::assertSame([5, 10, 0], array_map(static fn($player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
+        self::assertSame([5, 10, 0], array_map(static fn ($player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
         self::assertSame(29.1, $summary->finishedPlayers[1]->roundAverage);
         // A participant who threw nothing averages 0.
         self::assertSame(0.0, $summary->finishedPlayers[2]->roundAverage);
@@ -196,15 +201,15 @@ final class GameFinishServiceTest extends TestCase
         $this->setPrivateProperty($game, 'gameId', 77);
         $game->setStatus(GameStatus::Started);
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $winner = (new GamePlayers())
+        $winner = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0);
 
-        $secondUser = (new User())->setUsername('Runner up');
+        $secondUser = new User()->setUsername('Runner up');
         $this->setPrivateProperty($secondUser, 'id', 2);
-        $second = (new GamePlayers())
+        $second = new GamePlayers()
             ->setPlayer($secondUser)
             ->setScore(24);
 
