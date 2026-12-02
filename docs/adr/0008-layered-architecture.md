@@ -35,3 +35,5 @@ over their own state only.
 - New code follows the rules in `docs/architecture.md`; a reviewer cites that file.
 - Every write use case opens its own transaction in its service. #195 moved start, reopen and rematch there; #205 moved room create into `GameRoomService::openRoom()`.
 - If the rules start to slip in review, revisit the automated check.
+- #315 revisited it: Deptrac and PHPArkitect now check the layer and class rules in CI, so a
+  slip fails the build before review (see `docs/architecture.md`, Checks).
