@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 # Starts a built runtime image and fails unless it keeps the PHP CVE-2026-109618 and
-# CVE-2026-109619 fixes and mitigations (#146): PHP 8.4.27 or later, upload progress off
-# for FPM, and nginx answering multipart requests with 415 before PHP parses them.
+# CVE-2026-109619 fixes and mitigations (#146): PHP 8.4.28 or later (the lowest 8.4
+# release roave/security-advisories accepts), upload progress off for FPM, and nginx
+# answering multipart requests with 415 before PHP parses them.
 # It also pins the hardening of #56: no root process, a production php.ini with the
 # project override on top, no pdo_pgsql, a warm prod cache, no X-Powered-By header, a
 # HEALTHCHECK on /api/ready, and /api/ready answering 503 without a database.
@@ -11,7 +12,7 @@
 set -eu
 
 IMAGE="${1:?Usage: check-runtime-image.sh <image>}"
-MIN_PHP_VERSION="8.4.27"
+MIN_PHP_VERSION="8.4.28"
 
 # The app needs this environment to answer HTTP at all. DATABASE_URL points at a closed
 # port on purpose: /api/health must stay 200 and /api/ready must answer 503.

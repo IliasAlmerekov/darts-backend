@@ -1,7 +1,7 @@
 # Review
 
-Rules for reviewing a diff in this repo and for the CodeRabbit and Greptile loops on a pull
-request. `.coderabbit.yaml` and `.greptile/` point both bots at the guidelines below.
+Rules for reviewing a diff in this repo and for the Greptile loop on a pull request.
+`.greptile/` points the bot at the guidelines below.
 
 ## Guidelines
 

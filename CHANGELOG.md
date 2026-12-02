@@ -93,6 +93,7 @@ und dieses Projekt hält sich an [Semantic Versioning](https://semver.org/spec/v
 - **Verschiedene Services**: Integration von `GameAccessService` in `GameAbortService`, `GameFinishService`, `GameRoomService`, `GameSettingsService`, `GameStartService`, `GameThrowService`, `RematchService` und `InvitationService` für Zugriffskontrollen vor Spielaktionen.
 
 ### Entfernt
+- **Code-Review**: CodeRabbit ist nicht mehr im Einsatz. `.coderabbit.yaml` entfällt, und `docs/agents/publishing.md` und `docs/agents/review.md` verlangen kein `@coderabbitai review` mehr (#319)
 - **Repositories**: `GameRepositoryInterface` und `RoundThrowsRepositoryInterface` deklarieren `createQueryBuilder()` nicht mehr, damit Abfragen hinter benannten Repository-Methoden bleiben. `findOneByGameId()` entfällt samt Test, weil Produktivcode es nicht aufrief. Keine HTTP-Antwort ändert sich (#268)
 - **Würfe**: `GameThrowServiceInterface` verliert `recordThrowByGameId()` und `undoLastThrow()`, die nur Tests aufriefen; deren Tests laufen jetzt über `recordThrowAck()` und `undoThrowAck()`. Keine HTTP-Antwort ändert sich (#269)
 - **Spieleinstellungen**: `OutRule::fromFlags()` und `Game::ALLOWED_START_SCORES` halten die Out-Regel aus `doubleOut`/`tripleOut` und die erlaubten Startpunkte an einer Stelle; `GameStartService`, `GameSettingsService` und die drei Request-DTOs nutzen sie. Die Prüfungen in `GameSettingsService`, die die DTO-Validierung schon macht, entfallen samt `InvalidStartScoreException`, `InvalidOutModeException` und den nie gesendeten Fehlercodes `GAME_INVALID_START_SCORE` und `GAME_INVALID_OUT_MODE`. Keine HTTP-Antwort ändert sich (#271)
@@ -149,6 +150,7 @@ und dieses Projekt hält sich an [Semantic Versioning](https://semver.org/spec/v
 - **Aktualisierungen**: Alle Tests (z. B. `RegistrationControllerTest`, `SecurityControllerTest`, `GameFinishServiceTest` usw.) angepasst, um mit dem neuen `GameAccessService` zu arbeiten. Mocks für Zugriffskontrollen hinzugefügt.
 
 ### Sicherheit
+- **Abhängigkeiten und PHP**: `symfony/*` steigt auf 8.1.12/8.1.13, `symfony/expression-language` von 8.1.9 auf 8.1.13 (CVE-2026-134791, CVE-2026-133760) und `twig/twig` auf 3.31.1; `composer audit` meldet keine Advisories mehr. Laufzeit-Image, `docker-compose.yaml` und GitLab-CI nutzen PHP 8.4.28, weil `roave/security-advisories` ältere 8.4-Versionen ablehnt. `php:8.4.28-fpm-alpine` bringt `brotli-libs` 1.2.1-r0 mit, das manuelle Upgrade aus #230 entfällt; `scripts/check-runtime-image.sh` verlangt PHP 8.4.28. Ersetzt den Dependabot-PR #312 (#319)
 - **Abhängigkeiten**: Symfony-Pakete von 8.1.9/8.1.10 auf 8.1.11 aktualisiert, `symfony/flex` auf 2.12.0, die Symfony Contracts auf 3.8.1 und `symfony/monolog-bridge` auf 8.1.10, für die 16 Sicherheitshinweise, die `composer audit` meldete (#282)
 - **Docker-Image**: Das Image hebt `brotli-libs` auf 1.2.1-r0 an und schließt damit CVE-2026-111497, weil `php:8.4.27-fpm-alpine` noch 1.2.0-r1 enthält. Der kritische Trivy-Befund hatte den Release v0.4.0 blockiert (#230).
 - **Abhängigkeiten**: `symfony/mime` auf 8.1.10 aktualisiert, um CVE-2026-45070 zu beheben (#54).
