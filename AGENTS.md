@@ -108,6 +108,12 @@ Before the commit, run `scripts/verify.sh` from the repository root. It runs the
 says how it picks the container. Host-local `php`, `composer`, or `vendor/bin/*` runs only
 when the user accepts the deviation.
 
+A PR that changes PHP in `app/src` also runs the CI job `mutation`: Infection mutates
+the changed lines and fails below `minCoveredMsi` in `app/infection.json5`. Run the same
+check with `scripts/mutation.sh` before the push; it is slow, so `verify.sh` skips it. An
+escaped mutant means no test notices that change: add the assertion or test that kills it.
+Lower the threshold, or add a mutator ignore, only with the reason in the commit.
+
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.
 

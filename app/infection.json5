@@ -1,0 +1,32 @@
+// Mutation testing for PR diffs (#316). Run it through scripts/mutation.sh, which prepares
+// one test database per thread: Infection sets TEST_TOKEN to the thread number (1..N)
+// for each mutant run, and config/packages/doctrine.yaml appends it to the database name.
+// The benchmark group stays out because phpunit.dist.xml excludes it.
+{
+    $schema: "vendor/infection/infection/resources/schema.json",
+    source: {
+        directories: ["src"],
+        excludes: ["Kernel.php"],
+    },
+    phpUnit: {
+        configDir: ".",
+    },
+    // Functional tests boot the kernel and hit MySQL; 30 s per mutant leaves room for that.
+    timeout: 30,
+    threads: "max",
+    tmpDir: "build/infection-tmp",
+    // The full suite needs more than PHP's default 128 MB, as in the PHPUnit CI job.
+    initialTestsPhpOptions: "-d memory_limit=-1",
+    logs: {
+        text: "build/infection.log",
+        summary: "build/infection-summary.log",
+        html: "build/infection.html",
+    },
+    // Measured on main in #316: covered MSI 93 % over all of src, 89.7 % outside
+    // src/Service. A PR diff must reach 85 %; a diff without mutants passes.
+    minCoveredMsi: 85,
+    ignoreMsiWithNoMutations: true,
+    mutators: {
+        "@default": true,
+    },
+}
