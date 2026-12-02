@@ -28,12 +28,11 @@ over their own state only.
   layer of interfaces that no second adapter ever uses. `AGENTS.md` asks for the least
   new code.
 - An automated layer check such as Deptrac. Initially deferred to avoid extra config and
-  maintenance while code review sufficed; later adopted in #315 (#318) together with
-  PHPArkitect.
+  maintenance while code review sufficed; later adopted in #315 together with PHPArkitect.
 
 ## Consequences
 
 - New code follows the rules in `docs/architecture.md`; a reviewer cites that file.
 - Every write use case opens its own transaction in its service. #195 moved start, reopen and rematch there; #205 moved room create into `GameRoomService::openRoom()`.
-- Deptrac and PHPArkitect check the layer and class rules in CI (#315, #318), so a slip
-  fails the build before review (see `docs/architecture.md`, Checks).
+- Deptrac and PHPArkitect check the layer and class rules in CI (#315), so a slip fails
+  the build before review (see `docs/architecture.md`, Checks).
