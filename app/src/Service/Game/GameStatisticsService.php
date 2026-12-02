@@ -6,7 +6,6 @@ namespace App\Service\Game;
 
 use App\Dto\PlayerStatsDto;
 use App\Repository\PlayerStatisticsRepositoryInterface;
-use App\Util\SqlResultValueAccessor;
 use Override;
 
 /**
@@ -51,64 +50,24 @@ final readonly class GameStatisticsService implements GameStatisticsServiceInter
     }
 
     /**
-     * @param array<array-key, mixed> $row
+     * @param array{
+     *     playerId:int,
+     *     username:string,
+     *     gamesPlayed:string,
+     *     totalValue:string,
+     *     dartsThrown:string,
+     *     scoreAverage:float|string|null
+     * } $row
      *
      * @return PlayerStatsDto
      */
     private static function createPlayerStatsDto(array $row): PlayerStatsDto
     {
-        $playerId = self::resolveIntValue($row, ['playerId', 0]);
-        $username = self::resolveStringValue($row, ['username', 'name', 1]);
-        $gamesPlayed = self::resolveIntValue($row, ['gamesPlayed', 2]);
-        $average = self::resolveAverage($row);
-
         return new PlayerStatsDto(
-            $playerId,
-            $username,
-            $gamesPlayed,
-            $average
+            $row['playerId'],
+            $row['username'],
+            (int) $row['gamesPlayed'],
+            null !== $row['scoreAverage'] ? (float) $row['scoreAverage'] : 0.0,
         );
-    }
-
-    /**
-     * @param array<array-key, mixed> $row
-     * @param list<int|string>        $keys
-     *
-     * @return int
-     */
-    private static function resolveIntValue(array $row, array $keys): int
-    {
-        if (false === SqlResultValueAccessor::has($row, $keys)) {
-            return 0;
-        }
-
-        return (int) SqlResultValueAccessor::find($row, $keys);
-    }
-
-    /**
-     * @param array<array-key, mixed> $row
-     * @param list<int|string>        $keys
-     *
-     * @return string
-     */
-    private static function resolveStringValue(array $row, array $keys): string
-    {
-        if (false === SqlResultValueAccessor::has($row, $keys)) {
-            return '';
-        }
-
-        return (string) SqlResultValueAccessor::find($row, $keys);
-    }
-
-    /**
-     * @param array<array-key, mixed> $row
-     *
-     * @return float
-     */
-    private static function resolveAverage(array $row): float
-    {
-        $value = SqlResultValueAccessor::find($row, ['scoreAverage', 5]);
-
-        return null !== $value ? (float) $value : 0.0;
     }
 }

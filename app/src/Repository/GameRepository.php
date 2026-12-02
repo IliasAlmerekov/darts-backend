@@ -7,7 +7,6 @@ namespace App\Repository;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Enum\GameStatus;
-use App\Util\SqlResultValueAccessor;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
@@ -51,6 +50,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
     {
         $connection = $this->getEntityManager()->getConnection();
         $userTable = $connection->getDatabasePlatform()->quoteSingleIdentifier('user');
+        /** @var list<array{id:int,date:string|null,finishedAt:string|null,playersCount:int,winnerId:int|null,winnerName:string|null}> $rows */
         $rows = $connection->fetchAllAssociative(
             sprintf(
                 <<<'SQL'
@@ -90,22 +90,20 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         }
 
         $winnerRoundsByGameId = $this->findWinnerRoundsByGameIds(array_map(
-            static fn (array $row): int => (int) $row['id'],
+            static fn (array $row): int => $row['id'],
             $rows
         ));
 
         return array_map(static function (array $row) use ($winnerRoundsByGameId, $connection): array {
-            $gameId = (int) (SqlResultValueAccessor::find($row, ['id']) ?? 0);
-            $winnerId = SqlResultValueAccessor::find($row, ['winnerId']);
-            $winnerName = SqlResultValueAccessor::find($row, ['winnerName']);
+            $gameId = $row['id'];
 
             return [
                 'id' => $gameId,
-                'date' => $connection->convertToPHPValue(SqlResultValueAccessor::find($row, ['date']), Types::DATE_IMMUTABLE),
-                'finishedAt' => $connection->convertToPHPValue(SqlResultValueAccessor::find($row, ['finishedAt']), Types::DATETIME_IMMUTABLE),
-                'playersCount' => (int) (SqlResultValueAccessor::find($row, ['playersCount']) ?? 0),
-                'winnerName' => null !== $winnerName ? (string) $winnerName : null,
-                'winnerId' => null !== $winnerId ? (int) $winnerId : null,
+                'date' => $connection->convertToPHPValue($row['date'], Types::DATE_IMMUTABLE),
+                'finishedAt' => $connection->convertToPHPValue($row['finishedAt'], Types::DATETIME_IMMUTABLE),
+                'playersCount' => $row['playersCount'],
+                'winnerName' => $row['winnerName'],
+                'winnerId' => $row['winnerId'],
                 'winnerRounds' => $winnerRoundsByGameId[$gameId] ?? 0,
             ];
         }, $rows);
@@ -328,6 +326,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         $connection = $this->getEntityManager()->getConnection();
         $roundTable = $connection->getDatabasePlatform()->quoteSingleIdentifier('round');
 
+        /** @var list<array{gameId:int,winnerRounds:int}> $rows */
         $rows = $connection->fetchAllAssociative(
             sprintf(
                 <<<'SQL'
@@ -348,12 +347,12 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
 
         $winnerRoundsByGameId = [];
         foreach ($rows as $row) {
-            $gameId = (int) (SqlResultValueAccessor::find($row, ['gameId']) ?? 0);
+            $gameId = $row['gameId'];
             if ($gameId <= 0) {
                 continue;
             }
 
-            $winnerRoundsByGameId[$gameId] = (int) (SqlResultValueAccessor::find($row, ['winnerRounds']) ?? 0);
+            $winnerRoundsByGameId[$gameId] = $row['winnerRounds'];
         }
 
         return $winnerRoundsByGameId;

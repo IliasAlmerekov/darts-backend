@@ -101,6 +101,7 @@ und dieses Projekt hält sich an [Semantic Versioning](https://semver.org/spec/v
 - **Verschiedene Services**: Integration von `GameAccessService` in `GameAbortService`, `GameFinishService`, `GameRoomService`, `GameSettingsService`, `GameStartService`, `GameThrowService`, `RematchService` und `InvitationService` für Zugriffskontrollen vor Spielaktionen.
 
 ### Entfernt
+- **Abfragen**: `App\Util\SqlResultValueAccessor` entfällt samt Test. `GameRepository` (Übersicht beendeter Spiele, Gewinnerrunden) und `GameStatisticsService` lesen Ergebniszeilen über den Alias, den ihr eigenes SQL setzt, statt Schreibweisen und Positionen zu raten. Die beiden Tests, die nur diese Ersatzschreibweisen und Positionsindizes prüften, entfallen. Keine HTTP-Antwort ändert sich (#306)
 - **Repositories**: `GameRepository::findFinished()`, `RoundThrowsRepository::findByGameIdOrdered()` und `RoundThrowsRepository::getRoundAveragesForGame()` entfallen samt Interface-Deklaration und Tests, weil Produktivcode sie nicht aufrief. Keine HTTP-Antwort ändert sich (#306)
 - **Service-Konfiguration**: Die 26 expliziten Aliase `App\...Interface: '@App\...'` in `app/config/services.yaml` entfallen. Autowiring löst jedes Interface weiter auf seine einzige Implementierung auf; kein Service ändert sich (#306)
 - **Code-Review**: CodeRabbit ist nicht mehr im Einsatz. `.coderabbit.yaml` entfällt, und `docs/agents/publishing.md` und `docs/agents/review.md` verlangen kein `@coderabbitai review` mehr (#319)
