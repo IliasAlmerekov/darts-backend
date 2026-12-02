@@ -200,7 +200,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
             'APP_DEBUG' => '0',
             'SHELL_VERBOSITY' => '0',
             'DATABASE_URL' => sprintf(
-                'mysql://%s:%s@%s:%d/%s?serverVersion=8.0&charset=utf8mb4',
+                'mysql://%s:%s@%s:%d/%s?serverVersion=8.4.8&charset=utf8mb4',
                 rawurlencode((string) ($params['user'] ?? '')),
                 rawurlencode((string) ($params['password'] ?? '')),
                 (string) ($params['host'] ?? ''),

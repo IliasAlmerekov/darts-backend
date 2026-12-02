@@ -18,7 +18,7 @@ MIN_PHP_VERSION="8.4.28"
 # port on purpose: /api/health must stay 200 and /api/ready must answer 503.
 container="$(docker run -d -p 127.0.0.1::10000 \
     -e APP_SECRET=check-runtime-image-secret \
-    -e DATABASE_URL='mysql://check:check@127.0.0.1:1/check?serverVersion=8.4&charset=utf8mb4' \
+    -e DATABASE_URL='mysql://check:check@127.0.0.1:1/check?serverVersion=8.4.8&charset=utf8mb4' \
     -e CORS_ALLOW_ORIGIN='^https?://localhost$' \
     -e LOCK_DSN=flock \
     -e FRONTEND_URL=http://localhost \

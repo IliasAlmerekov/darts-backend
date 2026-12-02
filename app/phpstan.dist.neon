@@ -49,6 +49,10 @@ parameters:
                 - property.onlyWritten
             path: tests/PHPStan/SerializedDtoUsageProviderTest.php
             # The fixtures are unread on purpose: the test checks which of them count as read.
+        -
+            identifier: classConstant.deprecatedClass
+            path: tests/Repository/DatabasePlatformTest.php
+            # DBAL 4.6 returns MySQL84Platform for MySQL >= 8.4.0 even though it is marked deprecated for DBAL 5.
 
 services:
     -

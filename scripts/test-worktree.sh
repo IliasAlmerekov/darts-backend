@@ -68,7 +68,7 @@ git init -q -b main "$tmp/ws/app"
 cd "$tmp/ws/app"
 mkdir -p scripts app
 cp "$root/scripts/worktree.sh" scripts/
-printf 'DATABASE_URL="mysql://root:pw@mysql:3306/shop_db?serverVersion=8.0.32"\n' > app/.env.test
+printf 'DATABASE_URL="mysql://root:pw@mysql:3306/shop_db?serverVersion=8.4.8"\n' > app/.env.test
 cat > scripts/php.sh <<'EOF'
 #!/usr/bin/env bash
 if [ "${1:-}" = php ] && [ "${2:-}" = -r ]; then
