@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -225,7 +220,7 @@ final class OutRuleEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, bool $doubleOut = false, int $score = 301): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus($status)
             ->setStartScore(301)

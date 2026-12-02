@@ -1,29 +1,24 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Dto\GameSummaryResponseDto;
 use App\Dto\GameResponseDto;
-use App\Dto\SuccessMessageDto;
+use App\Dto\GameSummaryResponseDto;
 use App\Dto\StartGameRequest;
+use App\Dto\SuccessMessageDto;
 use App\Entity\Game;
+use App\EventSubscriber\ApiViewSubscriber;
 use App\Exception\ApiExceptionInterface;
 use App\Exception\Game\GameNotFoundException;
-use App\EventSubscriber\ApiViewSubscriber;
 use App\Exception\Persistence\ConcurrentChangeException;
 use App\Http\Attribute\ApiResponse;
 use App\Service\Game\GameAbortServiceInterface;
 use App\Service\Game\GameFinishServiceInterface;
 use App\Service\Game\GameReopenServiceInterface;
-use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameStartServiceInterface;
+use App\Service\Game\GameStateReaderInterface;
 use App\Service\Security\GameAccessServiceInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;

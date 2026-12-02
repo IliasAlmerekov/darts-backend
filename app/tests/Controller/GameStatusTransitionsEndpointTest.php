@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -93,7 +88,7 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
         $this->request(Request::METHOD_GET, sprintf('/api/game/%d/finished', $gameId));
         self::assertSame($this->decodeResponse(), $repeated);
         self::assertSame($gameId, $repeated['gameId'] ?? null);
-        self::assertSame((new DateTimeImmutable('2020-01-01 10:00:00'))->format(DATE_ATOM), $repeated['finishedAt'] ?? null);
+        self::assertSame(new DateTimeImmutable('2020-01-01 10:00:00')->format(DATE_ATOM), $repeated['finishedAt'] ?? null);
         $winner = $repeated['winner'] ?? null;
         self::assertIsArray($winner);
         self::assertSame((int) $this->second->getId(), $winner['id'] ?? null);
@@ -208,7 +203,7 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, ?DateTimeImmutable $finishedAt = null): int
     {
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finishedAt);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finishedAt);
         $this->entityManager->persist($game);
         if (GameStatus::Finished === $status) {
             $game->setWinner($this->entityManager->getReference(User::class, $this->second->getId()));

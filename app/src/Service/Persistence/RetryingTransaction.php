@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -27,7 +22,6 @@ final readonly class RetryingTransaction implements RetryingTransactionInterface
     /**
      * @param EntityManagerInterface $entityManager
      * @param ManagerRegistry        $registry
-     *
      */
     public function __construct(private EntityManagerInterface $entityManager, private ManagerRegistry $registry)
     {

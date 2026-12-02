@@ -1,17 +1,11 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Tests\Service\Game;
 
-use App\Enum\OutRule;
 use App\Entity\Game;
+use App\Enum\OutRule;
 use App\Exception\Game\InvalidThrowException;
 use App\Service\Game\ThrowScoring;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +40,7 @@ final class ThrowScoringTest extends TestCase
         self::assertSame(20, $result->value);
         self::assertTrue($result->bust);
     }
+
     public function testOutRuleMapping(): void
     {
         $game = new Game();

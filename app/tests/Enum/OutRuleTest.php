@@ -1,11 +1,5 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Tests\Enum;
@@ -31,6 +25,7 @@ final class OutRuleTest extends TestCase
             self::assertSame(1 === $score || 2 === $score, OutRule::Triple->isDeadScore($score));
         }
     }
+
     public function testCheckoutDarts(): void
     {
         foreach ([[false, false], [true, false], [false, true], [true, true]] as [$double, $triple]) {
@@ -58,7 +53,7 @@ final class OutRuleTest extends TestCase
     public function testCheckableScoresMatchLegalDarts(): void
     {
         foreach (OutRule::cases() as $rule) {
-            for ($score = 1; $score <= 70; $score++) {
+            for ($score = 1; $score <= 70; ++$score) {
                 $checkable = false;
                 foreach (range(0, 20) as $base) {
                     foreach ([[false, false], [true, false], [false, true]] as [$double, $triple]) {

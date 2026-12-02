@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -51,8 +46,7 @@ final class CreateAdminCommand extends Command
      * @param EntityManagerInterface      $entityManager
      * @param UserPasswordHasherInterface $passwordHasher
      * @param ValidatorInterface          $validator
-     * @param (Closure(): bool)|null      $stdinIsTerminal Replaces the STDIN check in tests.
-     *
+     * @param (Closure(): bool)|null      $stdinIsTerminal replaces the STDIN check in tests
      */
     public function __construct(
         private readonly UserRepositoryInterface $users,
@@ -113,7 +107,7 @@ final class CreateAdminCommand extends Command
             return Command::FAILURE;
         }
 
-        $user = (new User())
+        $user = new User()
             ->setEmail($email)
             ->setUsername($username)
             ->setRoles([self::ADMIN_ROLE]);

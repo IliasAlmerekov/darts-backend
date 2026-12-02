@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -18,8 +13,8 @@ use App\Service\Player\PlayerManagementServiceInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use LogicException;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Override;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Service to handle rematches.
@@ -37,7 +32,6 @@ final readonly class RematchService implements RematchServiceInterface
      * @param OpenLobbyServiceInterface        $openLobbyService
      * @param GameRepositoryInterface          $gameRepository
      * @param LockedGameTransactionInterface   $lockedGameTransaction
-     *
      */
     public function __construct(private PlayerManagementServiceInterface $playerManagementService, private InvitationServiceInterface $invitationService, private EntityManagerInterface $entityManager, private UrlGeneratorInterface $urlGenerator, private OpenLobbyServiceInterface $openLobbyService, private GameRepositoryInterface $gameRepository, private LockedGameTransactionInterface $lockedGameTransaction)
     {
@@ -46,9 +40,9 @@ final readonly class RematchService implements RematchServiceInterface
     /**
      * @param int $oldGameId
      *
-     * @throws ORMException
-     *
      * @return RematchResponseDto
+     *
+     * @throws ORMException
      */
     #[Override]
     public function createRematch(int $oldGameId): RematchResponseDto

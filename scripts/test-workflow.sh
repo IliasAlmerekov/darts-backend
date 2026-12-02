@@ -74,7 +74,7 @@ for kind in host php runtime; do
   if (cd "$tmp/main" && bash scripts/verify.sh) >/dev/null 2>&1; then fail "verification accepted a $kind failure"; fi
   case $kind in
     host) ! grep -q '^php ' "$WORKFLOW_LOG" || fail "verification continued after a host failure" ;;
-    php) ! grep -q 'vendor/bin/phpcs' "$WORKFLOW_LOG" || fail "verification continued after a PHP failure" ;;
+    php) ! grep -q 'vendor/bin/php-cs-fixer' "$WORKFLOW_LOG" || fail "verification continued after a PHP failure" ;;
     runtime) grep -q '^image rm ' "$WORKFLOW_LOG" || fail "verification left its runtime image" ;;
   esac
   unset FAIL_HOST FAIL_PHP FAIL_RUNTIME

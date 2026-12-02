@@ -44,7 +44,7 @@ final class RegistrationServiceTest extends TestCase
             ->expects(self::once())
             ->method('hashPassword')
             ->willReturnCallback(static function (User $user, string $plain): string {
-                return 'hashed_' . $plain;
+                return 'hashed_'.$plain;
             });
 
         $this->entityManager

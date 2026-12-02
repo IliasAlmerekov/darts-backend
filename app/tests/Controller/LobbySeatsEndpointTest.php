@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -250,7 +245,7 @@ final class LobbySeatsEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, array $players): int
     {
         $finished = GameStatus::Finished === $status;
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finished ? new DateTimeImmutable() : null);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1)->setFinishedAt($finished ? new DateTimeImmutable() : null);
         $this->entityManager->persist($game);
         foreach ($players as $index => $player) {
             $seat = TestSeatFactory::create($player)->setScore(301)->setPosition($index + 1)->setIsWinner($finished && 0 === $index);

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -105,7 +100,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $result = $this->repository->findByGameId($game->getGameId());
 
         self::assertCount(2, $result);
-        $ids = array_map(static fn(GamePlayers $gp): int => $gp->getGamePlayerId(), $result);
+        $ids = array_map(static fn (GamePlayers $gp): int => $gp->getGamePlayerId(), $result);
         self::assertContains($gamePlayerOne->getGamePlayerId(), $ids);
         self::assertContains($gamePlayerTwo->getGamePlayerId(), $ids);
     }
@@ -199,7 +194,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
 
     private function createGame(): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new \DateTime())
             ->setStatus(GameStatus::Started);
 
@@ -210,9 +205,9 @@ final class GamePlayersRepositoryTest extends KernelTestCase
 
     private function createUser(string $username, bool $isGuest = false): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
-            ->setEmail($username . '@test.dev')
+            ->setEmail($username.'@test.dev')
             ->setPassword('secret')
             ->setIsGuest($isGuest);
 

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -26,7 +21,6 @@ interface GamePlayersRepositoryInterface
     public function findOneBy(array $criteria, ?array $orderBy = null): ?object;
 
     /**
-     *
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
      * @param int|null                   $limit
@@ -37,7 +31,6 @@ interface GamePlayersRepositoryInterface
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array;
 
     /**
-     *
      * @param array<string, mixed> $criteria
      *
      * @return int

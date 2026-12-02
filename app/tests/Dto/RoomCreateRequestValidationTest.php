@@ -76,7 +76,7 @@ final class RoomCreateRequestValidationTest extends TestCase
 
     /**
      * @param iterable<\Symfony\Component\Validator\ConstraintViolationInterface> $violations
-     * @param string                                                               $path
+     * @param string                                                              $path
      *
      * @return bool
      */

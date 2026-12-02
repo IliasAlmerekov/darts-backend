@@ -1,30 +1,25 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Service\Game;
 
 use App\Dto\GameResponseDto;
+use App\Dto\PlayerResponseDto;
 use App\Dto\ScoreboardDeltaDto;
 use App\Dto\ScoreboardPlayerDeltaDto;
 use App\Dto\ThrowAckDto;
 use App\Dto\ThrowDeltaDto;
-use App\Dto\UndoAckDto;
-use App\Entity\RoundThrows;
-use DateTimeImmutable;
-use DateTimeInterface;
-use App\Dto\PlayerResponseDto;
 use App\Dto\ThrowResponseDto;
+use App\Dto\UndoAckDto;
 use App\Entity\Game;
+use App\Entity\RoundThrows;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameIdMissingException;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\RoundThrowsRepositoryInterface;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Override;
 
 /**
@@ -40,7 +35,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
      * @param GamePlayersRepositoryInterface   $gamePlayersRepository
      * @param RoundThrowsRepositoryInterface   $roundThrowsRepository
      * @param GameStateVersionServiceInterface $gameStateVersionService
-     *
      */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
@@ -48,7 +42,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
         private GameStateVersionServiceInterface $gameStateVersionService,
     ) {
     }
-
 
     /**
      * @param Game $game
@@ -89,7 +82,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
             stateVersion: $this->stateVersion($game, $throw?->getThrowId()),
             throw: $this->throwDelta($throw, $state),
             scoreboardDelta: $this->scoreboard($state),
-            serverTs: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+            serverTs: new DateTimeImmutable()->format(DateTimeInterface::ATOM),
         );
     }
 
@@ -109,7 +102,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
             stateVersion: $this->stateVersion($game),
             undoneThrow: $this->throwDelta($throw, $state),
             scoreboardDelta: $this->scoreboard($state),
-            serverTs: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+            serverTs: new DateTimeImmutable()->format(DateTimeInterface::ATOM),
         );
     }
 
@@ -273,7 +266,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
     }
 
     /** @param RoundThrows|null $throw
-     * @param GameResponseDto  $state
+     * @param GameResponseDto $state
      *
      * @return ThrowDeltaDto|null
      */
@@ -303,7 +296,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
             isBust: $throw->isBust(),
             score: $throw->getScore() ?? 0,
             roundNumber: $throw->getRound()?->getRoundNumber() ?? 0,
-            timestamp: $timestamp instanceof DateTimeInterface ? $timestamp->format(DateTimeInterface::ATOM) : (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+            timestamp: $timestamp instanceof DateTimeInterface ? $timestamp->format(DateTimeInterface::ATOM) : new DateTimeImmutable()->format(DateTimeInterface::ATOM),
         );
     }
 

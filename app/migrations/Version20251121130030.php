@@ -1,11 +1,5 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace DoctrineMigrations;
@@ -51,13 +45,13 @@ final class Version20251121130030 extends AbstractMigration
         }
 
         if (true === $gameTable->hasColumn('status')) {
-            $this->addSql("ALTER TABLE game ADD status_new VARCHAR(255) DEFAULT NULL");
+            $this->addSql('ALTER TABLE game ADD status_new VARCHAR(255) DEFAULT NULL');
             $this->addSql("UPDATE game SET status_new = CASE
     WHEN status = 1 THEN 'active'
     WHEN status = 0 THEN 'lobby'
     ELSE 'lobby'
 END");
-            $this->addSql("ALTER TABLE game DROP COLUMN status");
+            $this->addSql('ALTER TABLE game DROP COLUMN status');
             $this->addSql("ALTER TABLE game CHANGE status_new status VARCHAR(255) DEFAULT 'lobby' NOT NULL");
         }
 

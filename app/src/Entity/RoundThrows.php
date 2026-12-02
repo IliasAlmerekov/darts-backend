@@ -131,7 +131,6 @@ class RoundThrows
     }
 
     /**
-     *
      * @return int|null
      */
     public function getValue(): ?int
@@ -152,7 +151,6 @@ class RoundThrows
     }
 
     /**
-     *
      * @return bool
      */
     public function isBust(): bool
@@ -173,13 +171,13 @@ class RoundThrows
     }
 
     /**
-     *
      * @return bool
      */
     public function isDouble(): bool
     {
         return $this->isDouble;
     }
+
     /**
      * @param bool $isDouble
      *
@@ -193,13 +191,13 @@ class RoundThrows
     }
 
     /**
-     *
      * @return bool
      */
     public function isTriple(): bool
     {
         return $this->isTriple;
     }
+
     /**
      * @param bool $isTriple
      *

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -209,7 +204,7 @@ final class CreateAdminCommandTest extends KernelTestCase
      */
     private function persistUser(string $username, string $email, array $roles): void
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
             ->setEmail($email)
             ->setRoles($roles)

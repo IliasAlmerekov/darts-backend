@@ -1,11 +1,5 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Enum;
@@ -43,6 +37,7 @@ enum OutRule: string
             self::Triple => 1 === $remaining || 2 === $remaining,
         };
     }
+
     /**
      * @param bool $isDouble
      * @param bool $isTriple

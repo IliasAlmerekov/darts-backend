@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -64,7 +59,7 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
 
         // One transaction, so MySQL's repeatable read serves every query from one snapshot and a
         // game finishing between them cannot make wins exceed gamesPlayed.
-        return $this->entityManager->wrapInTransaction(fn(): PlayerProfileResponseDto => new PlayerProfileResponseDto(
+        return $this->entityManager->wrapInTransaction(fn (): PlayerProfileResponseDto => new PlayerProfileResponseDto(
             stats: $this->buildStats($playerId),
             recentGames: $this->buildRecentGames($playerId),
             registeredAt: $player->getRegisteredAt()?->format(DateTimeInterface::ATOM),
@@ -85,7 +80,7 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
             playerId: $playerId,
             displayName: PlayerDisplayName::forUser($player),
             // One snapshot for the statistics queries, as in getProfile().
-            stats: $this->entityManager->wrapInTransaction(fn(): PlayerProfileStatsDto => $this->buildStats($playerId)),
+            stats: $this->entityManager->wrapInTransaction(fn (): PlayerProfileStatsDto => $this->buildStats($playerId)),
         );
     }
 
@@ -117,7 +112,7 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
             return [];
         }
 
-        $gameIds = array_map(static fn(array $game): int => $game['gameId'], $games);
+        $gameIds = array_map(static fn (array $game): int => $game['gameId'], $games);
         $seatsByGameId = $this->gamePlayersRepository->findByGameIds($gameIds);
         $totalsByGameId = $this->playerStatisticsRepository->getParticipantTotalsForGames($gameIds);
 

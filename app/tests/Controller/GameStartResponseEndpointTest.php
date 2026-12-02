@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -58,7 +53,7 @@ final class GameStartResponseEndpointTest extends WebTestCase
         $first = TestUserFactory::create($entityManager, self::USER_PREFIX, 'first', ['ROLE_PLAYER']);
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
 
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -74,10 +69,10 @@ final class TurnPointsEndpointTest extends WebTestCase
         $this->client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($em, 'turnpoints', 'admin', ['ROLE_ADMIN']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
         $em->persist($game);
         foreach ([$score, 301] as $index => $seatScore) {
-            $player = TestUserFactory::create($em, 'turnpoints', 'player' . $index, ['ROLE_PLAYER']);
+            $player = TestUserFactory::create($em, 'turnpoints', 'player'.$index, ['ROLE_PLAYER']);
             $seat = TestSeatFactory::create($player)->setPosition($index + 1)->setScore($seatScore);
             $game->addGamePlayer($seat);
             $em->persist($seat);

@@ -1,11 +1,5 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Service\Game;
@@ -33,9 +27,7 @@ final class ThrowScoring
         }
         if (!DartThrow::isBoardSegment($baseValue, $isDouble, $isTriple)) {
             throw new InvalidThrowException(match (true) {
-                $isTriple => 'Triple throws require a base value between 1 and 20.',
-                $isDouble => 'Double throws require a base value between 1 and 20, or 25 for bull.',
-                default => 'Single throws require a base value between 0 and 20, or 25 for bull.',
+                $isTriple => 'Triple throws require a base value between 1 and 20.', $isDouble => 'Double throws require a base value between 1 and 20, or 25 for bull.', default => 'Single throws require a base value between 0 and 20, or 25 for bull.',
             });
         }
         $value = $baseValue * ($isTriple ? 3 : ($isDouble ? 2 : 1));

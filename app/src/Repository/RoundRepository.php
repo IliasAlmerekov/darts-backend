@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\Round;
@@ -13,7 +15,6 @@ final class RoundRepository extends ServiceEntityRepository implements RoundRepo
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -12,8 +7,8 @@ namespace App\Service\Sse;
 use App\Enum\GameStatus;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\GameRepositoryInterface;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Override;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Service to create the SSE stream for a room in the lobby (ADR 0001).
@@ -30,9 +25,8 @@ final readonly class SseStreamService implements SseStreamServiceInterface
     /**
      * @param GamePlayersRepositoryInterface $gamePlayersRepository
      * @param GameRepositoryInterface        $gameRepository
-     * @param float                          $maxLifetimeSeconds    Each open stream holds a php-fpm worker and a DB
-     *                                                              connection; EventSource reconnects after the cap.
-     *
+     * @param float                          $maxLifetimeSeconds    each open stream holds a php-fpm worker and a DB
+     *                                                              connection; EventSource reconnects after the cap
      */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
@@ -77,7 +71,7 @@ final readonly class SseStreamService implements SseStreamServiceInterface
                     ]);
                     if (false !== $payload && $payload !== $lastPayload) {
                         $lastPayload = $payload;
-                        $eventId++;
+                        ++$eventId;
                         echo 'id: '.$eventId."\n";
                         echo "event: players\n";
                         echo 'data: '.$payload."\n\n";

@@ -1,20 +1,15 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Tests\Security;
 
+use App\Controller\ErrorController;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Exception\Request\UsernameAlreadyTakenException;
 use App\Exception\Security\SecurityAccessDeniedException;
 use App\Exception\Security\UserNotAuthenticatedException;
-use App\Controller\ErrorController;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTime;
@@ -89,7 +84,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'authcodes', 'admin', ['ROLE_ADMIN']);
         $taken = TestUserFactory::create($entityManager, 'authcodes', 'taken', ['ROLE_PLAYER'])->setDisplayName('Alex');
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby)->setRound(1);
         $entityManager->persist($game);
         $seat = TestSeatFactory::create($taken)->setScore(301)->setPosition(1);
         $game->addGamePlayer($seat);
@@ -110,7 +105,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testErrorControllerRendersAccessDeniedExceptionAs403AccessDenied(): void
     {
-        $response = (new ErrorController())->show(new SecurityAccessDeniedException());
+        $response = new ErrorController()->show(new SecurityAccessDeniedException());
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
         self::assertSame('ACCESS_DENIED', $this->body($response)['error'] ?? null);
@@ -118,7 +113,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testErrorControllerRendersNotAuthenticatedExceptionAs401AuthenticationRequired(): void
     {
-        $response = (new ErrorController())->show(new UserNotAuthenticatedException());
+        $response = new ErrorController()->show(new UserNotAuthenticatedException());
 
         self::assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
         self::assertSame('AUTHENTICATION_REQUIRED', $this->body($response)['error'] ?? null);
@@ -126,7 +121,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testErrorControllerMapsAPlain401ToAuthenticationRequired(): void
     {
-        $response = (new ErrorController())->show(new HttpException(Response::HTTP_UNAUTHORIZED));
+        $response = new ErrorController()->show(new HttpException(Response::HTTP_UNAUTHORIZED));
 
         self::assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
         self::assertSame('AUTHENTICATION_REQUIRED', $this->body($response)['error'] ?? null);
@@ -134,7 +129,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testErrorControllerRendersUsernameTakenWithSuggestions(): void
     {
-        $response = (new ErrorController())->show(new UsernameAlreadyTakenException('Alex', ['Alex 2', 'Alex 3']));
+        $response = new ErrorController()->show(new UsernameAlreadyTakenException('Alex', ['Alex 2', 'Alex 3']));
 
         self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
         self::assertSame(

@@ -129,7 +129,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[\Override]
     public function getUserIdentifier(): string
     {
-        return $this->email !== null && $this->email !== '' ? $this->email : 'unknown';
+        return null !== $this->email && '' !== $this->email ? $this->email : 'unknown';
     }
 
     /**
@@ -152,7 +152,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getStoredRoles(): array
     {
         return $this->roles;
-// Returns only roles from a database
+        // Returns only roles from a database
     }
 
     /**
@@ -192,7 +192,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * @return bool
-     *
      */
     public function isGuest(): bool
     {

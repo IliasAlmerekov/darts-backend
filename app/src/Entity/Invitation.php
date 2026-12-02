@@ -28,7 +28,6 @@ class Invitation
     private ?Game $game = null;
 
     /**
-     *
      * @return string|null
      */
     public function getUuid(): ?string
@@ -49,7 +48,6 @@ class Invitation
     }
 
     /**
-     *
      * @return int|null
      */
     public function getGameId(): ?int

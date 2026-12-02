@@ -33,7 +33,7 @@ final class RateLimiterLockTest extends KernelTestCase
         $limiter = static::getContainer()->get($serviceId);
         self::assertInstanceOf(RateLimiterFactory::class, $limiter);
 
-        $lockFactory = (new ReflectionProperty(RateLimiterFactory::class, 'lockFactory'))->getValue($limiter);
+        $lockFactory = new ReflectionProperty(RateLimiterFactory::class, 'lockFactory')->getValue($limiter);
 
         self::assertInstanceOf(LockFactory::class, $lockFactory);
     }

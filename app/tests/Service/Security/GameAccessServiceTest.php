@@ -98,14 +98,14 @@ final class GameAccessServiceTest extends TestCase
 
     private function createUser(?int $id): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername('access_user')
             ->setEmail('access-user@test.dev')
             ->setPassword('unused')
             ->setRoles([]);
 
         if (null !== $id) {
-            (new \ReflectionProperty(User::class, 'id'))->setValue($user, $id);
+            new \ReflectionProperty(User::class, 'id')->setValue($user, $id);
         }
 
         return $user;

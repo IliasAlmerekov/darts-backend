@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -77,7 +72,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
             $throwB1->getThrowId(),
             $throwA2->getThrowId(),
             $throwB2->getThrowId(),
-        ], array_map(static fn(RoundThrows $throw): ?int => $throw->getThrowId(), $orderedThrows));
+        ], array_map(static fn (RoundThrows $throw): ?int => $throw->getThrowId(), $orderedThrows));
     }
 
     public function testFindCurrentRoundStateSnapshotReturnsAggregatedPerPlayerState(): void
@@ -303,7 +298,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $averages = $this->repo->getRoundAveragesForGame($game->getGameId());
 
         $averages = array_map(
-            static fn(array $row): array => [
+            static fn (array $row): array => [
                 'playerId' => (int) $row['playerId'],
                 'roundNumber' => (int) $row['roundNumber'],
                 'average' => (float) $row['average'],
@@ -311,7 +306,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
             $averages
         );
 
-        usort($averages, static fn(array $a, array $b): int => [$a['roundNumber'], $a['playerId']] <=> [$b['roundNumber'], $b['playerId']]);
+        usort($averages, static fn (array $a, array $b): int => [$a['roundNumber'], $a['playerId']] <=> [$b['roundNumber'], $b['playerId']]);
 
         self::assertSame([
             ['playerId' => $player1->getId(), 'roundNumber' => 1, 'average' => 15.0],
@@ -323,7 +318,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
 
     private function createGame(GameStatus $status): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new \DateTime())
             ->setStatus($status);
 
@@ -334,7 +329,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
 
     private function createRound(Game $game, int $roundNumber, bool $finished = false): Round
     {
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new \DateTimeImmutable('-1 minute'));
@@ -350,9 +345,9 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
 
     private function createUser(string $username): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
-            ->setEmail($username . '@test.dev')
+            ->setEmail($username.'@test.dev')
             ->setPassword('secret');
 
         $this->em->persist($user);
@@ -369,7 +364,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         int $score,
         bool $isBust = false
     ): RoundThrows {
-        $throw = (new RoundThrows())
+        $throw = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($player)

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -67,7 +62,7 @@ final class ConcurrentChangeEndpointTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'concchange', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, 'concchange', 'player', ['ROLE_PLAYER']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
         $entityManager->persist($game);
         $seat = TestSeatFactory::create($player)->setPosition(1)->setScore(301);
         $game->addGamePlayer($seat);

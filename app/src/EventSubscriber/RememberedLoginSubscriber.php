@@ -22,7 +22,6 @@ final class RememberedLoginSubscriber implements EventSubscriberInterface
     /**
      * @param RememberedLoginPolicy      $policy
      * @param RememberedLoginTokenPurger $purger
-     *
      */
     public function __construct(
         private readonly RememberedLoginPolicy $policy,

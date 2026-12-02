@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -41,7 +36,7 @@ final class UniqueSeatTest extends KernelTestCase
     public function testSecondSeatForTheSamePlayerInTheSameGameFailsAtTheDatabase(): void
     {
         $player = TestUserFactory::create($this->entityManager, 'uniqueseat', 'player', ['ROLE_PLAYER']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started);
         $this->entityManager->persist($game);
         $this->seat($game, $player, 1);
         $this->entityManager->flush();
@@ -89,7 +84,7 @@ final class UniqueSeatTest extends KernelTestCase
 
     private function seat(Game $game, User $player, int $position): void
     {
-        $seat = (new GamePlayers())->setPlayer($player)->setPosition($position)->setDisplayNameSnapshot('player');
+        $seat = new GamePlayers()->setPlayer($player)->setPosition($position)->setDisplayNameSnapshot('player');
         $game->addGamePlayer($seat);
         $this->entityManager->persist($seat);
     }

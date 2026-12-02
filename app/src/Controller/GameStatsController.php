@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -66,7 +61,7 @@ final class GameStatsController extends AbstractController
         $overviewRows = $gameRepository->findFinishedOverview($pagination->limit, $pagination->offset);
 
         $items = array_map(
-            static fn(array $overviewRow): GameOverviewItemDto => new GameOverviewItemDto(
+            static fn (array $overviewRow): GameOverviewItemDto => new GameOverviewItemDto(
                 id: $overviewRow['id'],
                 date: $overviewRow['date']?->format(DateTimeInterface::ATOM),
                 finishedAt: $overviewRow['finishedAt']?->format(DateTimeInterface::ATOM),
@@ -111,7 +106,7 @@ final class GameStatsController extends AbstractController
     )]
     #[OA\Parameter(
         name: 'sort',
-        description: "Sortierung im Format `average:asc|desc`, `gamesplayed:asc|desc` oder `name:asc|desc` (Anzeigename). Gleiche Werte folgen der Spieler-ID.",
+        description: 'Sortierung im Format `average:asc|desc`, `gamesplayed:asc|desc` oder `name:asc|desc` (Anzeigename). Gleiche Werte folgen der Spieler-ID.',
         in: 'query',
         required: false,
         schema: new OA\Schema(type: 'string', default: 'average:desc', example: 'average:desc')

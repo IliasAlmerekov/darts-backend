@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -29,7 +24,6 @@ final readonly class RegistrationRateLimitSubscriber implements EventSubscriberI
 {
     /**
      * @param RateLimiterFactoryInterface $registrationLimiter
-     *
      */
     public function __construct(private RateLimiterFactoryInterface $registrationLimiter)
     {
@@ -50,7 +44,6 @@ final readonly class RegistrationRateLimitSubscriber implements EventSubscriberI
      * @param ControllerEvent $event
      *
      * @return void
-     *
      */
     public function onKernelController(ControllerEvent $event): void
     {

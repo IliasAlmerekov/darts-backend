@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Http\ApiRequest;
-
 use App\Entity\User;
 use App\Exception\Security\UserNotAuthenticatedException;
+use App\Http\ApiRequest;
 use App\Service\Security\SecurityServiceInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

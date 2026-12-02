@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -23,14 +18,13 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  */
 final class PayloadCodeKernel extends BaseKernel
 {
-    public const string PATH = '/api/test/payload-code';
-    public const string NEXT_TO_READY_PATH = '/api/ready/extra';
-    public const string NEXT_TO_PUBLIC_PROFILE_PATH = '/api/player/1/profile/extra';
-
     use MicroKernelTrait {
         configureRoutes as private configureApplicationRoutes;
         registerContainerConfiguration as private registerApplicationConfiguration;
     }
+    public const string PATH = '/api/test/payload-code';
+    public const string NEXT_TO_READY_PATH = '/api/ready/extra';
+    public const string NEXT_TO_PUBLIC_PROFILE_PATH = '/api/player/1/profile/extra';
 
     #[\Override]
     public function registerContainerConfiguration(LoaderInterface $loader): void

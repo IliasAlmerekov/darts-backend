@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -29,7 +24,7 @@ final class LockedGameTransactionTest extends TestCase
     public function testRunChecksAdminThenOpensTheTransactionThenLocksTheGameThenRunsTheOperation(): void
     {
         $steps = [];
-        $game = (new Game())->setGameId(7);
+        $game = new Game()->setGameId(7);
         $access = $this->createMock(GameAccessServiceInterface::class);
         $access->expects(self::once())->method('assertAdmin')->willReturnCallback(static function () use (&$steps): User {
             $steps[] = 'admin';
@@ -51,7 +46,7 @@ final class LockedGameTransactionTest extends TestCase
         $retrying = $this->createMock(RetryingTransactionInterface::class);
         $retrying->expects(self::never())->method('run');
 
-        $result = (new LockedGameTransaction($access, $entityManager, $retrying, $games))->run(7, static function (Game $locked) use (&$steps, $game): string {
+        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->run(7, static function (Game $locked) use (&$steps, $game): string {
             $steps[] = 'operation';
             self::assertSame($game, $locked);
 
@@ -65,7 +60,7 @@ final class LockedGameTransactionTest extends TestCase
     public function testRunWithRetryChecksAdminThenOpensTheRetryingTransactionThenLocksTheGameThenRunsTheOperation(): void
     {
         $steps = [];
-        $game = (new Game())->setGameId(7);
+        $game = new Game()->setGameId(7);
         $access = $this->createMock(GameAccessServiceInterface::class);
         $access->expects(self::once())->method('assertAdmin')->willReturnCallback(static function () use (&$steps): User {
             $steps[] = 'admin';
@@ -87,7 +82,7 @@ final class LockedGameTransactionTest extends TestCase
             return $game;
         });
 
-        $result = (new LockedGameTransaction($access, $entityManager, $retrying, $games))->runWithRetry(7, static function (Game $locked) use (&$steps, $game): string {
+        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->runWithRetry(7, static function (Game $locked) use (&$steps, $game): string {
             $steps[] = 'operation';
             self::assertSame($game, $locked);
 
@@ -124,8 +119,8 @@ final class LockedGameTransactionTest extends TestCase
 
     public function testRunWithRetryReloadsTheGameByIdForTheSecondAttemptAfterADeadlock(): void
     {
-        $detached = (new Game())->setGameId(7);
-        $reloaded = (new Game())->setGameId(7);
+        $detached = new Game()->setGameId(7);
+        $reloaded = new Game()->setGameId(7);
         $deadlock = new DeadlockException(PdoDriverException::new(new PDOException('Deadlock found when trying to get lock')), null);
         $attempts = 0;
         $entityManager = $this->createMock(EntityManagerInterface::class);

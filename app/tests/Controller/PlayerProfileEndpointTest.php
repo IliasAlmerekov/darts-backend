@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -98,7 +93,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
         self::assertIsArray($adminStats);
         $rows = array_values(array_filter(
             $adminStats['items'],
-            static fn(array $row): bool => $row['playerId'] === $player->getId()
+            static fn (array $row): bool => $row['playerId'] === $player->getId()
         ));
         self::assertCount(1, $rows);
         self::assertSame($rows[0]['gamesPlayed'], $stats['gamesPlayed']);
@@ -161,7 +156,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
         self::assertIsArray($summary);
         $own = array_values(array_filter(
             $summary['finishedPlayers'],
-            static fn(array $row): bool => $row['playerId'] === $player->getId()
+            static fn (array $row): bool => $row['playerId'] === $player->getId()
         ));
         self::assertCount(1, $own);
         self::assertSame(2, $own[0]['placement']);
@@ -641,10 +636,10 @@ final class PlayerProfileEndpointTest extends WebTestCase
     /**
      * Plays a started game through the throw endpoint as the admin, one turn after the other.
      *
-     * @param 'single'|'double'|'triple'               $outRule
-     * @param list<list<list<string>>>                 $rounds  per round, the turns of the seated
-     *                                                          participants in order, each a list of
-     *                                                          darts such as T20, D16, S5, BULL or MISS
+     * @param 'single'|'double'|'triple' $outRule
+     * @param list<list<list<string>>>   $rounds  per round, the turns of the seated
+     *                                            participants in order, each a list of
+     *                                            darts such as T20, D16, S5, BULL or MISS
      */
     private function playGame(
         KernelBrowser $client,
@@ -715,7 +710,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
         }
 
         return array_map(
-            static fn(string $field): array => ['field' => $field, 'hits' => $hits[$field] ?? 0],
+            static fn (string $field): array => ['field' => $field, 'hits' => $hits[$field] ?? 0],
             [...$fields, 'BULL', 'BULLSEYE']
         );
     }
@@ -751,14 +746,14 @@ final class PlayerProfileEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, array $participants, ?DateTime $date = null): Game
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $game = (new Game())
+        $game = new Game()
             ->setDate($date ?? new DateTime())
             ->setStartScore(301)
             ->setStatus($status);
         $entityManager->persist($game);
 
         foreach ($participants as $index => $participant) {
-            $seat = (new GamePlayers())
+            $seat = new GamePlayers()
                 ->setGame($game)
                 ->setPlayer($participant)
                 ->setPosition($index + 1)
@@ -801,7 +796,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
     private function recordRound(Game $game, int $roundNumber, array $throwsByParticipant, bool $finished = true): void
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new DateTimeImmutable('-1 minute'));
@@ -812,7 +807,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
         foreach ($throwsByParticipant as [$participant, $values]) {
             foreach ($values as $index => $value) {
-                $entityManager->persist((new RoundThrows())
+                $entityManager->persist(new RoundThrows()
                     ->setGame($game)
                     ->setRound($round)
                     ->setPlayer($participant)

@@ -17,7 +17,7 @@ final class Version20260206110000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql("ALTER TABLE game ADD finished_at_new DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)'");
-        $this->addSql("UPDATE game SET finished_at_new = CASE WHEN finished_at IS NULL THEN NULL ELSE TIMESTAMP(`date`, finished_at) END");
+        $this->addSql('UPDATE game SET finished_at_new = CASE WHEN finished_at IS NULL THEN NULL ELSE TIMESTAMP(`date`, finished_at) END');
         $this->addSql('ALTER TABLE game DROP finished_at');
         $this->addSql("ALTER TABLE game CHANGE finished_at_new finished_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)'");
     }

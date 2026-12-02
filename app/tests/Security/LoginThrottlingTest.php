@@ -89,7 +89,7 @@ final class LoginThrottlingTest extends WebTestCase
     {
         $container = static::getContainer();
         $suffix = bin2hex(random_bytes(4));
-        $user = (new User())
+        $user = new User()
             ->setEmail(sprintf('throttle-%s-%s@test.dev', $label, $suffix))
             ->setUsername(sprintf('throttle_%s_%s', $label, $suffix))
             ->setRoles(['ROLE_PLAYER']);

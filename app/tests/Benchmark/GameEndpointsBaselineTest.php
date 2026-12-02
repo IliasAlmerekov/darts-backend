@@ -152,7 +152,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
         $rows = [];
         foreach ($definitions as $definition) {
             $measurements = [];
-            for ($run = 1; $run <= self::MEASUREMENT_RUNS; $run++) {
+            for ($run = 1; $run <= self::MEASUREMENT_RUNS; ++$run) {
                 $request = $definition['builder']($entityManager, $benchmarkUser, $run);
                 $entityManager->flush();
 
@@ -183,7 +183,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
         $outputPath = dirname(__DIR__, 2).self::OUTPUT_FILE;
         $outputDirectory = dirname($outputPath);
         if (!is_dir($outputDirectory)) {
-            mkdir($outputDirectory, 0775, true);
+            mkdir($outputDirectory, 0o775, true);
         }
 
         file_put_contents($outputPath, $report);
@@ -203,15 +203,15 @@ final class GameEndpointsBaselineTest extends WebTestCase
      */
     private function summarizeMeasurements(string $endpoint, string $scenario, array $measurements): array
     {
-        $sqlCounts = array_values(array_map(static fn(array $measurement): int => $measurement['sqlCount'], $measurements));
+        $sqlCounts = array_values(array_map(static fn (array $measurement): int => $measurement['sqlCount'], $measurements));
         sort($sqlCounts);
         self::assertCount(1, array_unique($sqlCounts), sprintf('SQL count for %s [%s] should be stable across runs.', $endpoint, $scenario));
 
-        $latencies = array_values(array_map(static fn(array $measurement): float => $measurement['latencyMs'], $measurements));
+        $latencies = array_values(array_map(static fn (array $measurement): float => $measurement['latencyMs'], $measurements));
         sort($latencies);
-        $sqlTimes = array_values(array_map(static fn(array $measurement): float => $measurement['sqlTimeMs'], $measurements));
+        $sqlTimes = array_values(array_map(static fn (array $measurement): float => $measurement['sqlTimeMs'], $measurements));
         sort($sqlTimes);
-        $appDurations = array_values(array_map(static fn(array $measurement): float => $measurement['appDurationMs'], $measurements));
+        $appDurations = array_values(array_map(static fn (array $measurement): float => $measurement['appDurationMs'], $measurements));
         sort($appDurations);
 
         return [
@@ -307,7 +307,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
         $currentRoundNumber = max(1, $completedRounds + 1);
         $game->setRound($currentRoundNumber);
 
-        for ($roundNumber = 1; $roundNumber <= $completedRounds; $roundNumber++) {
+        for ($roundNumber = 1; $roundNumber <= $completedRounds; ++$roundNumber) {
             $this->createRound(
                 $entityManager,
                 $game,
@@ -332,7 +332,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
 
     private function createGame(EntityManagerInterface $entityManager, GameStatus $status): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new \DateTime())
             ->setStartScore(501)
             ->setOutRule(\App\Enum\OutRule::Single)
@@ -350,7 +350,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
      */
     private function createRound(EntityManagerInterface $entityManager, Game $game, array $gamePlayers, int $roundNumber, array $throwCounts, bool $finished): void
     {
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new \DateTimeImmutable(sprintf('+%d minutes', $roundNumber)));
@@ -364,13 +364,13 @@ final class GameEndpointsBaselineTest extends WebTestCase
 
         foreach ($gamePlayers as $playerIndex => $gamePlayer) {
             $throwCount = $throwCounts[$playerIndex] ?? 0;
-            for ($throwNumber = 1; $throwNumber <= $throwCount; $throwNumber++) {
+            for ($throwNumber = 1; $throwNumber <= $throwCount; ++$throwNumber) {
                 $value = $this->resolveThrowValue($roundNumber, $playerIndex, $throwNumber);
                 $currentScore = $gamePlayer->getScore() ?? $game->getStartScore();
                 $newScore = $currentScore - $value;
                 $gamePlayer->setScore($newScore);
 
-                $throw = (new RoundThrows())
+                $throw = new RoundThrows()
                     ->setGame($game)
                     ->setRound($round)
                     ->setPlayer($gamePlayer->getPlayer())
@@ -407,7 +407,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
         self::assertInstanceOf(User::class, $managedBenchmarkUser);
 
         $players = [$managedBenchmarkUser];
-        for ($index = 1; $index < $playerCount; $index++) {
+        for ($index = 1; $index < $playerCount; ++$index) {
             $players[] = $this->createUser($entityManager, sprintf('%s-player-%d', $name, $index + 1), $roles);
         }
 
@@ -421,7 +421,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
     {
         $suffix = bin2hex(random_bytes(4));
         $username = substr(preg_replace('/[^a-z0-9_]/', '_', strtolower(sprintf('%s_%s', $prefix, $suffix))) ?? 'benchmark_user', 0, 30);
-        $user = (new User())
+        $user = new User()
             ->setEmail(sprintf('%s@benchmark.test', $suffix))
             ->setUsername($username)
             ->setPassword('unused')
@@ -449,7 +449,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
 
     /**
      * @param list<array{endpoint:string, scenario:string, sqlCount:int, latencyMedianMs:float, latencyRange:string, sqlTimeMedianMs:float, appDurationMedianMs:float}> $rows
-     * @param array<string, string>                                                                                                                                   $scenarioNotes
+     * @param array<string, string>                                                                                                                                     $scenarioNotes
      */
     private function buildMarkdownReport(array $rows, array $scenarioNotes): string
     {

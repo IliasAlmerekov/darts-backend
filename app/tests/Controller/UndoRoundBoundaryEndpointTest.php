@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -36,7 +31,7 @@ final class UndoRoundBoundaryEndpointTest extends WebTestCase
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'undoround', 'admin', ['ROLE_ADMIN']);
         $this->player = TestUserFactory::create($this->entityManager, 'undoround', 'player', ['ROLE_PLAYER']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
         $this->entityManager->persist($game);
         $seat = TestSeatFactory::create($this->player)->setPosition(1)->setScore(301);
         $game->addGamePlayer($seat);

@@ -6,17 +6,16 @@ namespace App\Tests\Controller;
 
 use App\Controller\GameStatsController;
 use App\Dto\GameOverviewResponseDto;
+use App\Dto\PlayerStatsDto;
+use App\Dto\PlayerStatsResponseDto;
 use App\Repository\GameRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameStatisticsServiceInterface;
-use App\Dto\PlayerStatsDto;
-use App\Dto\PlayerStatsResponseDto;
 use DateTimeImmutable;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Symfony\Component\HttpFoundation\Response;
 
 #[AllowMockObjectsWithoutExpectations]
 final class GameStatsControllerTest extends TestCase

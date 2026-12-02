@@ -87,7 +87,7 @@ final class SecurityServiceTest extends TestCase
 
     private function userWithIdAndRoles(int $id, array $roles): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername('u'.$id)
             ->setEmail('u'.$id.'@test.dev')
             ->setPassword('pw')

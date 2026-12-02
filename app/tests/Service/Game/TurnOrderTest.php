@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -94,13 +89,13 @@ final class TurnOrderTest extends TestCase
 
     public function testGameAndPlainSeatsResolveTheSamePlayerAndRoundCompletion(): void
     {
-        $game = (new \App\Entity\Game())->setStartScore(301);
+        $game = new \App\Entity\Game()->setStartScore(301);
         $late = $this->seat(2, null);
         $first = $this->seat(1, 1);
         $user1 = new \App\Entity\User();
         $user2 = new \App\Entity\User();
-        (new ReflectionProperty($user1, 'id'))->setValue($user1, 1);
-        (new ReflectionProperty($user2, 'id'))->setValue($user2, 2);
+        new ReflectionProperty($user1, 'id')->setValue($user1, 1);
+        new ReflectionProperty($user2, 'id')->setValue($user2, 2);
         $first->setPlayer($user1);
         $late->setPlayer($user2)->setScore(100);
         $game->addGamePlayer($late)->addGamePlayer($first);
@@ -119,8 +114,8 @@ final class TurnOrderTest extends TestCase
     private function seat(int $seatId, ?int $position): GamePlayers
     {
         $seat = new GamePlayers();
-        (new ReflectionProperty(GamePlayers::class, 'gamePlayerId'))->setValue($seat, $seatId);
-        (new ReflectionProperty(GamePlayers::class, 'position'))->setValue($seat, $position);
+        new ReflectionProperty(GamePlayers::class, 'gamePlayerId')->setValue($seat, $seatId);
+        new ReflectionProperty(GamePlayers::class, 'position')->setValue($seat, $position);
 
         return $seat;
     }

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -17,14 +12,14 @@ final class GamePlayersTest extends TestCase
 {
     public function testSetPlayerLeavesAMissingSnapshotMissing(): void
     {
-        $seat = (new GamePlayers())->setPlayer((new User())->setUsername('tom'));
+        $seat = new GamePlayers()->setPlayer(new User()->setUsername('tom'));
 
         self::assertNull($seat->getDisplayNameSnapshot());
     }
 
     public function testSetPlayerKeepsAnExistingSnapshot(): void
     {
-        $seat = (new GamePlayers())->setDisplayNameSnapshot('Guest')->setPlayer((new User())->setUsername('tom'));
+        $seat = new GamePlayers()->setDisplayNameSnapshot('Guest')->setPlayer(new User()->setUsername('tom'));
 
         self::assertSame('Guest', $seat->getDisplayNameSnapshot());
     }

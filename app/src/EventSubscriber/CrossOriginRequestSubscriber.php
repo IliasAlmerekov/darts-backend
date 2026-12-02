@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -55,7 +50,6 @@ final readonly class CrossOriginRequestSubscriber implements EventSubscriberInte
      * @param RequestEvent $event
      *
      * @return void
-     *
      */
     public function onKernelRequest(RequestEvent $event): void
     {

@@ -21,7 +21,7 @@ final class GameSettingsServiceTest extends TestCase
 {
     public function testUpdateSettingsChangesValuesAndFlushes(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $dto = new GameSettingsRequest();
         $dto->startScore = 501;
         $dto->doubleOut = true;
@@ -42,7 +42,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testUpdateSettingsThrowsWhenGameNotInLobby(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Finished);
         $dto = new GameSettingsRequest();
         $dto->startScore = 301;
@@ -58,7 +58,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testUpdateSettingsThrowsWhenPayloadIsEmpty(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $dto = new GameSettingsRequest();
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -72,7 +72,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testUpdateSettingsAllowsFlagsWhenStarted(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Started);
         $dto = new GameSettingsRequest();
         $dto->doubleOut = true;
@@ -90,7 +90,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testUpdateSettingsBlocksStartScoreWhenStarted(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Started);
         $dto = new GameSettingsRequest();
         $dto->startScore = 301;
@@ -106,7 +106,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testApplySettingsSkipsAccessChecksForNewRoomFlow(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $dto = new GameSettingsRequest();
         $dto->startScore = 401;
         $dto->doubleOut = true;

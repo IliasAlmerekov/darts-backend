@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -134,7 +129,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Lobby, $player);
         $startedGameId = $this->createGame(GameStatus::Started, $this->createUser('other', 'ROLE_PLAYER'));
-        $invitation = (new Invitation())->setUuid(Uuid::v4())->setGame($entityManager->getReference(Game::class, $startedGameId));
+        $invitation = new Invitation()->setUuid(Uuid::v4())->setGame($entityManager->getReference(Game::class, $startedGameId));
         $entityManager->persist($invitation);
         $entityManager->flush();
 
@@ -218,7 +213,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, User $player): int
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -18,7 +13,7 @@ final class GameTest extends TestCase
 {
     public function testSeatsWithScoreLeftLoseTheirPlacementAndTheOthersKeepIt(): void
     {
-        $game = (new Game())->setStartScore(301);
+        $game = new Game()->setStartScore(301);
         $checkedOut = $this->seat($game, 0, 1, true);
         $unfinished = $this->seat($game, 80, 2, false);
         $unplayed = $this->seat($game, null, 3, false);
@@ -33,8 +28,8 @@ final class GameTest extends TestCase
 
     public function testTheWinnerKeepsTheWinWhileTheirScoreIsZero(): void
     {
-        $game = (new Game())->setStartScore(301);
-        $winner = (new User())->setUsername('winner');
+        $game = new Game()->setStartScore(301);
+        $winner = new User()->setUsername('winner');
         $game->setWinner($winner);
         $this->seat($game, 0, 1, true);
 
@@ -45,8 +40,8 @@ final class GameTest extends TestCase
 
     public function testTheWinnerLosesTheWinWhenTheirScoreIsAboveZero(): void
     {
-        $game = (new Game())->setStartScore(301);
-        $game->setWinner((new User())->setUsername('winner'));
+        $game = new Game()->setStartScore(301);
+        $game->setWinner(new User()->setUsername('winner'));
         $winnerSeat = $this->seat($game, 20, 1, true);
 
         $game->takeBackPlacementsFromSeatsWithScoreLeft();
@@ -58,7 +53,7 @@ final class GameTest extends TestCase
 
     private function seat(Game $game, ?int $score, int $placement, bool $isWinner): GamePlayers
     {
-        $seat = (new GamePlayers())->setPlacement($placement)->setIsWinner($isWinner);
+        $seat = new GamePlayers()->setPlacement($placement)->setIsWinner($isWinner);
         if (null !== $score) {
             $seat->setScore($score);
         }

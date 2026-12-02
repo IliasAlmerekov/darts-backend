@@ -1,29 +1,23 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Service\Game;
 
-use App\Dto\ThrowRecordingResultDto;
 use App\Dto\ThrowAckDto;
-use App\Dto\UndoAckDto;
+use App\Dto\ThrowRecordingResultDto;
 use App\Dto\ThrowRequest;
+use App\Dto\UndoAckDto;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Entity\Round;
 use App\Entity\RoundThrows;
+use App\Enum\GameStatus;
 use App\Exception\Game\GameNotFoundException;
 use App\Exception\Game\GamePlayerNotActiveException;
 use App\Exception\Game\GameThrowNotAllowedException;
 use App\Exception\Game\PlayerAlreadyThrewThreeTimesException;
 use App\Exception\Game\PlayerNotFoundInGameException;
-use App\Enum\GameStatus;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\RoundRepositoryInterface;
 use App\Repository\RoundThrowsRepositoryInterface;
@@ -47,7 +41,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
      * @param LockedGameTransactionInterface $lockedGameTransaction
      * @param UndoThrowServiceInterface      $undoThrowService
      * @param GameFinishServiceInterface     $gameFinishService
-     *
      */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,

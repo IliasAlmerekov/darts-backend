@@ -19,26 +19,24 @@ use App\Exception\Game\GameNotFoundException;
 use App\Exception\Game\GamePlayerNotActiveException;
 use App\Exception\Game\GameThrowNotAllowedException;
 use App\Exception\Game\InvalidThrowException;
-use App\Repository\GameRepositoryInterface;
 use App\Repository\GamePlayersRepositoryInterface;
+use App\Repository\GameRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Repository\RoundRepositoryInterface;
 use App\Repository\RoundThrowsRepositoryInterface;
-use App\Service\Game\GameStateReaderInterface;
-use App\Service\Game\GameThrowService;
 use App\Service\Game\FinishedGameTransition;
-use App\Service\Game\UndoThrowService;
 use App\Service\Game\FinishedGameTransitionInterface;
 use App\Service\Game\GameFinishService;
+use App\Service\Game\GameStateReaderInterface;
+use App\Service\Game\GameThrowService;
 use App\Service\Game\LockedGameTransaction;
 use App\Service\Game\LockedGameTransactionInterface;
+use App\Service\Game\UndoThrowService;
 use App\Service\Persistence\RetryingTransactionInterface;
 use App\Service\Security\GameAccessServiceInterface;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Query;
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
@@ -64,9 +62,9 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(50)
             ->setPosition(1);
@@ -182,9 +180,9 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(50)
             ->setPosition(1);
@@ -243,17 +241,17 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(50)
             ->setPosition(1);
         $game->addGamePlayer($player1);
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setScore(40)
             ->setPosition(2);
@@ -336,7 +334,7 @@ final class GameThrowServiceTest extends TestCase
         $user->expects(self::never())
             ->method('getUsername');
 
-        $player = (new GamePlayers())
+        $player = new GamePlayers()
             ->setDisplayNameSnapshot('Snapshot Name')
             ->setScore(301)
             ->setPosition(1)
@@ -414,16 +412,16 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setPosition(1);
         $game->addGamePlayer($player1);
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setPosition(2);
         $game->addGamePlayer($player2);
@@ -508,13 +506,13 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(1);
         $game->setStatus(GameStatus::Started);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(1)
             ->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(301)
             ->setPosition(1);
@@ -592,13 +590,13 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(1);
         $game->setStatus(GameStatus::Started);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(1)
             ->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(301)
             ->setPosition(1);
@@ -676,13 +674,13 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(1);
         $game->setStatus(GameStatus::Started);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(1)
             ->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(301)
             ->setPosition(1);
@@ -754,17 +752,17 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(50)
             ->setPosition(1);
         $game->addGamePlayer($player1);
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setScore(40)
             ->setPosition(2);
@@ -824,23 +822,23 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(50)
             ->setPosition(1);
         $game->addGamePlayer($player1);
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setScore(50)
             ->setPosition(2);
         $game->addGamePlayer($player2);
 
-        $bustThrow = (new RoundThrows())
+        $bustThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($user1)
@@ -907,21 +905,21 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(2);
         $game->setStatus(GameStatus::Started);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(2)
             ->setGame($game);
 
-        $user1 = (new User())->setUsername('Player 1');
+        $user1 = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user1, 'id', 1);
-        $player1 = (new GamePlayers())
+        $player1 = new GamePlayers()
             ->setPlayer($user1)
             ->setScore(301)
             ->setPosition(1);
         $game->addGamePlayer($player1);
 
-        $user2 = (new User())->setUsername('Player 2');
+        $user2 = new User()->setUsername('Player 2');
         $this->setPrivateProperty($user2, 'id', 2);
-        $player2 = (new GamePlayers())
+        $player2 = new GamePlayers()
             ->setPlayer($user2)
             ->setScore(301)
             ->setPosition(2);
@@ -988,13 +986,13 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(1);
         $game->setStatus(GameStatus::Started);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(1)
             ->setGame($game);
 
-        $user = (new User())->setUsername('Player 1');
+        $user = new User()->setUsername('Player 1');
         $this->setPrivateProperty($user, 'id', 1);
-        $player = (new GamePlayers())
+        $player = new GamePlayers()
             ->setPlayer($user)
             ->setScore(301)
             ->setPosition(1);
@@ -1072,18 +1070,18 @@ final class GameThrowServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $game->setFinishedAt(new DateTimeImmutable());
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Other');
+        $otherUser = new User()->setUsername('Other');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $winnerPlayer = (new GamePlayers())
+        $winnerPlayer = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $otherPlayer = (new GamePlayers())
+        $otherPlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(120)
             ->setPosition(2)
@@ -1092,10 +1090,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($winnerPlayer);
         $game->addGamePlayer($otherPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(5);
-        $lastThrow = (new RoundThrows())
+        $lastThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1104,7 +1102,7 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(40)
             ->setScore(0)
             ->setTimestamp(new DateTime());
-        $previousThrow = (new RoundThrows())
+        $previousThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1177,18 +1175,18 @@ final class GameThrowServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $game->setFinishedAt(new DateTimeImmutable());
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Other');
+        $otherUser = new User()->setUsername('Other');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $winnerPlayer = (new GamePlayers())
+        $winnerPlayer = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $otherPlayer = (new GamePlayers())
+        $otherPlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(120)
             ->setPosition(2)
@@ -1197,10 +1195,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($winnerPlayer);
         $game->addGamePlayer($otherPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(5);
-        $lastThrow = (new RoundThrows())
+        $lastThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1209,7 +1207,7 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(40)
             ->setScore(0)
             ->setTimestamp(new DateTime());
-        $previousThrow = (new RoundThrows())
+        $previousThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1270,25 +1268,25 @@ final class GameThrowServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $game->setFinishedAt(new DateTimeImmutable());
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Other');
+        $otherUser = new User()->setUsername('Other');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $winnerPlayer = (new GamePlayers())
+        $winnerPlayer = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $otherPlayer = (new GamePlayers())
+        $otherPlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(120)
             ->setPosition(2)
             ->setIsWinner(false);
-        $thirdUser = (new User())->setUsername('Earlier winner');
+        $thirdUser = new User()->setUsername('Earlier winner');
         $this->setPrivateProperty($thirdUser, 'id', 3);
-        $thirdPlayer = (new GamePlayers())->setPlayer($thirdUser)->setScore(0)->setPlacement(1)->setIsWinner(true);
+        $thirdPlayer = new GamePlayers()->setPlayer($thirdUser)->setScore(0)->setPlacement(1)->setIsWinner(true);
         $winnerPlayer->setPlacement(2)->setIsWinner(false);
         $otherPlayer->setPlacement(3);
         $game->addGamePlayer($thirdPlayer);
@@ -1296,10 +1294,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($winnerPlayer);
         $game->addGamePlayer($otherPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(5);
-        $lastThrow = (new RoundThrows())
+        $lastThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1308,7 +1306,7 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(40)
             ->setScore(0)
             ->setTimestamp(new DateTime());
-        $previousThrow = (new RoundThrows())
+        $previousThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1383,18 +1381,18 @@ final class GameThrowServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $game->setFinishedAt(new DateTimeImmutable());
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Other');
+        $otherUser = new User()->setUsername('Other');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $winnerPlayer = (new GamePlayers())
+        $winnerPlayer = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $otherPlayer = (new GamePlayers())
+        $otherPlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(120)
             ->setPosition(2)
@@ -1403,10 +1401,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($winnerPlayer);
         $game->addGamePlayer($otherPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(5);
-        $lastThrow = (new RoundThrows())
+        $lastThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1415,7 +1413,7 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(40)
             ->setScore(0)
             ->setTimestamp(new DateTime());
-        $previousThrow = (new RoundThrows())
+        $previousThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1508,17 +1506,17 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(4);
         $game->setStatus(GameStatus::Started);
 
-        $playerUser = (new User())->setUsername('Busted Player');
+        $playerUser = new User()->setUsername('Busted Player');
         $this->setPrivateProperty($playerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Other');
+        $otherUser = new User()->setUsername('Other');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $player = (new GamePlayers())
+        $player = new GamePlayers()
             ->setPlayer($playerUser)
             ->setScore(181)
             ->setPosition(1)
             ->setIsWinner(false);
-        $otherPlayer = (new GamePlayers())
+        $otherPlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(160)
             ->setPosition(2)
@@ -1526,10 +1524,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($player);
         $game->addGamePlayer($otherPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(4);
-        $lastBustThrow = (new RoundThrows())
+        $lastBustThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($playerUser)
@@ -1539,7 +1537,7 @@ final class GameThrowServiceTest extends TestCase
             ->setIsBust(true)
             ->setScore(181)
             ->setTimestamp(new DateTime());
-        $previousPlayerThrow = (new RoundThrows())
+        $previousPlayerThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($playerUser)
@@ -1603,25 +1601,25 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(3);
         $game->setStatus(GameStatus::Started);
 
-        $winnerUser = (new User())->setUsername('Winner');
+        $winnerUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($winnerUser, 'id', 1);
-        $secondUser = (new User())->setUsername('Second');
+        $secondUser = new User()->setUsername('Second');
         $this->setPrivateProperty($secondUser, 'id', 2);
-        $thirdUser = (new User())->setUsername('Third');
+        $thirdUser = new User()->setUsername('Third');
         $this->setPrivateProperty($thirdUser, 'id', 3);
 
-        $winnerPlayer = (new GamePlayers())
+        $winnerPlayer = new GamePlayers()
             ->setPlayer($winnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $secondPlayer = (new GamePlayers())
+        $secondPlayer = new GamePlayers()
             ->setPlayer($secondUser)
             ->setScore(120)
             ->setPosition(2)
             ->setIsWinner(false);
-        $thirdPlayer = (new GamePlayers())
+        $thirdPlayer = new GamePlayers()
             ->setPlayer($thirdUser)
             ->setScore(80)
             ->setPosition(3)
@@ -1631,10 +1629,10 @@ final class GameThrowServiceTest extends TestCase
         $game->addGamePlayer($secondPlayer);
         $game->addGamePlayer($thirdPlayer);
 
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber(3);
-        $winningThrow = (new RoundThrows())
+        $winningThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1644,7 +1642,7 @@ final class GameThrowServiceTest extends TestCase
             ->setIsDouble(true)
             ->setScore(0)
             ->setTimestamp(new DateTime());
-        $previousWinnerThrow = (new RoundThrows())
+        $previousWinnerThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($winnerUser)
@@ -1712,27 +1710,27 @@ final class GameThrowServiceTest extends TestCase
         $game->setRound(2);
         $game->setStatus(GameStatus::Started);
 
-        $playerUser = (new User())->setUsername('Player1');
+        $playerUser = new User()->setUsername('Player1');
         $this->setPrivateProperty($playerUser, 'id', 1);
-        $otherUser = (new User())->setUsername('Player2');
+        $otherUser = new User()->setUsername('Player2');
         $this->setPrivateProperty($otherUser, 'id', 2);
 
-        $playerGamePlayer = (new GamePlayers())
+        $playerGamePlayer = new GamePlayers()
             ->setPlayer($playerUser)
             ->setScore(241)
             ->setIsWinner(false);
-        $otherGamePlayer = (new GamePlayers())
+        $otherGamePlayer = new GamePlayers()
             ->setPlayer($otherUser)
             ->setScore(241)
             ->setIsWinner(false);
         $game->addGamePlayer($playerGamePlayer);
         $game->addGamePlayer($otherGamePlayer);
 
-        $round2 = (new Round())->setGame($game)->setRoundNumber(2);
-        $round1 = (new Round())->setGame($game)->setRoundNumber(1);
+        $round2 = new Round()->setGame($game)->setRoundNumber(2);
+        $round1 = new Round()->setGame($game)->setRoundNumber(1);
 
         // Last throw: player 1's first throw in round 2
-        $lastThrow = (new RoundThrows())
+        $lastThrow = new RoundThrows()
             ->setGame($game)
             ->setRound($round2)
             ->setPlayer($playerUser)
@@ -1797,34 +1795,34 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $normalLastUser = (new User())->setUsername('Regular Last');
+        $normalLastUser = new User()->setUsername('Regular Last');
         $this->setPrivateProperty($normalLastUser, 'id', 1);
-        $normalLast = (new GamePlayers())
+        $normalLast = new GamePlayers()
             ->setPlayer($normalLastUser)
             ->setScore(10)
             ->setPosition(4);
 
-        $guestWinnerUser = (new User())->setUsername('Guest Winner')->setIsGuest(true);
+        $guestWinnerUser = new User()->setUsername('Guest Winner')->setIsGuest(true);
         $this->setPrivateProperty($guestWinnerUser, 'id', 2);
-        $guestWinner = (new GamePlayers())
+        $guestWinner = new GamePlayers()
             ->setPlayer($guestWinnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
 
-        $guestSecondUser = (new User())->setUsername('Guest Second')->setIsGuest(true);
+        $guestSecondUser = new User()->setUsername('Guest Second')->setIsGuest(true);
         $this->setPrivateProperty($guestSecondUser, 'id', 3);
-        $guestSecond = (new GamePlayers())
+        $guestSecond = new GamePlayers()
             ->setPlayer($guestSecondUser)
             ->setScore(0)
             ->setPosition(2)
             ->setPlacement(2)
             ->setIsWinner(false);
 
-        $normalThirdUser = (new User())->setUsername('Regular Third');
+        $normalThirdUser = new User()->setUsername('Regular Third');
         $this->setPrivateProperty($normalThirdUser, 'id', 4);
-        $normalThird = (new GamePlayers())
+        $normalThird = new GamePlayers()
             ->setPlayer($normalThirdUser)
             ->setScore(10)
             ->setPosition(3)
@@ -1898,25 +1896,25 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $normalLastUser = (new User())->setUsername('Regular Last');
+        $normalLastUser = new User()->setUsername('Regular Last');
         $this->setPrivateProperty($normalLastUser, 'id', 1);
-        $normalLast = (new GamePlayers())
+        $normalLast = new GamePlayers()
             ->setPlayer($normalLastUser)
             ->setScore(10)
             ->setPosition(4);
 
-        $guestWinnerUser = (new User())->setUsername('Guest Winner')->setIsGuest(true);
+        $guestWinnerUser = new User()->setUsername('Guest Winner')->setIsGuest(true);
         $this->setPrivateProperty($guestWinnerUser, 'id', 2);
-        $guestWinner = (new GamePlayers())
+        $guestWinner = new GamePlayers()
             ->setPlayer($guestWinnerUser)
             ->setScore(0)
             ->setPosition(1)
             ->setPlacement(1)
             ->setIsWinner(true);
 
-        $guestSecondUser = (new User())->setUsername('Guest Second')->setIsGuest(true);
+        $guestSecondUser = new User()->setUsername('Guest Second')->setIsGuest(true);
         $this->setPrivateProperty($guestSecondUser, 'id', 3);
-        $guestSecond = (new GamePlayers())
+        $guestSecond = new GamePlayers()
             ->setPlayer($guestSecondUser)
             ->setScore(10)
             ->setPosition(2)
@@ -1999,19 +1997,19 @@ final class GameThrowServiceTest extends TestCase
         foreach ($cases as $case) {
             [$doubleOut, $tripleOut, $score, $value, $double, $triple, $expected, $bust] = $case;
             $earlierPoints = $case[8] ?? 0;
-            $game = (new Game())->setStartScore(301)->setRound(1)->setStatus(GameStatus::Started)
+            $game = new Game()->setStartScore(301)->setRound(1)->setStatus(GameStatus::Started)
                 ->setOutRule($doubleOut ? \App\Enum\OutRule::Double : ($tripleOut ? \App\Enum\OutRule::Triple : \App\Enum\OutRule::Single));
             $this->setPrivateProperty($game, 'gameId', 10);
-            $user = (new User())->setUsername('Player');
+            $user = new User()->setUsername('Player');
             $this->setPrivateProperty($user, 'id', 1);
-            $seat = (new GamePlayers())->setPlayer($user)->setScore($score)->setPosition(1);
+            $seat = new GamePlayers()->setPlayer($user)->setScore($score)->setPosition(1);
             $game->addGamePlayer($seat);
             foreach ([2, 3] as $id) {
-                $other = (new User())->setUsername('Player ' . $id);
+                $other = new User()->setUsername('Player '.$id);
                 $this->setPrivateProperty($other, 'id', $id);
-                $game->addGamePlayer((new GamePlayers())->setPlayer($other)->setScore(100)->setPosition($id));
+                $game->addGamePlayer(new GamePlayers()->setPlayer($other)->setScore(100)->setPosition($id));
             }
-            $round = (new Round())->setGame($game)->setRoundNumber(1);
+            $round = new Round()->setGame($game)->setRoundNumber(1);
             $dto = new ThrowRequest();
             $dto->playerId = 1;
             $dto->value = $value;
@@ -2105,5 +2103,4 @@ final class GameThrowServiceTest extends TestCase
 
         return $access;
     }
-
 }

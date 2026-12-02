@@ -15,9 +15,9 @@ use LogicException;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Controller to handle user login and logout.
@@ -111,7 +111,6 @@ final class SecurityController extends AbstractController
      * @param LoginSuccessResponder    $responder
      *
      * @return Response
-     *
      */
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -150,14 +149,11 @@ final class SecurityController extends AbstractController
      * Logs out the current user.
      *
      * @return void
-     *
      */
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Abgemeldet, die Session ist beendet. Die Antwort hat keinen Body.')]
     #[Route(path: '/api/logout', name: 'app_logout', methods: ['POST'])]
     public function logout(): void
     {
-        throw new LogicException(
-            'This method can be blank - it will be intercepted by the logout key on your firewall.'
-        );
+        throw new LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
 }

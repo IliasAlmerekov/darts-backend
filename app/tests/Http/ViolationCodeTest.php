@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -38,7 +33,7 @@ final class ViolationCodeTest extends TestCase
         yield 'Count' => [[1], new Assert\Count(min: 2), 'OUT_OF_RANGE'];
         yield 'Type' => ['1', new Assert\Type('integer'), 'INVALID_TYPE'];
         yield 'Unique' => [[1, 1], new Assert\Unique(), 'DUPLICATE'];
-        yield 'a subclass of a table constraint' => ['', new class () extends Assert\NotBlank {
+        yield 'a subclass of a table constraint' => ['', new class extends Assert\NotBlank {
             #[\Override]
             public function validatedBy(): string
             {

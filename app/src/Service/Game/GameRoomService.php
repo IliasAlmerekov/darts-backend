@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -89,7 +84,7 @@ final readonly class GameRoomService implements GameRoomServiceInterface
             $ids = array_values(array_unique($includePlayerIds));
             if (null !== $excludePlayerIds) {
                 $excludeSet = array_fill_keys($excludePlayerIds, true);
-                $ids = array_values(array_filter($ids, static fn(int $pid): bool => !isset($excludeSet[$pid])));
+                $ids = array_values(array_filter($ids, static fn (int $pid): bool => !isset($excludeSet[$pid])));
             }
             $this->playerManagementService->addPlayers((int) $game->getGameId(), $ids);
         }

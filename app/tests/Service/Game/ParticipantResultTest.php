@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -21,9 +16,9 @@ final class ParticipantResultTest extends TestCase
     public function testFirstCheckoutAssignsWinnerAndClearsOtherWinnerFlags(): void
     {
         $game = new Game();
-        $winner = (new GamePlayers())->setPlayer(new User())->setScore(0);
-        $other = (new GamePlayers())->setScore(100)->setIsWinner(true);
-        $third = (new GamePlayers())->setScore(50);
+        $winner = new GamePlayers()->setPlayer(new User())->setScore(0);
+        $other = new GamePlayers()->setScore(100)->setIsWinner(true);
+        $third = new GamePlayers()->setScore(50);
         $game->addGamePlayer($winner)->addGamePlayer($other)->addGamePlayer($third);
 
         self::assertFalse(ParticipantResult::recordCheckout($game, $winner));
@@ -36,9 +31,9 @@ final class ParticipantResultTest extends TestCase
     public function testLaterCheckoutCompletesGameAndRanksSeats(): void
     {
         $game = new Game();
-        $first = (new GamePlayers())->setPlayer(new User())->setScore(0)->setPlacement(1)->setIsWinner(true);
-        $second = (new GamePlayers())->setPlayer(new User())->setScore(0)->setPosition(2);
-        $last = (new GamePlayers())->setScore(50)->setPosition(1);
+        $first = new GamePlayers()->setPlayer(new User())->setScore(0)->setPlacement(1)->setIsWinner(true);
+        $second = new GamePlayers()->setPlayer(new User())->setScore(0)->setPosition(2);
+        $last = new GamePlayers()->setScore(50)->setPosition(1);
         $game->addGamePlayer($last)->addGamePlayer($second)->addGamePlayer($first);
         $game->setWinner($first->getPlayer());
 
@@ -53,11 +48,11 @@ final class ParticipantResultTest extends TestCase
     public function testManualEndRanksCheckoutsThenScoresAndTurnOrder(): void
     {
         $game = new Game();
-        $first = (new GamePlayers())->setPlayer(new User())->setScore(0)->setPlacement(1);
-        $second = (new GamePlayers())->setScore(0)->setPlacement(2);
-        $low = (new GamePlayers())->setScore(20)->setPosition(3);
-        $tieFirst = (new GamePlayers())->setScore(40)->setPosition(1);
-        $tieSecond = (new GamePlayers())->setScore(40)->setPosition(2);
+        $first = new GamePlayers()->setPlayer(new User())->setScore(0)->setPlacement(1);
+        $second = new GamePlayers()->setScore(0)->setPlacement(2);
+        $low = new GamePlayers()->setScore(20)->setPosition(3);
+        $tieFirst = new GamePlayers()->setScore(40)->setPosition(1);
+        $tieSecond = new GamePlayers()->setScore(40)->setPosition(2);
         foreach ([$tieSecond, $second, $low, $tieFirst, $first] as $seat) {
             $game->addGamePlayer($seat);
         }
@@ -72,8 +67,8 @@ final class ParticipantResultTest extends TestCase
     public function testManualEndWithoutCheckoutSelectsLowestScore(): void
     {
         $game = new Game();
-        $winner = (new GamePlayers())->setPlayer(new User())->setScore(20)->setPosition(2);
-        $other = (new GamePlayers())->setScore(50)->setPosition(1)->setIsWinner(true);
+        $winner = new GamePlayers()->setPlayer(new User())->setScore(20)->setPosition(2);
+        $other = new GamePlayers()->setScore(50)->setPosition(1)->setIsWinner(true);
         $game->addGamePlayer($other)->addGamePlayer($winner);
 
         ParticipantResult::rankFinishedGame($game);
@@ -82,13 +77,14 @@ final class ParticipantResultTest extends TestCase
         self::assertTrue($winner->isWinner());
         self::assertFalse($other->isWinner());
     }
+
     public function testSeatsSortByPlacementWithUnplacedSeatsLastByRemainingScore(): void
     {
         // The positions are the turn order and contradict the placements.
-        $third = (new GamePlayers())->setPosition(1)->setPlacement(3);
-        $first = (new GamePlayers())->setPosition(3)->setPlacement(1);
-        $unplacedHigh = (new GamePlayers())->setScore(120);
-        $unplacedLow = (new GamePlayers())->setScore(40);
+        $third = new GamePlayers()->setPosition(1)->setPlacement(3);
+        $first = new GamePlayers()->setPosition(3)->setPlacement(1);
+        $unplacedHigh = new GamePlayers()->setScore(120);
+        $unplacedLow = new GamePlayers()->setScore(40);
         $unplacedWithoutScore = new GamePlayers();
         $seats = [$unplacedWithoutScore, $third, $unplacedHigh, $first, $unplacedLow];
 
@@ -99,19 +95,19 @@ final class ParticipantResultTest extends TestCase
 
     public function testDisplayNamePrefersTheSeatSnapshot(): void
     {
-        $user = (new User())->setUsername('ilias')->setDisplayName('Ilias');
-        $seat = (new GamePlayers())->setPlayer($user)->setDisplayNameSnapshot('Ilias (old)');
+        $user = new User()->setUsername('ilias')->setDisplayName('Ilias');
+        $seat = new GamePlayers()->setPlayer($user)->setDisplayNameSnapshot('Ilias (old)');
 
         self::assertSame('Ilias (old)', ParticipantResult::displayName($seat));
     }
 
     public function testDisplayNameFallsBackToTheUsersDisplayNameThenUsername(): void
     {
-        $named = (new User())->setUsername('mia')->setDisplayName('Mia');
-        $unnamed = (new User())->setUsername('tom');
+        $named = new User()->setUsername('mia')->setDisplayName('Mia');
+        $unnamed = new User()->setUsername('tom');
 
-        self::assertSame('Mia', ParticipantResult::displayName((new GamePlayers())->setPlayer($named)->setDisplayNameSnapshot('  ')));
-        self::assertSame('tom', ParticipantResult::displayName((new GamePlayers())->setPlayer($unnamed)));
+        self::assertSame('Mia', ParticipantResult::displayName(new GamePlayers()->setPlayer($named)->setDisplayNameSnapshot('  ')));
+        self::assertSame('tom', ParticipantResult::displayName(new GamePlayers()->setPlayer($unnamed)));
     }
 
     public function testDisplayNameIsNullWithoutAPlayer(): void

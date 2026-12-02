@@ -32,7 +32,6 @@ final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
      * @param RememberMeHandlerInterface $rememberMeHandler
      * @param RememberedLoginPolicy      $policy
      * @param string                     $cookieName
-     *
      */
     public function __construct(
         private readonly TokenStorageInterface $tokenStorage,

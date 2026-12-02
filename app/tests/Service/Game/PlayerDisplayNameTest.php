@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -73,8 +68,8 @@ final class PlayerDisplayNameTest extends TestCase
 
     private function seat(?string $snapshot, ?string $displayName, ?string $username): GamePlayers
     {
-        $seat = (new GamePlayers())->setPlayer($this->user($displayName, $username));
-        (new ReflectionProperty(GamePlayers::class, 'displayNameSnapshot'))->setValue($seat, $snapshot);
+        $seat = new GamePlayers()->setPlayer($this->user($displayName, $username));
+        new ReflectionProperty(GamePlayers::class, 'displayNameSnapshot')->setValue($seat, $snapshot);
 
         return $seat;
     }
@@ -82,8 +77,8 @@ final class PlayerDisplayNameTest extends TestCase
     private function user(?string $displayName, ?string $username): User
     {
         $user = new User();
-        (new ReflectionProperty(User::class, 'displayName'))->setValue($user, $displayName);
-        (new ReflectionProperty(User::class, 'username'))->setValue($user, $username);
+        new ReflectionProperty(User::class, 'displayName')->setValue($user, $displayName);
+        new ReflectionProperty(User::class, 'username')->setValue($user, $username);
 
         return $user;
     }

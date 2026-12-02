@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -11,14 +6,14 @@ namespace App\Tests\Controller;
 
 use App\Controller\GameRoomController;
 use App\Dto\RematchResponseDto;
+use App\Dto\RoomCreateRequest;
 use App\Dto\RoomCreateResponseDto;
 use App\Entity\Game;
-use App\Dto\RoomCreateRequest;
 use App\Repository\GameRepositoryInterface;
 use App\Service\Game\GameRoomServiceInterface;
-use App\Service\Player\PlayerManagementServiceInterface;
-use App\Service\Player\GuestPlayerServiceInterface;
 use App\Service\Game\RematchServiceInterface;
+use App\Service\Player\GuestPlayerServiceInterface;
+use App\Service\Player\PlayerManagementServiceInterface;
 use App\Service\Sse\SseStreamServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -58,7 +53,7 @@ class GameRoomControllerTest extends TestCase
             doubleOut: true,
             tripleOut: false,
         );
-        $game = (new Game())->setGameId(123);
+        $game = new Game()->setGameId(123);
 
         $this->gameRoomService->expects($this->once())
             ->method('openRoom')

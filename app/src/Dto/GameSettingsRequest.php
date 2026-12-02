@@ -1,16 +1,11 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Dto;
 
-use Symfony\Component\Serializer\Attribute\SerializedName;
 use App\Entity\Game;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**

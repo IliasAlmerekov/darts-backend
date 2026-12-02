@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -57,10 +52,10 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int $gameId
      * @param int $playerId
      *
+     * @return bool
+     *
      * @throws GameNotFoundException     When no game has this ID
      * @throws SeatsNotEditableException When the game is no longer in the lobby
-     *
-     * @return bool
      */
     #[Override]
     public function removePlayer(int $gameId, int $playerId): bool
@@ -89,12 +84,12 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int $gameId
      * @param int $playerId
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When no game has this ID
      * @throws SeatsNotEditableException When the player has no seat and the game is no longer in the lobby
      * @throws GameRoomFullException     When the player has no seat and the game is full
      * @throws ORMException
-     *
-     * @return void
      */
     #[Override]
     public function addPlayer(int $gameId, int $playerId): void
@@ -119,11 +114,11 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int             $gameId
      * @param Closure(): User $createPlayer
      *
+     * @return GamePlayers
+     *
      * @throws GameNotFoundException     When no game has this ID
      * @throws SeatsNotEditableException When the game is no longer in the lobby
      * @throws GameRoomFullException     When the game is full
-     *
-     * @return GamePlayers
      */
     #[Override]
     public function addNewPlayer(int $gameId, Closure $createPlayer): GamePlayers
@@ -142,12 +137,12 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int       $gameId
      * @param list<int> $playerIds
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When no game has this ID
      * @throws SeatsNotEditableException When the game is no longer in the lobby
      * @throws GameRoomFullException     When the players do not fit into the free seats
      * @throws PlayerNotFoundException   When an id belongs to no user
-     *
-     * @return void
      */
     #[Override]
     public function addPlayers(int $gameId, array $playerIds): void
@@ -178,11 +173,11 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int  $toGameId
      * @param bool $reverseByPlacement Seat the last placed first and number the seats 1, 2, 3
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
      * @throws ORMException
-     *
-     * @return void
      */
     #[Override]
     public function copyPlayers(int $fromGameId, int $toGameId, bool $reverseByPlacement = false): void
@@ -201,7 +196,7 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
 
                 $position = $reverseByPlacement ? null : $oldGamePlayer->getPosition();
                 if (!is_int($position)) {
-                    $orderIndex++;
+                    ++$orderIndex;
                     $position = $orderIndex;
                 } else {
                     $orderIndex = max($orderIndex, $position);
@@ -219,11 +214,11 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int  $toGameId
      * @param bool $reverseByPlacement Append the last placed first
      *
+     * @return void
+     *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
      * @throws ORMException
-     *
-     * @return void
      */
     #[Override]
     public function appendMissingPlayers(int $fromGameId, int $toGameId, bool $reverseByPlacement = false): void
@@ -258,11 +253,11 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param int                                           $gameId
      * @param list<array{playerId:int, position:int}>|array $positions
      *
+     * @return void
+     *
      * @throws GameNotFoundException       When no game has this ID
      * @throws SeatsNotEditableException   When the game is no longer in the lobby
      * @throws InvalidPlayerOrderException When the positions do not cover every seat exactly once
-     *
-     * @return void
      */
     #[Override]
     public function updatePlayerPositions(int $gameId, array $positions): void
@@ -353,12 +348,7 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
             foreach ($finalPositionsByPlayerId as $playerId => $position) {
                 if (isset($seenFinalPositions[$position])) {
                     $conflictingPlayerId = $seenFinalPositions[$position];
-                    throw new InvalidPlayerOrderException(sprintf(
-                        'Resulting positions contain duplicate position %d for playerId %d and playerId %d.',
-                        $position,
-                        $conflictingPlayerId,
-                        $playerId
-                    ));
+                    throw new InvalidPlayerOrderException(sprintf('Resulting positions contain duplicate position %d for playerId %d and playerId %d.', $position, $conflictingPlayerId, $playerId));
                 }
 
                 $seenFinalPositions[$position] = $playerId;
@@ -403,9 +393,9 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      *
      * @param int $gameId
      *
-     * @throws GameNotFoundException When no game has this ID
-     *
      * @return Game
+     *
+     * @throws GameNotFoundException When no game has this ID
      */
     private function lockGame(int $gameId): Game
     {
@@ -415,10 +405,10 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
     /**
      * @param int $gameId
      *
+     * @return Game
+     *
      * @throws GameNotFoundException     When no game has this ID
      * @throws SeatsNotEditableException When the game is no longer in the lobby
-     *
-     * @return Game
      */
     private function lockEditableSeats(int $gameId): Game
     {
@@ -431,9 +421,9 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
     /**
      * @param Game $game
      *
-     * @throws SeatsNotEditableException When the game is no longer in the lobby
-     *
      * @return void
+     *
+     * @throws SeatsNotEditableException When the game is no longer in the lobby
      */
     private function assertSeatsEditable(Game $game): void
     {
@@ -446,9 +436,9 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
      * @param Game $game
      * @param int  $seats
      *
-     * @throws GameRoomFullException When the game has fewer free seats
-     *
      * @return void
+     *
+     * @throws GameRoomFullException When the game has fewer free seats
      */
     private function assertSeatsFree(Game $game, int $seats): void
     {

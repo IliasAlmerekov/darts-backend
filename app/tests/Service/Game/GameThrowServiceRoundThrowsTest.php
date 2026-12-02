@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -44,7 +39,7 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
 
         $admin = TestUserFactory::create($this->entityManager, 'round-throws', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($this->entityManager, 'round-throws', 'player', ['ROLE_PLAYER']);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStatus(GameStatus::Started)
             ->setStartScore(self::START_SCORE)

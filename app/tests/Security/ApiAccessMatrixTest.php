@@ -247,11 +247,11 @@ final class ApiAccessMatrixTest extends WebTestCase
     }
 
     /**
-     * @param array<string, string>   $parameters
-     * @param array<string, mixed>    $payload
-     * @param array<string, string>   $query
-     * @param int|array<string, int> $expected   Exact status for every allowed persona, or per persona with a '*' fallback.
-     * @param string|null            $knownIssue Issue that keeps an allowed cell from returning $expected; the cell is incomplete until the issue is fixed.
+     * @param array<string, string>  $parameters
+     * @param array<string, mixed>   $payload
+     * @param array<string, string>  $query
+     * @param int|array<string, int> $expected   exact status for every allowed persona, or per persona with a '*' fallback
+     * @param string|null            $knownIssue issue that keeps an allowed cell from returning $expected; the cell is incomplete until the issue is fixed
      *
      * @return MatrixEntry
      */
@@ -298,7 +298,7 @@ final class ApiAccessMatrixTest extends WebTestCase
     /**
      * Swaps the id placeholders in a payload or query for the fixture's user ids.
      *
-     * @param array<array-key, mixed> $values
+     * @param array<array-key, mixed>              $values
      * @param array{playerIds: array<string, int>} $fixtures
      *
      * @return array<array-key, mixed>
@@ -319,7 +319,7 @@ final class ApiAccessMatrixTest extends WebTestCase
     }
 
     /**
-     * @param array<string, string>                                                                   $parameters
+     * @param array<string, string>                                                                                                        $parameters
      * @param array{personas: array<string, User>, playerIds: array<string, int>, loginEmail: string, gameId: int, invitationUuid: string} $fixtures
      *
      * @return array<string, int|string>
@@ -366,7 +366,7 @@ final class ApiAccessMatrixTest extends WebTestCase
         $loginUser = TestUserFactory::create($entityManager, self::USER_PREFIX, 'login', ['ROLE_PLAYER']);
         $loginUser->setPassword($passwordHasher->hashPassword($loginUser, self::LOGIN_PASSWORD));
 
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)
@@ -382,7 +382,7 @@ final class ApiAccessMatrixTest extends WebTestCase
         $entityManager->persist($game);
 
         if (self::STATE_STARTED === $state) {
-            $round = (new Round())->setRoundNumber(1)->setStartedAt(new DateTime());
+            $round = new Round()->setRoundNumber(1)->setStartedAt(new DateTime());
             $game->addRound($round);
             $game->setRound(1);
         }
@@ -408,7 +408,7 @@ final class ApiAccessMatrixTest extends WebTestCase
         self::assertNotNull($gameId);
 
         $invitationUuid = Uuid::v4()->toRfc4122();
-        $invitation = (new Invitation())
+        $invitation = new Invitation()
             ->setUuid($invitationUuid)
             ->setGame($game);
         $entityManager->persist($invitation);

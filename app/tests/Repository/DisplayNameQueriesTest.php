@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -46,7 +41,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
         $bob = $this->user(' bob_'.$this->suffix.' ', '   ');
         $cy = $this->user('cy_'.$this->suffix, 'Cy');
 
-        $this->game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Finished)->setRound(1)->setWinner($ann);
+        $this->game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Finished)->setRound(1)->setWinner($ann);
         $this->entityManager->persist($this->game);
 
         // Bob's seat is created first, so it has the lower seat id but the higher user id.
@@ -59,11 +54,11 @@ final class DisplayNameQueriesTest extends KernelTestCase
             'UPDATE game_players SET position = NULL WHERE game_player_id = ?',
             [$this->seats['cy']->getGamePlayerId()],
         );
-        (new ReflectionProperty(GamePlayers::class, 'position'))->setValue($this->seats['cy'], null);
+        new ReflectionProperty(GamePlayers::class, 'position')->setValue($this->seats['cy'], null);
 
-        $round = (new Round())->setGame($this->game)->setRoundNumber(1)->setStartedAt(new DateTimeImmutable());
+        $round = new Round()->setGame($this->game)->setRoundNumber(1)->setStartedAt(new DateTimeImmutable());
         $this->entityManager->persist($round);
-        $throw = (new RoundThrows())
+        $throw = new RoundThrows()
             ->setGame($this->game)
             ->setRound($round)
             ->setPlayer($ann)
@@ -140,7 +135,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
 
     private function user(string $username, string $displayName): User
     {
-        $user = (new User())
+        $user = new User()
             ->setEmail(sprintf('%s@names.test', bin2hex(random_bytes(6))))
             ->setUsername($username)
             ->setDisplayName($displayName)
@@ -154,7 +149,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
 
     private function seat(User $user, string $snapshot, int $position): GamePlayers
     {
-        $seat = (new GamePlayers())->setPlayer($user)->setDisplayNameSnapshot($snapshot)->setPosition($position)->setScore(301);
+        $seat = new GamePlayers()->setPlayer($user)->setDisplayNameSnapshot($snapshot)->setPosition($position)->setScore(301);
         $this->game->addGamePlayer($seat);
         $this->entityManager->persist($seat);
         $this->entityManager->flush();

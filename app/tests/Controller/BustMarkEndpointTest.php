@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -31,7 +26,7 @@ final class BustMarkEndpointTest extends WebTestCase
         $this->client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($em, 'bustmark', 'admin', ['ROLE_ADMIN']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Started)->setRound(1);
         $em->persist($game);
         foreach (['anna', 'boris', 'vika'] as $index => $name) {
             $player = TestUserFactory::create($em, 'bustmark', $name, ['ROLE_PLAYER']);
@@ -90,6 +85,7 @@ final class BustMarkEndpointTest extends WebTestCase
     {
         $this->client->request(Request::METHOD_POST, sprintf('/api/game/%d/throw/delta', $this->gameId), [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['playerId' => $this->players[$player], 'value' => $value], JSON_THROW_ON_ERROR));
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+
         return json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     }
 
@@ -115,6 +111,7 @@ final class BustMarkEndpointTest extends WebTestCase
         foreach ($state['players'] as $row) {
             if ($row['id'] === $this->players[$player]) {
                 self::assertSame($expected, $row['isBust']);
+
                 return;
             }
         }

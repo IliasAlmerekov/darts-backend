@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -17,10 +12,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * The generated OpenAPI document (/api/doc.json) is a contract with the frontend. It must
@@ -771,7 +766,7 @@ final class OpenApiDocumentTest extends WebTestCase
         }
 
         [$class, $action] = explode('::', $controller, 2);
-        foreach ((new ReflectionMethod($class, $action))->getParameters() as $parameter) {
+        foreach (new ReflectionMethod($class, $action)->getParameters() as $parameter) {
             foreach ($parameter->getAttributes(MapRequestPayload::class) as $attribute) {
                 return $attribute->newInstance()->validationFailedStatusCode;
             }
@@ -787,7 +782,7 @@ final class OpenApiDocumentTest extends WebTestCase
         }
 
         [$class, $action] = explode('::', $controller, 2);
-        foreach ((new ReflectionMethod($class, $action))->getParameters() as $parameter) {
+        foreach (new ReflectionMethod($class, $action)->getParameters() as $parameter) {
             if ([] !== $parameter->getAttributes(MapQueryParameter::class)) {
                 return true;
             }

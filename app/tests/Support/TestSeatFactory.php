@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -21,6 +16,6 @@ final class TestSeatFactory
 {
     public static function create(User $player): GamePlayers
     {
-        return (new GamePlayers())->setPlayer($player)->setDisplayNameSnapshot(PlayerDisplayName::forUser($player));
+        return new GamePlayers()->setPlayer($player)->setDisplayNameSnapshot(PlayerDisplayName::forUser($player));
     }
 }

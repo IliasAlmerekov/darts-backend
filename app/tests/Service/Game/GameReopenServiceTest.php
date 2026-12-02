@@ -11,8 +11,8 @@ use App\Enum\GameStatus;
 use App\Exception\Game\GameReopenNotAllowedException;
 use App\Repository\GameRepositoryInterface;
 use App\Repository\RoundThrowsRepositoryInterface;
-use App\Service\Game\GameReopenService;
 use App\Service\Game\FinishedGameTransition;
+use App\Service\Game\GameReopenService;
 use App\Tests\Support\LockedGameTransactionFake;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,21 +24,21 @@ final class GameReopenServiceTest extends TestCase
 {
     public function testReopenKeepsPlacementAndWinWhenTheWinnerHasCheckedOut(): void
     {
-        $winner = (new User())->setUsername('winner');
-        $finishedPlayer = (new GamePlayers())
+        $winner = new User()->setUsername('winner');
+        $finishedPlayer = new GamePlayers()
             ->setPlayer($winner)
             ->setScore(0)
             ->setPosition(2)
             ->setPlacement(1)
             ->setIsWinner(true);
-        $activePlayer = (new GamePlayers())
-            ->setPlayer((new User())->setUsername('active'))
+        $activePlayer = new GamePlayers()
+            ->setPlayer(new User()->setUsername('active'))
             ->setScore(20)
             ->setPosition(1)
             ->setPlacement(2)
             ->setIsWinner(false);
 
-        $game = (new Game())
+        $game = new Game()
             ->setGameId(7)
             ->setStatus(GameStatus::Finished)
             ->setFinishedAt(new DateTimeImmutable())
@@ -72,10 +72,10 @@ final class GameReopenServiceTest extends TestCase
 
     public function testReopenClearsWinAndPlacementsOfSeatsWithScoreLeft(): void
     {
-        $winner = (new User())->setUsername('winner');
-        $winningSeat = (new GamePlayers())->setPlayer($winner)->setScore(20)->setPosition(1)->setPlacement(1)->setIsWinner(true);
-        $otherSeat = (new GamePlayers())->setPlayer((new User())->setUsername('other'))->setScore(90)->setPosition(2)->setPlacement(2)->setIsWinner(false);
-        $game = (new Game())
+        $winner = new User()->setUsername('winner');
+        $winningSeat = new GamePlayers()->setPlayer($winner)->setScore(20)->setPosition(1)->setPlacement(1)->setIsWinner(true);
+        $otherSeat = new GamePlayers()->setPlayer(new User()->setUsername('other'))->setScore(90)->setPosition(2)->setPlacement(2)->setIsWinner(false);
+        $game = new Game()
             ->setGameId(7)
             ->setStatus(GameStatus::Finished)
             ->setFinishedAt(new DateTimeImmutable())
@@ -98,7 +98,7 @@ final class GameReopenServiceTest extends TestCase
 
     public function testReopenStartedGameIsNoop(): void
     {
-        $game = (new Game())
+        $game = new Game()
             ->setGameId(7)
             ->setStatus(GameStatus::Started);
 
@@ -117,7 +117,7 @@ final class GameReopenServiceTest extends TestCase
 
     public function testReopenThrowsForLobbyGame(): void
     {
-        $game = (new Game())
+        $game = new Game()
             ->setGameId(7)
             ->setStatus(GameStatus::Lobby);
 

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -54,7 +49,7 @@ final class InvitationServiceTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager
             ->method('wrapInTransaction')
-            ->willReturnCallback(static fn(callable $func) => $func());
+            ->willReturnCallback(static fn (callable $func) => $func());
         $this->entityManager->method('contains')->willReturn(false);
         $this->router = $this->createMock(RouterInterface::class);
         $this->gameAccessService = $this->createMock(GameAccessServiceInterface::class);
@@ -73,8 +68,8 @@ final class InvitationServiceTest extends TestCase
 
     public function testCreateOrGetReturnsExistingInvitation(): void
     {
-        $game = (new Game())->setGameId(10);
-        $existing = (new Invitation())->setUuid('uuid')->setGame($game);
+        $game = new Game()->setGameId(10);
+        $existing = new Invitation()->setUuid('uuid')->setGame($game);
 
         $this->invitationRepository
             ->expects(self::once())
@@ -92,7 +87,7 @@ final class InvitationServiceTest extends TestCase
 
     public function testCreateOrGetCreatesNewInvitationWhenNotFound(): void
     {
-        $game = (new Game())->setGameId(20);
+        $game = new Game()->setGameId(20);
 
         $this->invitationRepository
             ->expects(self::once())
@@ -119,8 +114,8 @@ final class InvitationServiceTest extends TestCase
 
     public function testGetInvitationPayloadReturnsUsersAndLink(): void
     {
-        $game = (new Game())->setGameId(30);
-        $invitation = (new Invitation())->setUuid('abc')->setGame($game);
+        $game = new Game()->setGameId(30);
+        $invitation = new Invitation()->setUuid('abc')->setGame($game);
 
         $player = new GamePlayers();
         $user = $this->createUserWithId(101, 'u', 'u@test');
@@ -163,12 +158,12 @@ final class InvitationServiceTest extends TestCase
 
     public function testGetInvitationPayloadPropagatesParticipantListFailure(): void
     {
-        $game = (new Game())->setGameId(31);
+        $game = new Game()->setGameId(31);
         $failure = new RuntimeException('participant list failed');
 
         $this->invitationRepository
             ->method('findOneByGameIdForShare')
-            ->willReturn((new Invitation())->setUuid('def')->setGame($game));
+            ->willReturn(new Invitation()->setUuid('def')->setGame($game));
         $this->gamePlayersRepository
             ->method('findByGameId')
             ->willThrowException($failure);
@@ -204,7 +199,7 @@ final class InvitationServiceTest extends TestCase
 
     public function testGetUsersForGameReturnsEmptyWhenNoPlayers(): void
     {
-        $game = (new Game())->setGameId(55);
+        $game = new Game()->setGameId(55);
 
         $this->gamePlayersRepository
             ->expects(self::once())
@@ -221,8 +216,8 @@ final class InvitationServiceTest extends TestCase
 
     public function testGetUsersForGameReturnsTheTrimmedSeatName(): void
     {
-        $game = (new Game())->setGameId(56);
-        $seat = (new GamePlayers())
+        $game = new Game()->setGameId(56);
+        $seat = new GamePlayers()
             ->setPlayer($this->createUserWithId(6, 'mia', 'mia@test'))
             ->setDisplayNameSnapshot(' Mia (joined) ');
 
@@ -276,7 +271,7 @@ final class InvitationServiceTest extends TestCase
 
     private function createUserWithId(int $id, string $username, string $email): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
             ->setEmail($email)
             ->setPassword('secret');

@@ -17,7 +17,6 @@ final class InvitationRepository extends ServiceEntityRepository implements Invi
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {

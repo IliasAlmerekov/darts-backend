@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -13,7 +8,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
- * This class is used to serialize player stats
+ * This class is used to serialize player stats.
  */
 final class PlayerStatsDto
 {

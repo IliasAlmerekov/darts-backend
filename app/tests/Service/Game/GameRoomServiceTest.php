@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -44,7 +39,7 @@ final class GameRoomServiceTest extends TestCase
         $this->gameAccessService = $this->createMock(GameAccessServiceInterface::class);
         $this->gameAccessService->method('requireAuthenticatedUser')->willReturn(new User());
         $this->gameAccessService->method('assertAdmin')->willReturn(new User());
-        $this->lobbyGame = (new Game())->setGameId(99)->setDate(new DateTime());
+        $this->lobbyGame = new Game()->setGameId(99)->setDate(new DateTime());
         $this->openLobbyService = $this->createMock(OpenLobbyServiceInterface::class);
         $this->gameSettingsService = $this->createMock(GameSettingsServiceInterface::class);
         $this->transaction = $this->createMock(RetryingTransactionInterface::class);

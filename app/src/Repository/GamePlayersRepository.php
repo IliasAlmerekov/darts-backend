@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -11,8 +6,8 @@ namespace App\Repository;
 
 use App\Entity\GamePlayers;
 use App\Enum\GameStatus;
-use Doctrine\DBAL\ParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -24,7 +19,6 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {
@@ -32,7 +26,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     }
 
     /**
-     * Find players with user information for a specific game
+     * Find players with user information for a specific game.
      *
      * @param int $gameId
      *
@@ -65,7 +59,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     }
 
     /**
-     * Check if a player already joined the game
+     * Check if a player already joined the game.
      *
      * @param int $gameId
      * @param int $playerId
@@ -84,9 +78,9 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     }
 
     /**
-     * @return GamePlayers[]
-     *
      * @param int $gameId
+     *
+     * @return GamePlayers[]
      */
     #[\Override]
     public function findByGameId(int $gameId): array
@@ -152,13 +146,13 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
         $result = $connection->fetchOne(
             sprintf(
                 <<<'SQL'
-SELECT 1
-FROM game_players gp
-INNER JOIN %s u ON u.id = gp.player_id
-WHERE gp.game_id = :gameId
-    AND LOWER(TRIM(%s)) = :name
-LIMIT 1
-SQL,
+                    SELECT 1
+                    FROM game_players gp
+                    INNER JOIN %s u ON u.id = gp.player_id
+                    WHERE gp.game_id = :gameId
+                        AND LOWER(TRIM(%s)) = :name
+                    LIMIT 1
+                    SQL,
                 $userTable,
                 PlayerDisplayNameExpression::sql('gp', 'u'),
             ),

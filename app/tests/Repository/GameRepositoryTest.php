@@ -201,7 +201,7 @@ final class GameRepositoryTest extends KernelTestCase
 
     private function createGame(GameStatus $status, ?\DateTime $date = null): Game
     {
-        $game = (new Game())
+        $game = new Game()
             ->setDate($date ?? new \DateTime())
             ->setStatus($status);
 
@@ -212,9 +212,9 @@ final class GameRepositoryTest extends KernelTestCase
 
     private function createUser(string $username, ?string $displayName = null): User
     {
-        $user = (new User())
+        $user = new User()
             ->setUsername($username)
-            ->setEmail($username . '@test.dev')
+            ->setEmail($username.'@test.dev')
             ->setPassword('secret');
 
         if (null !== $displayName) {
@@ -240,7 +240,7 @@ final class GameRepositoryTest extends KernelTestCase
 
     private function createRound(Game $game, int $roundNumber): Round
     {
-        $round = (new Round())
+        $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
             ->setStartedAt(new \DateTimeImmutable('-1 minute'))
@@ -253,7 +253,7 @@ final class GameRepositoryTest extends KernelTestCase
 
     private function createThrow(Game $game, Round $round, User $player, int $throwNumber, int $value, int $score): RoundThrows
     {
-        $throw = (new RoundThrows())
+        $throw = new RoundThrows()
             ->setGame($game)
             ->setRound($round)
             ->setPlayer($player)

@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -162,9 +157,7 @@ final readonly class InvitationService implements InvitationServiceInterface
         try {
             $this->playerManagementService->addPlayer($gameId, $userId);
         } catch (SeatsNotEditableException $exception) {
-            throw GameStatus::Started === $exception->status
-                ? new GameAlreadyStartedException()
-                : new GameJoinNotAllowedException($exception->status);
+            throw GameStatus::Started === $exception->status ? new GameAlreadyStartedException() : new GameJoinNotAllowedException($exception->status);
         }
 
         return $gameId;

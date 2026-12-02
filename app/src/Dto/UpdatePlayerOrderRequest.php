@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -19,7 +14,6 @@ final class UpdatePlayerOrderRequest
 {
     /**
      * @param list<array{playerId:int, position:int}> $positions
-     *
      */
     public function __construct(
         #[Assert\NotNull]

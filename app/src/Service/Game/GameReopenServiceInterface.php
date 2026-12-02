@@ -1,11 +1,5 @@
 <?php
 
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
-
 declare(strict_types=1);
 
 namespace App\Service\Game;
@@ -25,9 +19,9 @@ interface GameReopenServiceInterface
      *
      * @param Game $game
      *
-     * @throws ApiExceptionInterface
-     *
      * @return Game the locked game; read the response from it, not from $game
+     *
+     * @throws ApiExceptionInterface
      */
     public function reopen(Game $game): Game;
 }

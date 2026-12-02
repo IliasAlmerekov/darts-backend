@@ -27,7 +27,7 @@ final class BenchmarkGroupExclusionTest extends TestCase
         self::assertTrue($document->load($configPath), 'phpunit.dist.xml is not valid XML.');
 
         $excludedGroups = [];
-        $nodes = (new DOMXPath($document))->query('/phpunit/groups/exclude/group');
+        $nodes = new DOMXPath($document)->query('/phpunit/groups/exclude/group');
         self::assertNotFalse($nodes);
         foreach ($nodes as $node) {
             $excludedGroups[] = trim($node->textContent);
@@ -69,7 +69,7 @@ final class BenchmarkGroupExclusionTest extends TestCase
             self::assertTrue(class_exists($className), sprintf('%s does not declare %s.', $file, $className));
             $groups = array_map(
                 static fn (\ReflectionAttribute $attribute): string => $attribute->newInstance()->name(),
-                (new ReflectionClass($className))->getAttributes(Group::class),
+                new ReflectionClass($className)->getAttributes(Group::class),
             );
 
             self::assertContains(self::BENCHMARK_GROUP, $groups, sprintf('%s must carry #[Group(\'benchmark\')].', $className));

@@ -31,11 +31,11 @@ Report executed checks, gaps, and remaining risks concisely; distinguish remote 
 
 ## Conventions
 
-Match the neighbouring code. PHPCS and Psalm enforce style and types; these are the
-conventions no tool checks:
+Match the neighbouring code. PHP-CS-Fixer enforces style and `declare(strict_types=1);`;
+Psalm enforces types. After editing PHP, run `scripts/php.sh composer fix`, then
+`scripts/php.sh composer qa`. These are the conventions no tool checks:
 
-- Every PHP file, migrations included, starts with the proprietary license header and
-  `declare(strict_types=1);`.
+- PHP files carry no license or file header comment.
 - Controller input binds through `#[MapRequestPayload]` / `#[MapQueryParameter]` into DTOs
   in `app/src/Dto/`, validated with Symfony Validator attributes. Entities stay out of
   request binding.
@@ -65,7 +65,7 @@ The frontend vendors `docs/contract/throw-scoring-cases.json`. A change to `OutR
 
 Every schema change ships with a migration in `app/migrations`. Generate it against this
 checkout's test database, which holds exactly the branch's migrations; the dev database is
-shared with other sessions. Then add the license header and review the SQL:
+shared with other sessions. Then run `scripts/php.sh composer fix` and review the SQL:
 
 ```bash
 scripts/php.sh php bin/console doctrine:migrations:migrate --env=test --no-interaction
@@ -107,7 +107,7 @@ when the user accepts the deviation.
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.
 
-A green result comes from fixing the code. The Psalm, PHPCS, and PHPUnit configs and
+A green result comes from fixing the code. The Psalm, PHP-CS-Fixer, and PHPUnit configs and
 `app/psalm-baseline.xml` change only on purpose: the baseline only shrinks, and a
 deliberate config change, such as excluding the slow `benchmark` group from the default
 PHPUnit run, ships with its reason in the commit and a test that pins it.

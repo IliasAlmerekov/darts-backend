@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -31,7 +26,7 @@ final class GameStartServiceTest extends TestCase
 {
     public function testStartConfiguresGameAndCallsSetup(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $user1 = new User()->setUsername('p1');
         $user2 = new User()->setUsername('p2');
         $this->setPrivateProperty($user1, 'id', 1);
@@ -68,7 +63,7 @@ final class GameStartServiceTest extends TestCase
 
     public function testStartThrowsWhenNotEnoughPlayers(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->addGamePlayer(new GamePlayers());
 
         $em = $this->createMock(EntityManagerInterface::class);
@@ -81,7 +76,7 @@ final class GameStartServiceTest extends TestCase
 
     public function testStartThrowsWhenGameAlreadyStarted(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Started);
         $game->addGamePlayer(new GamePlayers()->setPlayer(new User()->setUsername('p1')));
         $game->addGamePlayer(new GamePlayers()->setPlayer(new User()->setUsername('p2')));
@@ -97,7 +92,7 @@ final class GameStartServiceTest extends TestCase
 
     public function testStartThrowsWhenGameFinished(): void
     {
-        $game = (new Game())->setGameId(1);
+        $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Finished);
         $game->addGamePlayer(new GamePlayers()->setPlayer(new User()->setUsername('p1')));
         $game->addGamePlayer(new GamePlayers()->setPlayer(new User()->setUsername('p2')));

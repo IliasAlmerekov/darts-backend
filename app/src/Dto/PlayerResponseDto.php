@@ -1,16 +1,11 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Dto;
 
 /**
- * This class is used to serialize player stats
+ * This class is used to serialize player stats.
  *
  * @psalm-suppress PossiblyUnusedProperty Used via Symfony Serializer
  */

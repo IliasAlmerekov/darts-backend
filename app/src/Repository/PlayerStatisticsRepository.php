@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -51,25 +46,25 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
         /** @var list<array{gameId:int|string,playerId:int|string,turns:int|string,dartsThrown:int|string,totalValue:int|string|null}> $rows */
         $rows = $this->entityManager->getConnection()->fetchAllAssociative(
             <<<'SQL'
-SELECT
-    turn.gameId AS gameId,
-    turn.playerId AS playerId,
-    COUNT(*) AS turns,
-    SUM(CASE WHEN turn.hasBust THEN 3 ELSE turn.darts END) AS dartsThrown,
-    SUM(CASE WHEN turn.hasBust THEN 0 ELSE turn.points END) AS totalValue
-FROM (
-    SELECT
-        rt.game_id AS gameId,
-        rt.player_id AS playerId,
-        MAX(rt.is_bust) AS hasBust,
-        COUNT(*) AS darts,
-        SUM(rt.value) AS points
-    FROM round_throws rt
-    WHERE rt.game_id IN (:gameIds)
-    GROUP BY rt.game_id, rt.player_id, rt.round_id
-) turn
-GROUP BY turn.gameId, turn.playerId
-SQL,
+                SELECT
+                    turn.gameId AS gameId,
+                    turn.playerId AS playerId,
+                    COUNT(*) AS turns,
+                    SUM(CASE WHEN turn.hasBust THEN 3 ELSE turn.darts END) AS dartsThrown,
+                    SUM(CASE WHEN turn.hasBust THEN 0 ELSE turn.points END) AS totalValue
+                FROM (
+                    SELECT
+                        rt.game_id AS gameId,
+                        rt.player_id AS playerId,
+                        MAX(rt.is_bust) AS hasBust,
+                        COUNT(*) AS darts,
+                        SUM(rt.value) AS points
+                    FROM round_throws rt
+                    WHERE rt.game_id IN (:gameIds)
+                    GROUP BY rt.game_id, rt.player_id, rt.round_id
+                ) turn
+                GROUP BY turn.gameId, turn.playerId
+                SQL,
             ['gameIds' => $gameIds],
             ['gameIds' => ArrayParameterType::INTEGER],
         );
@@ -164,24 +159,24 @@ SQL,
     {
         $rows = $this->entityManager->getConnection()->iterateAssociative(
             <<<'SQL'
-SELECT
-    rt.game_id AS gameId,
-    rt.round_id AS roundId,
-    rt.value AS value,
-    rt.is_double AS isDouble,
-    rt.is_triple AS isTriple,
-    rt.is_bust AS isBust,
-    rt.score AS score,
-    g.start_score AS startScore,
-    g.out_rule AS outRule,
-    gp.placement AS placement
-FROM round_throws rt
-INNER JOIN game g ON g.game_id = rt.game_id
-LEFT JOIN game_players gp ON gp.game_id = rt.game_id AND gp.player_id = rt.player_id
-WHERE rt.player_id = :playerId
-  AND g.status = :status
-ORDER BY rt.throw_id ASC
-SQL,
+                SELECT
+                    rt.game_id AS gameId,
+                    rt.round_id AS roundId,
+                    rt.value AS value,
+                    rt.is_double AS isDouble,
+                    rt.is_triple AS isTriple,
+                    rt.is_bust AS isBust,
+                    rt.score AS score,
+                    g.start_score AS startScore,
+                    g.out_rule AS outRule,
+                    gp.placement AS placement
+                FROM round_throws rt
+                INNER JOIN game g ON g.game_id = rt.game_id
+                LEFT JOIN game_players gp ON gp.game_id = rt.game_id AND gp.player_id = rt.player_id
+                WHERE rt.player_id = :playerId
+                  AND g.status = :status
+                ORDER BY rt.throw_id ASC
+                SQL,
             ['playerId' => $playerId, 'status' => GameStatus::Finished->value],
             ['playerId' => ParameterType::INTEGER, 'status' => ParameterType::STRING],
         );
@@ -275,35 +270,35 @@ SQL,
         $userTable = $connection->getDatabasePlatform()->quoteSingleIdentifier('user');
         $sql = sprintf(
             <<<'SQL'
-SELECT
-    player_turns.playerId AS playerId,
-    player_turns.username AS username,
-    COUNT(DISTINCT player_turns.gameId) AS gamesPlayed,
-    SUM(player_turns.turnTotal) AS totalValue,
-    SUM(player_turns.turnDarts) AS dartsThrown,
-    (
-        CAST(SUM(player_turns.turnTotal) AS DOUBLE) * 3 /
-        NULLIF(SUM(player_turns.turnDarts), 0)
-    ) AS scoreAverage
-FROM (
-    SELECT
-        rt.player_id AS playerId,
-        %s AS username,
-        rt.game_id AS gameId,
-        CASE WHEN MAX(rt.is_bust) THEN 0 ELSE SUM(rt.value) END AS turnTotal,
-        CASE WHEN MAX(rt.is_bust) THEN 3 ELSE COUNT(*) END AS turnDarts
-    FROM round_throws rt
-    INNER JOIN game g ON g.game_id = rt.game_id
-    INNER JOIN %s u ON u.id = rt.player_id
-    WHERE g.status = :status
-      AND u.is_guest = FALSE
-      %s
-    GROUP BY rt.player_id, u.display_name, u.username, rt.game_id, rt.round_id
-) player_turns
-GROUP BY player_turns.playerId, player_turns.username
-ORDER BY %s %s, playerId ASC
-%s
-SQL,
+                SELECT
+                    player_turns.playerId AS playerId,
+                    player_turns.username AS username,
+                    COUNT(DISTINCT player_turns.gameId) AS gamesPlayed,
+                    SUM(player_turns.turnTotal) AS totalValue,
+                    SUM(player_turns.turnDarts) AS dartsThrown,
+                    (
+                        CAST(SUM(player_turns.turnTotal) AS DOUBLE) * 3 /
+                        NULLIF(SUM(player_turns.turnDarts), 0)
+                    ) AS scoreAverage
+                FROM (
+                    SELECT
+                        rt.player_id AS playerId,
+                        %s AS username,
+                        rt.game_id AS gameId,
+                        CASE WHEN MAX(rt.is_bust) THEN 0 ELSE SUM(rt.value) END AS turnTotal,
+                        CASE WHEN MAX(rt.is_bust) THEN 3 ELSE COUNT(*) END AS turnDarts
+                    FROM round_throws rt
+                    INNER JOIN game g ON g.game_id = rt.game_id
+                    INNER JOIN %s u ON u.id = rt.player_id
+                    WHERE g.status = :status
+                      AND u.is_guest = FALSE
+                      %s
+                    GROUP BY rt.player_id, u.display_name, u.username, rt.game_id, rt.round_id
+                ) player_turns
+                GROUP BY player_turns.playerId, player_turns.username
+                ORDER BY %s %s, playerId ASC
+                %s
+                SQL,
             PlayerDisplayNameExpression::sql(null, 'u'),
             $userTable,
             $playerFilter,

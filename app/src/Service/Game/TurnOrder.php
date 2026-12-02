@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -66,6 +61,7 @@ final class TurnOrder
             'nonBustPoints' => (int) ($playerRoundState['nonBustPoints'] ?? 0),
         ];
     }
+
     /**
      * @param list<array{playerId:int,score:int}>      $seats
      * @param array<int, array<string, int|bool|null>> $snapshot

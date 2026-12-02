@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -43,10 +38,10 @@ final class RoundInvitationKeysTest extends KernelTestCase
     public function testSecondRoundWithTheSameNumberInTheSameGameFailsAtTheDatabase(): void
     {
         $game = $this->createGame();
-        $this->entityManager->persist((new Round())->setGame($game)->setRoundNumber(1));
+        $this->entityManager->persist(new Round()->setGame($game)->setRoundNumber(1));
         $this->entityManager->flush();
 
-        $this->entityManager->persist((new Round())->setGame($game)->setRoundNumber(1));
+        $this->entityManager->persist(new Round()->setGame($game)->setRoundNumber(1));
 
         $this->expectException(UniqueConstraintViolationException::class);
         $this->entityManager->flush();
@@ -63,7 +58,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
     public function testDeletingAGameDeletesItsInvitation(): void
     {
         $game = $this->createGame();
-        $invitation = (new Invitation())->setUuid(Uuid::v4())->setGame($game);
+        $invitation = new Invitation()->setUuid(Uuid::v4())->setGame($game);
         $this->entityManager->persist($invitation);
         $this->entityManager->flush();
         $invitationId = $invitation->getId();
@@ -158,7 +153,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
 
     private function createGame(): Game
     {
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Finished);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Finished);
         $this->entityManager->persist($game);
         $this->entityManager->flush();
 

@@ -30,7 +30,7 @@ class SecurityControllerTest extends TestCase
     }
 
     /**
-     * Helper: Mock User erstellen
+     * Helper: Mock User erstellen.
      */
     private function createUserMock(
         int $id,
@@ -45,17 +45,18 @@ class SecurityControllerTest extends TestCase
         $user->method('getEmail')->willReturn($email);
         $user->method('getRoles')->willReturn($roles);
         $user->method('getStoredRoles')->willReturn($roles);
+
         return $user;
     }
 
     /**
-     * Helper: Erstellt TokenStorage mit User
+     * Helper: Erstellt TokenStorage mit User.
      */
     private function createTokenStorageWithUser(?User $user): TokenStorageInterface&MockObject
     {
         $tokenStorage = $this->createMock(TokenStorageInterface::class);
 
-        if ($user === null) {
+        if (null === $user) {
             $tokenStorage->method('getToken')->willReturn(null);
         } else {
             $token = $this->createMock(TokenInterface::class);
@@ -65,8 +66,9 @@ class SecurityControllerTest extends TestCase
 
         return $tokenStorage;
     }
+
     /**
-     * Test: Login - User ist bereits eingeloggt -> Returns JSON with success
+     * Test: Login - User ist bereits eingeloggt -> Returns JSON with success.
      */
     public function testLoginRedirectsWhenUserAlreadyLoggedIn(): void
     {
@@ -75,7 +77,7 @@ class SecurityControllerTest extends TestCase
 
         // Container Konfiguration
         $this->container->method('has')->willReturnCallback(function ($service) {
-            return $service === 'security.token_storage';
+            return 'security.token_storage' === $service;
         });
 
         $this->container->method('get')->willReturnCallback(function ($service) use ($tokenStorage) {
@@ -96,14 +98,14 @@ class SecurityControllerTest extends TestCase
     }
 
     /**
-     * Test: Login - User nicht eingeloggt -> 401 AUTHENTICATION_REQUIRED
+     * Test: Login - User nicht eingeloggt -> 401 AUTHENTICATION_REQUIRED.
      */
     public function testLoginThrowsNotAuthenticatedWhenUserNotLoggedIn(): void
     {
         $tokenStorage = $this->createTokenStorageWithUser(null);
 
         $this->container->method('has')->willReturnCallback(function ($service) {
-            return $service === 'security.token_storage';
+            return 'security.token_storage' === $service;
         });
 
         $this->container->method('get')->willReturnCallback(function ($service) use ($tokenStorage) {

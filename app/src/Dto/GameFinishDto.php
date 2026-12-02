@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -30,9 +25,9 @@ final readonly class GameFinishDto
     /**
      * @param array<string, mixed> $data
      *
-     * @throws Exception
-     *
      * @return self
+     *
+     * @throws Exception
      */
     public static function fromArray(array $data): self
     {

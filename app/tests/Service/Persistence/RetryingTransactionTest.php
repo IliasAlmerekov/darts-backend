@@ -27,7 +27,7 @@ final class RetryingTransactionTest extends TestCase
         $registry = $this->createMock(ManagerRegistry::class);
         $registry->expects(self::once())->method('resetManager');
 
-        $result = (new RetryingTransaction($entityManager, $registry))->run(static function () use (&$calls, $deadlock): string {
+        $result = new RetryingTransaction($entityManager, $registry)->run(static function () use (&$calls, $deadlock): string {
             ++$calls;
             if (1 === $calls) {
                 throw $deadlock;
@@ -51,7 +51,7 @@ final class RetryingTransactionTest extends TestCase
         $registry->expects(self::once())->method('resetManager');
 
         $this->expectExceptionObject($deadlock);
-        (new RetryingTransaction($entityManager, $registry))->run(static fn (): string => 'never');
+        new RetryingTransaction($entityManager, $registry)->run(static fn (): string => 'never');
     }
 
     public function testDoesNotRetryOtherFailures(): void
@@ -65,7 +65,7 @@ final class RetryingTransactionTest extends TestCase
         $registry->expects(self::never())->method('resetManager');
 
         $this->expectExceptionObject($failure);
-        (new RetryingTransaction($entityManager, $registry))->run(static fn (): string => 'never');
+        new RetryingTransaction($entityManager, $registry)->run(static fn (): string => 'never');
     }
 
     private function deadlock(): DeadlockException

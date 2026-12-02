@@ -13,8 +13,8 @@ use App\Dto\UndoAckDto;
 use App\Entity\Game;
 use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameThrowServiceInterface;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -97,5 +97,4 @@ final class GameThrowControllerTest extends TestCase
             serverTs: '2026-02-13T00:00:00+00:00',
         );
     }
-
 }

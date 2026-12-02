@@ -24,7 +24,6 @@ final class RememberedLoginCookieSubscriber implements EventSubscriberInterface
     /**
      * @param string $cookieName
      * @param int    $lifetime
-     *
      */
     public function __construct(
         private readonly string $cookieName,

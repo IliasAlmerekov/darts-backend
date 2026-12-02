@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -39,7 +34,7 @@ final class StartPlayerPositionsEndpointTest extends WebTestCase
         $admin = TestUserFactory::create($this->entityManager, 'startorder', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'startorder', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'startorder', 'second', ['ROLE_PLAYER']);
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus(GameStatus::Lobby);
         $this->entityManager->persist($game);
         foreach ([1 => $this->first, 2 => $this->second] as $position => $user) {
             $seat = TestSeatFactory::create($user)->setPosition($position)->setScore(0)->setIsWinner(false);

@@ -12,12 +12,12 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\RoundThrowsRepositoryInterface;
-use App\Service\Game\TurnOrder;
 use App\Service\Game\GameStateReader;
 use App\Service\Game\GameStateVersionService;
+use App\Service\Game\TurnOrder;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
 use ReflectionException;
 use ReflectionProperty;
 
@@ -44,16 +44,16 @@ final class GameStateReaderTest extends TestCase
         $round->setGame($game);
 
         // players
-        $user1 = (new User())->setUsername('Ilias A');
+        $user1 = new User()->setUsername('Ilias A');
         $this->setPrivateProperty($user1, 'id', 1);
-        $p1 = (new GamePlayers())
+        $p1 = new GamePlayers()
             ->setPlayer($user1)
             ->setPosition(1)
             ->setScore(100);
 
-        $user2 = (new User())->setUsername('Ilias T');
+        $user2 = new User()->setUsername('Ilias T');
         $this->setPrivateProperty($user2, 'id', 2);
-        $p2 = (new GamePlayers())
+        $p2 = new GamePlayers()
             ->setPlayer($user2)
             ->setPosition(2)
             ->setScore(0); // finished
@@ -62,7 +62,7 @@ final class GameStateReaderTest extends TestCase
         $game->addGamePlayer($p2);
 
         // current round throws for user1 (2 throws, not bust)
-        $throw1 = (new RoundThrows())
+        $throw1 = new RoundThrows()
             ->setRound($round)
             ->setPlayer($user1)
             ->setThrowNumber(1)
@@ -70,7 +70,7 @@ final class GameStateReaderTest extends TestCase
             ->setIsBust(false)
             ->setIsDouble(false)
             ->setIsTriple(false);
-        $throw2 = (new RoundThrows())
+        $throw2 = new RoundThrows()
             ->setRound($round)
             ->setPlayer($user1)
             ->setThrowNumber(2)
@@ -79,7 +79,7 @@ final class GameStateReaderTest extends TestCase
             ->setIsDouble(false)
             ->setIsTriple(true);
 
-        $historyThrow = (new RoundThrows())
+        $historyThrow = new RoundThrows()
             ->setRound($round1)
             ->setPlayer($user1)
             ->setThrowNumber(1)
@@ -153,9 +153,9 @@ final class GameStateReaderTest extends TestCase
         $round1->setRoundNumber(1);
         $round1->setGame($game);
 
-        $user1 = (new User())->setUsername('Hugh');
+        $user1 = new User()->setUsername('Hugh');
         $this->setPrivateProperty($user1, 'id', 9);
-        $p1 = (new GamePlayers())
+        $p1 = new GamePlayers()
             ->setPlayer($user1)
             ->setPosition(1)
             ->setScore(26);
@@ -173,7 +173,7 @@ final class GameStateReaderTest extends TestCase
             ],
         ]);
 
-        $bustThrow = (new RoundThrows())
+        $bustThrow = new RoundThrows()
             ->setRound($round1)
             ->setPlayer($user1)
             ->setThrowNumber(3)
@@ -208,23 +208,23 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(4);
         $game->setStartScore(301);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(4)
             ->setGame($game);
 
-        $firstUser = (new User())->setUsername('Busted');
+        $firstUser = new User()->setUsername('Busted');
         $this->setPrivateProperty($firstUser, 'id', 21);
-        $secondUser = (new User())->setUsername('Waiting');
+        $secondUser = new User()->setUsername('Waiting');
         $this->setPrivateProperty($secondUser, 'id', 22);
 
         $game->addGamePlayer(
-            (new GamePlayers())
+            new GamePlayers()
                 ->setPlayer($firstUser)
                 ->setPosition(1)
                 ->setScore(81)
         );
         $game->addGamePlayer(
-            (new GamePlayers())
+            new GamePlayers()
                 ->setPlayer($secondUser)
                 ->setPosition(2)
                 ->setScore(120)
@@ -283,20 +283,20 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(3);
         $game->setStartScore(501);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(3)
             ->setGame($game);
 
-        $finishedUser = (new User())->setUsername('Winner');
+        $finishedUser = new User()->setUsername('Winner');
         $this->setPrivateProperty($finishedUser, 'id', 31);
-        $middleUser = (new User())->setUsername('Middle');
+        $middleUser = new User()->setUsername('Middle');
         $this->setPrivateProperty($middleUser, 'id', 32);
-        $lastUser = (new User())->setUsername('Last');
+        $lastUser = new User()->setUsername('Last');
         $this->setPrivateProperty($lastUser, 'id', 33);
 
-        $game->addGamePlayer((new GamePlayers())->setPlayer($finishedUser)->setPosition(1)->setScore(0));
-        $game->addGamePlayer((new GamePlayers())->setPlayer($middleUser)->setPosition(2)->setScore(140));
-        $game->addGamePlayer((new GamePlayers())->setPlayer($lastUser)->setPosition(3)->setScore(200));
+        $game->addGamePlayer(new GamePlayers()->setPlayer($finishedUser)->setPosition(1)->setScore(0));
+        $game->addGamePlayer(new GamePlayers()->setPlayer($middleUser)->setPosition(2)->setScore(140));
+        $game->addGamePlayer(new GamePlayers()->setPlayer($lastUser)->setPosition(3)->setScore(200));
 
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
         $gamePlayersRepository->method('findGameStatePlayersByGameId')->with(12)->willReturn([
@@ -335,9 +335,9 @@ final class GameStateReaderTest extends TestCase
         $service = $this->createGameStateReader($gamePlayersRepository, $roundThrowsRepository);
         $dto = $service->createGameDto($game);
 
-        self::assertSame([31, 32, 33], array_map(static fn($player) => $player->id, $dto->players));
-        self::assertSame([1, 2, 3], array_map(static fn($player) => $player->position, $dto->players));
-        self::assertSame([1, null, null], array_map(static fn($player) => $player->placement, $dto->players));
+        self::assertSame([31, 32, 33], array_map(static fn ($player) => $player->id, $dto->players));
+        self::assertSame([1, 2, 3], array_map(static fn ($player) => $player->position, $dto->players));
+        self::assertSame([1, null, null], array_map(static fn ($player) => $player->placement, $dto->players));
         self::assertSame(32, $dto->activePlayerId);
 
         $finishedPlayer = $dto->players[0];
@@ -364,10 +364,10 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(13);
         $game->setStartScore(501);
 
-        $player = (new User())->setUsername('History');
+        $player = new User()->setUsername('History');
         $this->setPrivateProperty($player, 'id', 41);
         $game->addGamePlayer(
-            (new GamePlayers())
+            new GamePlayers()
                 ->setPlayer($player)
                 ->setPosition(1)
                 ->setScore(141)
@@ -387,7 +387,7 @@ final class GameStateReaderTest extends TestCase
 
         $throws = [];
         for ($roundNumber = 1; $roundNumber <= 13; ++$roundNumber) {
-            $round = (new Round())
+            $round = new Round()
                 ->setRoundNumber($roundNumber)
                 ->setGame($game);
 
@@ -404,7 +404,7 @@ final class GameStateReaderTest extends TestCase
         self::assertSame(41, $dto->activePlayerId);
         self::assertSame(2, $dto->currentThrowCount);
         self::assertCount(13, $dto->players[0]->roundHistory);
-        self::assertSame(range(1, 13), array_map(static fn(array $round): int => $round['round'], $dto->players[0]->roundHistory));
+        self::assertSame(range(1, 13), array_map(static fn (array $round): int => $round['round'], $dto->players[0]->roundHistory));
         self::assertCount(2, $dto->players[0]->roundHistory[0]['throws']);
         self::assertSame(1, $dto->players[0]->roundHistory[0]['throws'][0]->value);
         self::assertSame(33, $dto->players[0]->roundHistory[12]['throws'][1]->value);
@@ -423,9 +423,9 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(1);
         $game->setStartScore(301);
 
-        $user = (new User())->setUsername('Alex');
+        $user = new User()->setUsername('Alex');
         $this->setPrivateProperty($user, 'id', 15);
-        $gamePlayer = (new GamePlayers())
+        $gamePlayer = new GamePlayers()
             ->setPlayer($user)
             ->setPosition(1)
             ->setScore(301);
@@ -458,9 +458,9 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(2);
         $game->setStartScore(501);
 
-        $user = (new User())->setUsername('Sam');
+        $user = new User()->setUsername('Sam');
         $this->setPrivateProperty($user, 'id', 25);
-        $gamePlayer = (new GamePlayers())
+        $gamePlayer = new GamePlayers()
             ->setPlayer($user)
             ->setPosition(1)
             ->setScore(401);
@@ -469,8 +469,8 @@ final class GameStateReaderTest extends TestCase
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
 
-        $firstThrow = (new RoundThrows())->setThrowId(10);
-        $secondThrow = (new RoundThrows())->setThrowId(11);
+        $firstThrow = new RoundThrows()->setThrowId(10);
+        $secondThrow = new RoundThrows()->setThrowId(11);
         $roundThrowsRepository->method('findEntityLatestForGame')
             ->with(88)
             ->willReturnOnConsecutiveCalls($firstThrow, $secondThrow);
@@ -498,21 +498,21 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(1);
         $game->setStartScore(301);
 
-        $round = (new Round())
+        $round = new Round()
             ->setRoundNumber(1)
             ->setGame($game);
 
-        $userOne = (new User())->setUsername('One');
+        $userOne = new User()->setUsername('One');
         $this->setPrivateProperty($userOne, 'id', 1);
-        $playerOne = (new GamePlayers())
+        $playerOne = new GamePlayers()
             ->setPlayer($userOne)
             ->setPosition(1)
             ->setScore(301);
         $this->setPrivateProperty($playerOne, 'gamePlayerId', 20);
 
-        $userTwo = (new User())->setUsername('Two');
+        $userTwo = new User()->setUsername('Two');
         $this->setPrivateProperty($userTwo, 'id', 2);
-        $playerTwo = (new GamePlayers())
+        $playerTwo = new GamePlayers()
             ->setPlayer($userTwo)
             ->setPosition(1)
             ->setScore(301);
@@ -548,16 +548,16 @@ final class GameStateReaderTest extends TestCase
         $game->setRound(2);
         $game->setStartScore(301);
 
-        $userOne = (new User())->setUsername('One');
+        $userOne = new User()->setUsername('One');
         $this->setPrivateProperty($userOne, 'id', 1);
-        $playerOne = (new GamePlayers())
+        $playerOne = new GamePlayers()
             ->setPlayer($userOne)
             ->setPosition(1)
             ->setScore(301);
 
-        $userTwo = (new User())->setUsername('Two');
+        $userTwo = new User()->setUsername('Two');
         $this->setPrivateProperty($userTwo, 'id', 2);
-        $playerTwo = (new GamePlayers())
+        $playerTwo = new GamePlayers()
             ->setPlayer($userTwo)
             ->setPosition(2)
             ->setScore(301);
@@ -620,7 +620,7 @@ final class GameStateReaderTest extends TestCase
      */
     private function createThrow(Round $round, User $player, int $throwNumber, int $value, bool $isBust = false, bool $isDouble = false, bool $isTriple = false): RoundThrows
     {
-        return (new RoundThrows())
+        return new RoundThrows()
             ->setRound($round)
             ->setPlayer($player)
             ->setThrowNumber($throwNumber)

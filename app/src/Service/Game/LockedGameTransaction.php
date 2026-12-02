@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -28,7 +23,6 @@ final readonly class LockedGameTransaction implements LockedGameTransactionInter
      * @param EntityManagerInterface       $entityManager
      * @param RetryingTransactionInterface $retryingTransaction
      * @param GameRepositoryInterface      $gameRepository
-     *
      */
     public function __construct(
         private GameAccessServiceInterface $gameAccessService,

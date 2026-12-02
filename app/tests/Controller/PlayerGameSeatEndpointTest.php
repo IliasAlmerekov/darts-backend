@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -161,7 +156,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, ?User $player): int
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(OutRule::Single)

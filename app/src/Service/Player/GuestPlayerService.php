@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -53,7 +48,7 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
                 throw new UsernameAlreadyTakenException($normalized, []);
             }
 
-            return (new User())
+            return new User()
                 ->setUsername($this->generateGuestUsername())
                 ->setDisplayName($normalized)
                 ->setEmail($this->generateGuestEmail())

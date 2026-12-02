@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -30,7 +25,7 @@ final class LockedGameTransactionRetryTest extends KernelTestCase
         $container = static::getContainer();
         $entityManager = $container->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'lockedretry', 'admin', ['ROLE_ADMIN']);
-        $game = (new Game())->setDate(new DateTime())->setStatus(GameStatus::Lobby);
+        $game = new Game()->setDate(new DateTime())->setStatus(GameStatus::Lobby);
         $entityManager->persist($game);
         $entityManager->flush();
         $gameId = (int) $game->getGameId();

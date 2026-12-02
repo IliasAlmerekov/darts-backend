@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -13,9 +8,9 @@ use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Tests\Support\TestUserFactory;
-use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use DateTime;
 use DateTimeImmutable;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -214,7 +209,7 @@ final class TabletGameEndpointTest extends WebTestCase
     private function createGame(GameStatus $status, ?DateTimeImmutable $finishedAt = null): int
     {
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $game = (new Game())
+        $game = new Game()
             ->setDate(new DateTime())
             ->setStartScore(301)
             ->setOutRule(\App\Enum\OutRule::Single)

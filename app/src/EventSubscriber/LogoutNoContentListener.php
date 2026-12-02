@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -29,7 +24,6 @@ final class LogoutNoContentListener
      * @param LogoutEvent $event
      *
      * @return void
-     *
      */
     public function __invoke(LogoutEvent $event): void
     {

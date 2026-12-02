@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -24,7 +19,7 @@ final class TestUserFactory
     public static function create(EntityManagerInterface $entityManager, string $prefix, string $label, array $roles): User
     {
         $suffix = bin2hex(random_bytes(4));
-        $user = (new User())
+        $user = new User()
             ->setEmail(sprintf('%s-%s-%s@test.dev', $prefix, $label, $suffix))
             ->setUsername(sprintf('%s_%s_%s', $prefix, $label, $suffix))
             ->setPassword('unused')

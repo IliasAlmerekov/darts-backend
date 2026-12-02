@@ -19,7 +19,6 @@ final readonly class RememberedLoginTokenPurger
     /**
      * @param Connection $connection
      * @param int        $lifetime
-     *
      */
     public function __construct(
         private Connection $connection,

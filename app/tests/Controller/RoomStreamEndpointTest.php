@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -49,7 +44,7 @@ final class RoomStreamEndpointTest extends WebTestCase
     #[DataProvider('statusOutsideTheLobby')]
     public function testStreamOnAGameOutsideTheLobbyAnswersNoContent(GameStatus $status): void
     {
-        $game = (new Game())->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTime())->setStartScore(301)->setStatus($status)->setRound(1);
         $this->entityManager->persist($game);
         $this->entityManager->flush();
 

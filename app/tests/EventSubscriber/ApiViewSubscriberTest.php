@@ -27,7 +27,7 @@ final class ApiViewSubscriberTest extends TestCase
         $request->setRequestFormat('json');
         $event = new ViewEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, ['ok' => true]);
 
-        (new ApiViewSubscriber($serializer))->onKernelView($event);
+        new ApiViewSubscriber($serializer)->onKernelView($event);
 
         self::assertInstanceOf(JsonResponse::class, $event->getResponse());
     }

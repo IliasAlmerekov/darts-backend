@@ -1,9 +1,4 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
@@ -20,7 +15,6 @@ final readonly class LoginSuccessResponder
 {
     /**
      * @param string $frontendUrl
-     *
      */
     public function __construct(
         private string $frontendUrl,

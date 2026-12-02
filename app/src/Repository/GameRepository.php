@@ -10,12 +10,12 @@ use App\Enum\GameStatus;
 use App\Util\SqlResultValueAccessor;
 use DateTime;
 use DateTimeImmutable;
-use Doctrine\DBAL\LockMode;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -28,7 +28,6 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
 {
     /**
      * @param ManagerRegistry $registry
-     *
      */
     public function __construct(ManagerRegistry $registry)
     {
@@ -57,22 +56,22 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         $rows = $connection->fetchAllAssociative(
             sprintf(
                 <<<'SQL'
-SELECT
-    g.game_id AS id,
-    g.date AS date,
-    g.finished_at AS finishedAt,
-    COUNT(DISTINCT gp.game_player_id) AS playersCount,
-    winner.id AS winnerId,
-    %s AS winnerName
-FROM game g
-LEFT JOIN game_players gp ON gp.game_id = g.game_id
-LEFT JOIN %s winner ON winner.id = g.winner_id
-LEFT JOIN game_players winner_gp ON winner_gp.game_id = g.game_id AND winner_gp.player_id = g.winner_id
-WHERE g.status = :status
-GROUP BY g.game_id, g.date, g.finished_at, winner.id, winner.display_name, winner.username, winner_gp.display_name_snapshot
-ORDER BY g.game_id DESC
-LIMIT :limit OFFSET :offset
-SQL,
+                    SELECT
+                        g.game_id AS id,
+                        g.date AS date,
+                        g.finished_at AS finishedAt,
+                        COUNT(DISTINCT gp.game_player_id) AS playersCount,
+                        winner.id AS winnerId,
+                        %s AS winnerName
+                    FROM game g
+                    LEFT JOIN game_players gp ON gp.game_id = g.game_id
+                    LEFT JOIN %s winner ON winner.id = g.winner_id
+                    LEFT JOIN game_players winner_gp ON winner_gp.game_id = g.game_id AND winner_gp.player_id = g.winner_id
+                    WHERE g.status = :status
+                    GROUP BY g.game_id, g.date, g.finished_at, winner.id, winner.display_name, winner.username, winner_gp.display_name_snapshot
+                    ORDER BY g.game_id DESC
+                    LIMIT :limit OFFSET :offset
+                    SQL,
                 PlayerDisplayNameExpression::sql('winner_gp', 'winner'),
                 $userTable,
             ),
@@ -93,7 +92,7 @@ SQL,
         }
 
         $winnerRoundsByGameId = $this->findWinnerRoundsByGameIds(array_map(
-            static fn(array $row): int => (int) $row['id'],
+            static fn (array $row): int => (int) $row['id'],
             $rows
         ));
 
@@ -238,26 +237,26 @@ SQL,
     {
         $row = $this->getEntityManager()->getConnection()->fetchAssociative(
             <<<'SQL'
-SELECT
-    tablet.game_id AS tabletGameId,
-    tablet.status AS tabletStatus,
-    finished.game_id AS lastFinishedGameId
-FROM (SELECT 1) AS anchor
-LEFT JOIN (
-    SELECT g.game_id, g.status
-    FROM game g
-    WHERE g.status IN (:lobby, :started)
-    ORDER BY g.game_id DESC
-    LIMIT 1
-) AS tablet ON TRUE
-LEFT JOIN (
-    SELECT g.game_id
-    FROM game g
-    WHERE g.status = :finished
-    ORDER BY g.finished_at DESC, g.game_id DESC
-    LIMIT 1
-) AS finished ON TRUE
-SQL,
+                SELECT
+                    tablet.game_id AS tabletGameId,
+                    tablet.status AS tabletStatus,
+                    finished.game_id AS lastFinishedGameId
+                FROM (SELECT 1) AS anchor
+                LEFT JOIN (
+                    SELECT g.game_id, g.status
+                    FROM game g
+                    WHERE g.status IN (:lobby, :started)
+                    ORDER BY g.game_id DESC
+                    LIMIT 1
+                ) AS tablet ON TRUE
+                LEFT JOIN (
+                    SELECT g.game_id
+                    FROM game g
+                    WHERE g.status = :finished
+                    ORDER BY g.finished_at DESC, g.game_id DESC
+                    LIMIT 1
+                ) AS finished ON TRUE
+                SQL,
             [
                 'lobby' => GameStatus::Lobby->value,
                 'started' => GameStatus::Started->value,
@@ -334,7 +333,7 @@ SQL,
             ->getArrayResult();
 
         return array_map(
-            static fn(array $row): array => ['gameId' => (int) $row['gameId'], 'finishedAt' => $row['finishedAt']],
+            static fn (array $row): array => ['gameId' => (int) $row['gameId'], 'finishedAt' => $row['finishedAt']],
             $rows
         );
     }
@@ -357,15 +356,15 @@ SQL,
         $rows = $connection->fetchAllAssociative(
             sprintf(
                 <<<'SQL'
-SELECT
-    rt.game_id AS gameId,
-    COUNT(DISTINCT r.round_number) AS winnerRounds
-FROM round_throws rt
-INNER JOIN %s r ON r.round_id = rt.round_id
-INNER JOIN game g ON g.game_id = rt.game_id AND g.winner_id = rt.player_id
-WHERE rt.game_id IN (:gameIds)
-GROUP BY rt.game_id
-SQL,
+                    SELECT
+                        rt.game_id AS gameId,
+                        COUNT(DISTINCT r.round_number) AS winnerRounds
+                    FROM round_throws rt
+                    INNER JOIN %s r ON r.round_id = rt.round_id
+                    INNER JOIN game g ON g.game_id = rt.game_id AND g.winner_id = rt.player_id
+                    WHERE rt.game_id IN (:gameIds)
+                    GROUP BY rt.game_id
+                    SQL,
                 $roundTable,
             ),
             ['gameIds' => $uniqueGameIds],

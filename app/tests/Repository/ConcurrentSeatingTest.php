@@ -1,22 +1,17 @@
 <?php
-/**
- * This file is part of the darts backend.
- *
- * @license Proprietary
- */
 
 declare(strict_types=1);
 
 namespace App\Tests\Repository;
 
+use App\Controller\GameThrowController;
 use App\Dto\GameSettingsRequest;
 use App\Dto\StartGameRequest;
-use App\Dto\ThrowRequest;
-use App\Controller\GameThrowController;
 use App\Dto\ThrowAckDto;
+use App\Dto\ThrowRequest;
 use App\Dto\UndoAckDto;
-use App\Entity\RoundThrows;
 use App\Entity\Game;
+use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameNotNewestException;
@@ -27,23 +22,23 @@ use App\Exception\Game\SettingsNotEditableException;
 use App\Repository\GamePlayersRepository;
 use App\Repository\GameRepository;
 use App\Repository\InvitationRepository;
-use App\Repository\UserRepositoryInterface;
 use App\Repository\PlayerStatisticsRepository;
 use App\Repository\RoundRepository;
 use App\Repository\RoundThrowsRepository;
+use App\Repository\UserRepositoryInterface;
+use App\Service\Game\FinishedGameTransition;
 use App\Service\Game\GameAbortService;
 use App\Service\Game\GameFinishService;
 use App\Service\Game\GameSettingsService;
 use App\Service\Game\GameStartService;
-use App\Service\Game\GameThrowService;
 use App\Service\Game\GameStateReader;
 use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameStateVersionService;
-use App\Service\Game\FinishedGameTransition;
-use App\Service\Game\UndoThrowService;
+use App\Service\Game\GameThrowService;
 use App\Service\Game\LockedGameTransaction;
 use App\Service\Game\OpenLobbyService;
 use App\Service\Game\RematchService;
+use App\Service\Game\UndoThrowService;
 use App\Service\Invitation\InvitationService;
 use App\Service\Invitation\InvitationServiceInterface;
 use App\Service\Persistence\RetryingTransaction;
@@ -422,7 +417,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $request->value = 5;
         $reader = $this->readerWithConcurrentChange($gameId, $bob);
 
-        $ack = (new GameThrowController())->throwDelta($gameId, $this->throwService(), $reader, $request);
+        $ack = new GameThrowController()->throwDelta($gameId, $this->throwService(), $reader, $request);
 
         self::assertSame(15, $ack->scoreboardDelta->changedPlayers[0]->score);
         self::assertSame(15, $ack->throw?->score);
@@ -435,7 +430,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         self::assertInstanceOf(Game::class, $game);
         $reader = $this->readerWithConcurrentChange($gameId, $bob);
 
-        $ack = (new GameThrowController())->undoThrowDelta($game, $this->throwService(), $reader);
+        $ack = new GameThrowController()->undoThrowDelta($game, $this->throwService(), $reader);
 
         self::assertSame(301, $ack->scoreboardDelta->changedPlayers[0]->score);
         self::assertSame(20, $ack->undoneThrow?->score);
@@ -465,10 +460,12 @@ final class ConcurrentSeatingTest extends KernelTestCase
         };
         $reader->method('buildThrowAck')->willReturnCallback(function (Game $game, ?RoundThrows $throw) use ($real, $change): ThrowAckDto {
             $change();
+
             return $real->buildThrowAck($game, $throw);
         });
         $reader->method('buildUndoAck')->willReturnCallback(function (Game $game, ?RoundThrows $throw) use ($real, $change): UndoAckDto {
             $change();
+
             return $real->buildUndoAck($game, $throw);
         });
 
@@ -562,7 +559,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $other = $this->insertGame('started');
         $kept = $this->insertGame('started');
 
-        (new GameRepository($this->registry()))->abortStartedGames($kept);
+        new GameRepository($this->registry())->abortStartedGames($kept);
 
         self::assertSame(
             [[$other, 'aborted'], [$kept, 'started']],
@@ -608,7 +605,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $access->method('assertAdmin')->willReturn(new User());
 
         try {
-            (new GameSettingsService($this->entityManager, new RoundThrowsRepository($this->registry()), $this->lockedGameTransaction($access)))
+            new GameSettingsService($this->entityManager, new RoundThrowsRepository($this->registry()), $this->lockedGameTransaction($access))
                 ->updateSettings($loaded, new GameSettingsRequest(startScore: 501));
             self::fail('The settings changed a finished game.');
         } catch (SettingsNotEditableException) {
@@ -685,7 +682,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $this->other->update('game', ['status' => 'started'], ['game_id' => $game]);
         $this->request->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
         try {
-            (new GameAbortService($this->lockedGameTransaction($access)))->abortGame($loaded);
+            new GameAbortService($this->lockedGameTransaction($access))->abortGame($loaded);
             self::fail('The abort did not wait for the game lock.');
         } catch (LockWaitTimeoutException) {
         }
@@ -699,7 +696,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         self::assertSame(GameStatus::Aborted, $stale->getStatus());
         $this->other->commit();
 
-        (new GameAbortService($this->lockedGameTransaction($access)))->abortGame($stale);
+        new GameAbortService($this->lockedGameTransaction($access))->abortGame($stale);
 
         self::assertSame('aborted', $this->other->fetchOne('SELECT status FROM game WHERE game_id = ?', [$game]));
     }
