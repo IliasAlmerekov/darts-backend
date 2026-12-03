@@ -11,6 +11,7 @@ use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\MigratorConfiguration;
 use Doctrine\Migrations\Version\Version;
+use LogicException;
 
 /**
  * A throwaway MySQL database next to the test database, outside the DAMA test transaction.
@@ -18,6 +19,8 @@ use Doctrine\Migrations\Version\Version;
  * DAMA keeps one real transaction open for the whole run, so tests that need DDL or a
  * second connection that commits use a database of their own. Connections opened here
  * commit for real; drop() removes the database.
+ *
+ * @phpstan-import-type Params from DriverManager
  */
 final class ScratchDatabase
 {
@@ -39,11 +42,62 @@ final class ScratchDatabase
     public function __construct(Connection $testConnection, string $suffix, private readonly string $projectDir)
     {
         $params = $testConnection->getParams();
-        $this->serverParams = array_intersect_key($params, array_flip(['driver', 'host', 'port', 'user', 'password', 'charset', 'serverVersion']));
-        $this->name = sprintf('%s_%s', (string) ($params['dbname'] ?? 'testphp_db'), $suffix);
+        $this->serverParams = $this->serverParams($params);
+        $this->name = sprintf('%s_%s', $this->stringParam($params, 'dbname') ?? 'testphp_db', $suffix);
         $this->server = DriverManager::getConnection($this->serverParams);
         $this->server->executeStatement(sprintf('DROP DATABASE IF EXISTS `%s`', $this->name));
         $this->server->executeStatement(sprintf('CREATE DATABASE `%s`', $this->name));
+    }
+
+    /**
+     * Keeps the params that reach the server, without the test database's name.
+     *
+     * @param array<mixed> $params The test connection's params
+     *
+     * @return Params
+     */
+    private function serverParams(array $params): array
+    {
+        $driver = $params['driver'] ?? null;
+        if ('pdo_mysql' !== $driver && 'mysqli' !== $driver) {
+            throw new LogicException(sprintf('ScratchDatabase needs a MySQL driver, got %s.', get_debug_type($driver)));
+        }
+
+        return array_filter([
+            'driver' => $driver,
+            'host' => $this->stringParam($params, 'host'),
+            'port' => $this->intParam($params, 'port'),
+            'user' => $this->stringParam($params, 'user'),
+            'password' => $this->stringParam($params, 'password'),
+            'charset' => $this->stringParam($params, 'charset'),
+            'serverVersion' => $this->stringParam($params, 'serverVersion'),
+        ], static fn (string|int|null $value): bool => null !== $value);
+    }
+
+    /**
+     * @param array<mixed> $params
+     */
+    private function stringParam(array $params, string $key): ?string
+    {
+        $value = $params[$key] ?? null;
+        if (null !== $value && !is_string($value)) {
+            throw new LogicException(sprintf('Connection param "%s" is %s, expected a string.', $key, get_debug_type($value)));
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param array<mixed> $params
+     */
+    private function intParam(array $params, string $key): ?int
+    {
+        $value = $params[$key] ?? null;
+        if (null !== $value && !is_int($value)) {
+            throw new LogicException(sprintf('Connection param "%s" is %s, expected an int.', $key, get_debug_type($value)));
+        }
+
+        return $value;
     }
 
     /**
