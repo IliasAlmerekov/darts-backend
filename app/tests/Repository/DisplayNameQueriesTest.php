@@ -33,7 +33,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $this->suffix = bin2hex(random_bytes(4));
         $ann = $this->user('ann_'.$this->suffix, " Ann\t ");
@@ -78,7 +78,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
 
     public function testSeatQueriesReturnThePhpNameInTurnOrder(): void
     {
-        $repository = static::getContainer()->get(GamePlayersRepository::class);
+        $repository = self::getContainer()->get(GamePlayersRepository::class);
         $gameId = (int) $this->game->getGameId();
         $expectedIds = array_keys($this->expectedNames());
 
@@ -109,7 +109,7 @@ final class DisplayNameQueriesTest extends KernelTestCase
         $annName = PlayerDisplayName::forSeat($this->seats['ann']);
         $gameId = (int) $this->game->getGameId();
 
-        $overview = static::getContainer()->get(GameRepository::class)->findFinishedOverview(1, 0);
+        $overview = self::getContainer()->get(GameRepository::class)->findFinishedOverview(1, 0);
         self::assertSame($gameId, $overview[0]['id'] ?? null);
         self::assertSame($annName, $overview[0]['winnerName']);
     }

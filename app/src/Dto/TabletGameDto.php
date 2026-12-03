@@ -17,7 +17,6 @@ use OpenApi\Attributes as OA;
 final class TabletGameDto
 {
     /**
-     * @param int    $id
      * @param string $status GameStatus value, `lobby` or `started`
      */
     public function __construct(

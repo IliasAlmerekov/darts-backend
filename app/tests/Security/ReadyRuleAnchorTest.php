@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Security;
 
 use App\Tests\Support\PayloadCode\PayloadCodeKernel;
+use Override;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 final class ReadyRuleAnchorTest extends WebTestCase
 {
-    #[\Override]
+    #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
         return new PayloadCodeKernel('test', true);
@@ -23,7 +24,7 @@ final class ReadyRuleAnchorTest extends WebTestCase
 
     public function testPathWithExtraSegmentIsNotPublic(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request('GET', PayloadCodeKernel::NEXT_TO_READY_PATH);
 

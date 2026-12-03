@@ -9,6 +9,7 @@ use App\Entity\GamePlayers;
 use App\Entity\Invitation;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\UserRepository;
 use App\Tests\Support\SameOriginLogin;
@@ -37,20 +38,20 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testValidPayloadRegistersPlayer(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
         self::assertTrue($payload['success']);
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
+        $user = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
         self::assertInstanceOf(User::class, $user);
         self::assertContains('ROLE_PLAYER', $user->getRoles());
     }
 
     public function testRegistrationStoresTheRegistrationDateShownInTheProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $before = new DateTimeImmutable('-1 second');
 
         $this->postRegistration($client, $this->validBody(), Response::HTTP_CREATED);
@@ -67,7 +68,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testRegistrationLogsTheNewPlayerIn(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $this->postRegistration($client, $body, Response::HTTP_CREATED);
@@ -81,13 +82,13 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testRegistrationStartsARememberedLogin(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
         self::assertNotNull($client->getCookieJar()->get(self::REMEMBER_COOKIE));
-        $tokenCount = static::getContainer()->get(Connection::class)->fetchOne(
+        $tokenCount = self::getContainer()->get(Connection::class)->fetchOne(
             'SELECT COUNT(*) FROM rememberme_token WHERE username = :username',
             ['username' => $body['email']],
         );
@@ -96,12 +97,12 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testRegistrationWithoutInvitationAnswersLikeAPlayerLogin(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
+        $user = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
         self::assertInstanceOf(User::class, $user);
         self::assertFalse($client->getResponse()->headers->has('X-Accel-Buffering'));
         self::assertSame([
@@ -117,8 +118,8 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testRegistrationWithInvitationJoinsTheRoom(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
         $gameId = (int) $game->getGameId();
         $this->scanInvitation($client, $this->createInvitation($entityManager, $game));
@@ -126,9 +127,9 @@ final class RegistrationEndpointTest extends WebTestCase
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
+        $user = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
         self::assertInstanceOf(User::class, $user);
-        self::assertTrue(static::getContainer()->get(GamePlayersRepositoryInterface::class)->isPlayerInGame($gameId, (int) $user->getId()));
+        self::assertTrue(self::getContainer()->get(GamePlayersRepositoryInterface::class)->isPlayerInGame($gameId, (int) $user->getId()));
         self::assertFalse($client->getResponse()->headers->has('X-Accel-Buffering'));
         self::assertSame([
             'success' => true,
@@ -160,8 +161,8 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('unjoinableInvitations')]
     public function testRegistrationWithUnjoinableInvitationStillLogsThePlayerIn(string $errorCode): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
         $this->scanInvitation($client, $this->createInvitation($entityManager, $game));
         $this->makeUnjoinable($entityManager, $game, $errorCode);
@@ -169,7 +170,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
-        self::assertInstanceOf(User::class, static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
         self::assertTrue($payload['success']);
         self::assertSame($errorCode, $payload['invitationError']);
         self::assertSame('/playerprofile', parse_url($payload['redirect'], PHP_URL_PATH));
@@ -180,8 +181,8 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testInvalidRegistrationKeepsTheInvitationAndLogsNobodyIn(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
         $invitation = $this->createInvitation($entityManager, $game);
         $this->scanInvitation($client, $invitation);
@@ -189,7 +190,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
         $this->postRegistration($client, $body, Response::HTTP_UNPROCESSABLE_ENTITY);
 
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
         self::assertNull($client->getCookieJar()->get(self::REMEMBER_COOKIE));
         self::assertSame((string) $invitation->getUuid(), $client->getRequest()->getSession()->get('invitation_uuid'));
         self::assertSame($game->getGameId(), $client->getRequest()->getSession()->get('game_id'));
@@ -200,7 +201,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testBlankPayloadReportsEveryFieldAsRequired(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $payload = $this->postRegistration($client, ['email' => '', 'username' => '', 'plainPassword' => ''], Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -209,7 +210,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testInvalidEmailReportsInvalidEmail(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $payload = $this->postRegistration($client, ['email' => 'abc'] + $this->validBody(), Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -228,12 +229,12 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('companyEmails')]
     public function testCompanyDomainEmailRegisters(string $email): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = ['email' => $email] + $this->validBody();
 
         $this->postRegistration($client, $body, Response::HTTP_CREATED);
 
-        self::assertInstanceOf(User::class, static::getContainer()->get(UserRepository::class)->findOneBy(['email' => trim($email)]));
+        self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneBy(['email' => trim($email)]));
     }
 
     /**
@@ -250,18 +251,18 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('foreignDomainEmails')]
     public function testForeignDomainEmailIsRejectedAndCreatesNoUser(string $email): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = ['email' => $email] + $this->validBody();
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_UNPROCESSABLE_ENTITY);
 
         $this->assertValidationFailed($payload, [['email', 'EMAIL_DOMAIN_NOT_ALLOWED', 'Please register with your @db-n.com email address']]);
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['username' => $body['username']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['username' => $body['username']]));
     }
 
     public function testShortPasswordReportsTooShort(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $payload = $this->postRegistration($client, ['plainPassword' => 'abc'] + $this->validBody(), Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -270,7 +271,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testFiveCharacterPasswordIsRejectedAndSixIsAccepted(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $rejected = $this->postRegistration($client, ['plainPassword' => '12345'] + $this->validBody(), Response::HTTP_UNPROCESSABLE_ENTITY);
         $this->postRegistration($client, ['plainPassword' => '123456'] + $this->validBody(), Response::HTTP_CREATED);
@@ -280,18 +281,18 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testWrongTypedFieldReportsInvalidType(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = ['username' => 123] + $this->validBody();
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_UNPROCESSABLE_ENTITY);
 
         $this->assertValidationFailed($payload, [['username', 'INVALID_TYPE', 'This value should be of type string.']]);
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
     }
 
     public function testUnknownFieldsAreRejected(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = ['_csrf_token' => 'token', 'agreeTerms' => true] + $this->validBody();
 
         $payload = $this->postRegistration($client, $body, Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -300,24 +301,24 @@ final class RegistrationEndpointTest extends WebTestCase
             ['_csrf_token', 'UNKNOWN_FIELD', 'This attribute was not expected.'],
             ['agreeTerms', 'UNKNOWN_FIELD', 'This attribute was not expected.'],
         ]);
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
     }
 
     public function testEmailAndUsernameAreSavedTrimmed(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $this->postRegistration($client, ['email' => ' '.$body['email'].' ', 'username' => ' '.$body['username'].' '] + $body, Response::HTTP_CREATED);
 
-        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
+        $user = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]);
         self::assertInstanceOf(User::class, $user);
         self::assertSame($body['username'], $user->getUsername());
     }
 
     public function testBlankUsernameReportsOnlyTheMissingValue(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $payload = $this->postRegistration($client, ['username' => '   '] + $this->validBody(), Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -336,7 +337,7 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('malformedBodies')]
     public function testMalformedJsonReturnsInvalidJsonBodyError(string $content): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, '/api/register', [], [], ['CONTENT_TYPE' => 'application/json'], $content);
 
@@ -360,14 +361,14 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('nonJsonContentTypes')]
     public function testNonJsonContentTypeAnswers415NotAJsonError(array $server): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $body = $this->validBody();
 
         $client->request(Request::METHOD_POST, '/api/register', [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNSUPPORTED_MEDIA_TYPE, (string) $client->getResponse()->getContent());
         self::assertStringNotContainsString('REQUEST_INVALID_JSON_BODY', (string) $client->getResponse()->getContent());
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
     }
 
     /**
@@ -388,7 +389,7 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('nonObjectJsonBodies')]
     public function testJsonThatIsNotAnObjectReportsEveryFieldAsMissing(string $content, array $undeclaredKeys): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, '/api/register', [], [], ['CONTENT_TYPE' => 'application/json'], $content);
 
@@ -410,7 +411,7 @@ final class RegistrationEndpointTest extends WebTestCase
     #[DataProvider('takenFields')]
     public function testTakenEmailOrUsernameAnswers409AndLogsNobodyIn(string $takenField): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $existing = $this->validBody();
         $this->postRegistration($client, $existing, Response::HTTP_CREATED);
         $client->request(Request::METHOD_POST, '/api/logout');
@@ -431,7 +432,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testInvalidAndMalformedRequestsCountAgainstTheLimit(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
         $server = ['CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '203.0.113.10'];
 
@@ -448,7 +449,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testTwentyFirstRegistrationFromOneIpAnswers429AndCreatesNoUser(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
         $server = ['CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '203.0.113.7'];
 
@@ -471,12 +472,12 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertSame('Too many registration attempts. Try again later.', $payload['message']);
         self::assertArrayNotHasKey('errors', $payload);
         self::assertStringNotContainsString('Exception', (string) $response->getContent());
-        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
+        self::assertNull(self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
     }
 
     public function testRegistrationLimitIsPerClientIp(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
         $payload = json_encode(['email' => '', 'username' => '', 'plainPassword' => ''], JSON_THROW_ON_ERROR);
         for ($i = 0; $i < 21; ++$i) {
@@ -491,7 +492,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
     public function testForwardedForEntriesAddedByTheClientDoNotOpenAFreshBucket(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
         $trustedProxies = Request::getTrustedProxies();
         $trustedHeaderSet = Request::getTrustedHeaderSet();
@@ -525,7 +526,7 @@ final class RegistrationEndpointTest extends WebTestCase
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
         $entityManager->flush();
@@ -582,13 +583,13 @@ final class RegistrationEndpointTest extends WebTestCase
     private function loginRedirect(KernelBrowser $client, array $body, ?Invitation $invitation): string
     {
         $client->request(Request::METHOD_POST, '/api/logout');
-        if (null !== $invitation) {
+        if ($invitation instanceof Invitation) {
             $this->scanInvitation($client, $invitation);
         }
         SameOriginLogin::post($client, $body['email'], $body['plainPassword']);
         self::assertResponseStatusCodeSame(Response::HTTP_OK, (string) $client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame(null !== $invitation, isset($payload['gameId']));
+        self::assertSame($invitation instanceof Invitation, isset($payload['gameId']));
 
         return $payload['redirect'];
     }

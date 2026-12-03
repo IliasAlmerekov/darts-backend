@@ -8,8 +8,6 @@ namespace App\Service\Player;
 interface AvatarStoreInterface
 {
     /**
-     * @param string $email
-     *
      * @return array{bytes: string, contentType: string}|null
      */
     public function find(string $email): ?array;

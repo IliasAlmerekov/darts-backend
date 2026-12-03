@@ -11,10 +11,6 @@ use App\Entity\Game;
  */
 final readonly class OpenLobby
 {
-    /**
-     * @param Game $game
-     * @param bool $created
-     */
     public function __construct(public Game $game, public bool $created)
     {
     }

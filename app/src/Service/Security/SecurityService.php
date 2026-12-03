@@ -19,10 +19,6 @@ use Override;
  */
 final readonly class SecurityService implements SecurityServiceInterface
 {
-    /**
-     * @param InvitationServiceInterface     $invitationService
-     * @param GamePlayersRepositoryInterface $gamePlayersRepository
-     */
     public function __construct(
         private InvitationServiceInterface $invitationService,
         private GamePlayersRepositoryInterface $gamePlayersRepository,
@@ -32,11 +28,6 @@ final readonly class SecurityService implements SecurityServiceInterface
     /**
      * Admin goes to the start page, an invited player joins the game, any other player
      * returns to their current game or lands on the profile.
-     *
-     * @param User     $user
-     * @param int|null $invitedGameId
-     *
-     * @return LoginSuccessDto
      */
     #[Override]
     public function resolveLoginSuccess(User $user, ?int $invitedGameId): LoginSuccessDto

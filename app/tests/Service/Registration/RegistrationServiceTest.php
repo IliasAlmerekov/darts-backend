@@ -43,9 +43,7 @@ final class RegistrationServiceTest extends TestCase
         $this->passwordHasher
             ->expects(self::once())
             ->method('hashPassword')
-            ->willReturnCallback(static function (User $user, string $plain): string {
-                return 'hashed_'.$plain;
-            });
+            ->willReturnCallback(static fn (User $user, string $plain): string => 'hashed_'.$plain);
 
         $this->entityManager
             ->expects(self::once())
@@ -70,7 +68,7 @@ final class RegistrationServiceTest extends TestCase
     public function testUniqueIndexViolationOnFlushBecomesAccountExists(): void
     {
         $this->passwordHasher->method('hashPassword')->willReturn('hashed');
-        $violation = new UniqueConstraintViolationException($this->createStub(DriverException::class), null);
+        $violation = new UniqueConstraintViolationException(self::createStub(DriverException::class), null);
         $this->entityManager->method('flush')->willThrowException($violation);
 
         try {

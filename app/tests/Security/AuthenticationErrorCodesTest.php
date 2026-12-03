@@ -27,7 +27,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 {
     public function testAnonymousLoginSuccessAnswers401AuthenticationRequired(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, '/api/login/success');
 
@@ -46,8 +46,8 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testPlayerCallingAnAdminRouteAnswers403AccessDenied(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($entityManager, 'authcodes', 'player', ['ROLE_PLAYER']);
         $entityManager->flush();
         $client->loginUser($player);
@@ -62,8 +62,8 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testLogoutAnswers204WithoutBodyAndEndsTheSession(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($entityManager, 'authcodes', 'logout', ['ROLE_PLAYER']);
         $entityManager->flush();
         $client->loginUser($player);
@@ -80,8 +80,8 @@ final class AuthenticationErrorCodesTest extends WebTestCase
 
     public function testAddingAGuestWithATakenNameAnswers409UsernameTakenWithSuggestions(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'authcodes', 'admin', ['ROLE_ADMIN']);
         $taken = TestUserFactory::create($entityManager, 'authcodes', 'taken', ['ROLE_PLAYER'])->setDisplayName('Alex');
         $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setStatus(GameStatus::Lobby)->setRound(1);

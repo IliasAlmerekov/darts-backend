@@ -15,9 +15,6 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 interface GameRepositoryInterface
 {
     /**
-     * @param int $limit
-     * @param int $offset
-     *
      * @return list<array{
      *     id:int,
      *     date:DateTimeImmutable|null,
@@ -33,10 +30,6 @@ interface GameRepositoryInterface
     /**
      * Returns the game's stored status, or null for a missing game. The scalar read skips the
      * identity map, so a long-lived request sees status changes other requests committed.
-     *
-     * @param int $gameId
-     *
-     * @return GameStatus|null
      */
     public function findStatus(int $gameId): ?GameStatus;
 
@@ -44,17 +37,11 @@ interface GameRepositoryInterface
      * Loads a game and its seats by id under a pessimistic write lock. A game this request
      * already holds is reloaded with its seat collection, so both show what other
      * transactions committed before the lock. Must be called inside an open transaction.
-     *
-     * @param int $gameId
-     *
-     * @return Game|null
      */
     public function findOneByGameIdWithSeatsForUpdate(int $gameId): ?Game;
 
     /**
      * Returns the game in the lobby; at most one exists (ADR 0003).
-     *
-     * @return Game|null
      */
     public function findOpenLobby(): ?Game;
 
@@ -62,8 +49,6 @@ interface GameRepositoryInterface
      * Returns the game in the lobby and acquires a shared lock (FOR SHARE). Unlike a plain
      * read inside a transaction, the locking read also sees rows committed after the
      * transaction's snapshot was taken. Must be called inside a transaction.
-     *
-     * @return Game|null
      */
     public function findOpenLobbyForShare(): ?Game;
 
@@ -71,8 +56,6 @@ interface GameRepositoryInterface
      * Inserts a game in the lobby through DBAL and returns its id. The insert bypasses the
      * EntityManager, because a failed flush would close it, and callers still need it after
      * the open lobby index rejects the insert.
-     *
-     * @return int
      *
      * @throws UniqueConstraintViolationException When a game is already in the lobby
      */
@@ -82,10 +65,6 @@ interface GameRepositoryInterface
      * Sets every started game except $exceptGameId to aborted in one bulk update (ADR 0004).
      * The update bypasses the EntityManager, so loaded Game entities keep their old status.
      * Must be called inside the request's transaction.
-     *
-     * @param int|null $exceptGameId
-     *
-     * @return void
      */
     public function abortStartedGames(?int $exceptGameId = null): void;
 
@@ -93,8 +72,6 @@ interface GameRepositoryInterface
      * Returns the id of the newest game, whatever its status, with a shared lock (FOR SHARE).
      * The locking read sees games committed after the transaction's snapshot and blocks new
      * games until the transaction ends. Must be called inside a transaction.
-     *
-     * @return int|null
      */
     public function findHighestGameId(): ?int;
 
@@ -111,17 +88,11 @@ interface GameRepositoryInterface
      */
     public function findTabletGameAndLastFinishedGameId(): array;
 
-    /**
-     * @return int
-     */
     public function countFinishedGames(): int;
 
     /**
      * The player's finished games, newest first by finishedAt, or by date when a game has no
      * finishedAt.
-     *
-     * @param int $playerId
-     * @param int $limit
      *
      * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
      */

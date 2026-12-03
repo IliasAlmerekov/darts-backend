@@ -31,15 +31,6 @@ use Override;
  */
 final readonly class GameThrowService implements GameThrowServiceInterface
 {
-    /**
-     * @param GamePlayersRepositoryInterface $gamePlayersRepository
-     * @param RoundRepositoryInterface       $roundRepository
-     * @param RoundThrowsRepositoryInterface $roundThrowsRepository
-     * @param EntityManagerInterface         $entityManager
-     * @param LockedGameTransactionInterface $lockedGameTransaction
-     * @param UndoThrowServiceInterface      $undoThrowService
-     * @param GameFinishServiceInterface     $gameFinishService
-     */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
         private RoundRepositoryInterface $roundRepository,
@@ -51,13 +42,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     ) {
     }
 
-    /**
-     * @param int                      $gameId
-     * @param ThrowRequest             $dto
-     * @param GameStateReaderInterface $reader
-     *
-     * @return ThrowAckDto
-     */
     #[Override]
     public function recordThrowAck(int $gameId, ThrowRequest $dto, GameStateReaderInterface $reader): ThrowAckDto
     {
@@ -68,12 +52,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
         });
     }
 
-    /**
-     * @param Game                     $game
-     * @param GameStateReaderInterface $reader
-     *
-     * @return UndoAckDto
-     */
     #[Override]
     public function undoThrowAck(Game $game, GameStateReaderInterface $reader): UndoAckDto
     {
@@ -86,11 +64,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
         });
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return RoundThrows|null
-     */
     private function undoUnlocked(Game $game): ?RoundThrows
     {
         $status = $game->getStatus();
@@ -101,12 +74,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
         return $this->undoThrowService->undo($game);
     }
 
-    /**
-     * @param Game         $game
-     * @param ThrowRequest $dto
-     *
-     * @return ThrowRecordingResultDto
-     */
     private function recordThrowUnlocked(Game $game, ThrowRequest $dto): ThrowRecordingResultDto
     {
         $status = $game->getStatus();
@@ -183,11 +150,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
         );
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return Round
-     */
     private function getCurrentRound(Game $game): Round
     {
         $roundNumber = $game->getRound() ?? 1;
@@ -208,11 +170,7 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     /**
-     * @param Game             $game
-     * @param Round            $currentRound
      * @param array<int,mixed> $roundStateSnapshot
-     *
-     * @return bool
      */
     private function maybeAdvanceRound(Game $game, Round $currentRound, array $roundStateSnapshot): bool
     {
@@ -228,11 +186,7 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     /**
-     * @param Game             $game
-     * @param int              $requestedPlayerId
      * @param array<int,mixed> $roundStateSnapshot
-     *
-     * @return void
      */
     private function assertActivePlayer(Game $game, int $requestedPlayerId, array $roundStateSnapshot): void
     {
@@ -245,9 +199,6 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     /**
-     * @param Game  $game
-     * @param Round $round
-     *
      * @return array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}>
      */
     private function loadCurrentRoundStateSnapshot(Game $game, Round $round): array

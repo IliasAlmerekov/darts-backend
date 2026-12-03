@@ -15,11 +15,6 @@ use App\Entity\User;
  */
 final class PlayerDisplayName
 {
-    /**
-     * @param GamePlayers $seat
-     *
-     * @return string
-     */
     public static function forSeat(GamePlayers $seat): string
     {
         $snapshot = trim($seat->getDisplayNameSnapshot() ?? '', ' ');
@@ -29,15 +24,11 @@ final class PlayerDisplayName
 
         $user = $seat->getPlayer();
 
-        return null === $user ? '' : self::forUser($user);
+        return $user instanceof User ? self::forUser($user) : '';
     }
 
     /**
      * The name a new seat takes as its snapshot.
-     *
-     * @param User $user
-     *
-     * @return string
      */
     public static function forUser(User $user): string
     {

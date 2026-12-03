@@ -24,17 +24,10 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
 {
     private const int MAX_ATTEMPTS = 3;
 
-    /**
-     * @param GameRepositoryInterface $gameRepository
-     * @param EntityManagerInterface  $entityManager
-     */
     public function __construct(private GameRepositoryInterface $gameRepository, private EntityManagerInterface $entityManager)
     {
     }
 
-    /**
-     * @return OpenLobby
-     */
     #[Override]
     public function findOrCreate(): OpenLobby
     {
@@ -43,7 +36,7 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; ++$attempt) {
             $found = $this->reuse($this->gameRepository->findOpenLobby());
-            if (null !== $found) {
+            if ($found instanceof OpenLobby) {
                 return $found;
             }
 
@@ -56,7 +49,7 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
             } catch (UniqueConstraintViolationException) {
                 // A plain read inside a transaction would not see the other request's lobby.
                 $found = $this->reuse($this->gameRepository->findOpenLobbyForShare());
-                if (null !== $found) {
+                if ($found instanceof OpenLobby) {
                     return $found;
                 }
                 // That lobby started before this request locked it; look again.
@@ -68,14 +61,10 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
 
     /**
      * Returns the found lobby once it is locked, or null when there is none or it started first.
-     *
-     * @param Game|null $lobby
-     *
-     * @return OpenLobby|null
      */
     private function reuse(?Game $lobby): ?OpenLobby
     {
-        return null !== $lobby && $this->lock($lobby) ? new OpenLobby($lobby, false) : null;
+        return $lobby instanceof Game && $this->lock($lobby) ? new OpenLobby($lobby, false) : null;
     }
 
     /**
@@ -83,8 +72,6 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
      * the same lobby run one after another. Two requests that both read the lobby with
      * findOpenLobbyForShare hold shared locks on this row and can deadlock here; MySQL then
      * rolls one back, and the caller's transaction runs again (ADR 0003).
-     *
-     * @param Game $lobby
      *
      * @return bool Whether the game is still in the lobby
      */

@@ -24,7 +24,7 @@ final class ReadinessEndpointTest extends WebTestCase
 
     public function testReadyWhenDatabaseAnswers(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->request('GET', self::URI);
 
         self::assertSame(Response::HTTP_OK, $client->getResponse()->getStatusCode());
@@ -36,10 +36,10 @@ final class ReadinessEndpointTest extends WebTestCase
 
     public function testUnavailableWithoutLeakingDetailsWhenDatabaseFails(): void
     {
-        $client = static::createClient();
-        $connection = $this->createStub(Connection::class);
+        $client = self::createClient();
+        $connection = self::createStub(Connection::class);
         $connection->method('fetchOne')->willThrowException(new RuntimeException(self::SECRET_DETAIL));
-        static::getContainer()->set('doctrine.dbal.default_connection', $connection);
+        self::getContainer()->set('doctrine.dbal.default_connection', $connection);
 
         $client->request('GET', self::URI);
         $body = (string) $client->getResponse()->getContent();
@@ -54,14 +54,14 @@ final class ReadinessEndpointTest extends WebTestCase
 
     public function testFailedProbeWritesOneErrorLevelLogLine(): void
     {
-        $client = static::createClient();
-        $connection = $this->createStub(Connection::class);
+        $client = self::createClient();
+        $connection = self::createStub(Connection::class);
         $connection->method('fetchOne')->willThrowException(new RuntimeException(self::SECRET_DETAIL));
-        static::getContainer()->set('doctrine.dbal.default_connection', $connection);
+        self::getContainer()->set('doctrine.dbal.default_connection', $connection);
         $handler = new TestHandler();
         // The controller logs on the app channel, the framework's error listener on the request channel.
         foreach (['logger', 'monolog.logger.request'] as $channel) {
-            $logger = static::getContainer()->get($channel);
+            $logger = self::getContainer()->get($channel);
             self::assertInstanceOf(Logger::class, $logger);
             $logger->pushHandler($handler);
         }

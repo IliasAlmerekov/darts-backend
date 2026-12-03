@@ -13,15 +13,11 @@ interface GameAccessServiceInterface
 {
     /**
      * Ensure an authenticated user is present.
-     *
-     * @return User
      */
     public function requireAuthenticatedUser(): User;
 
     /**
      * Ensure the current user is admin.
-     *
-     * @return User
      */
     public function assertAdmin(): User;
 }

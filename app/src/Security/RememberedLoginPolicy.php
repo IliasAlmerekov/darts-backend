@@ -13,11 +13,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class RememberedLoginPolicy
 {
-    /**
-     * @param UserInterface $user
-     *
-     * @return bool
-     */
     public function isRemembered(UserInterface $user): bool
     {
         $roles = $user->getRoles();

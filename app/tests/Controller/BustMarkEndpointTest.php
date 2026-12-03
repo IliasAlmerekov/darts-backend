@@ -23,8 +23,8 @@ final class BustMarkEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($em, 'bustmark', 'admin', ['ROLE_ADMIN']);
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);
         $em->persist($game);

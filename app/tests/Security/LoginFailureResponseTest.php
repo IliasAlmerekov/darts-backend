@@ -20,9 +20,9 @@ final class LoginFailureResponseTest extends WebTestCase
 
     public function testUnknownEmailAndWrongPasswordGiveIdenticalStatusAndBody(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $known = TestUserFactory::create($entityManager, 'loginfail', 'known', ['ROLE_PLAYER']);
         $entityManager->flush();
 
@@ -39,7 +39,7 @@ final class LoginFailureResponseTest extends WebTestCase
 
     public function testGetLoginWithoutSessionAnswers401NotAuthenticated(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, '/api/login');
 

@@ -15,16 +15,10 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 final readonly class GameAccessService implements GameAccessServiceInterface
 {
-    /**
-     * @param Security $security
-     */
     public function __construct(private Security $security)
     {
     }
 
-    /**
-     * @return User
-     */
     #[Override]
     public function requireAuthenticatedUser(): User
     {
@@ -36,9 +30,6 @@ final readonly class GameAccessService implements GameAccessServiceInterface
         return $user;
     }
 
-    /**
-     * @return User
-     */
     #[Override]
     public function assertAdmin(): User
     {

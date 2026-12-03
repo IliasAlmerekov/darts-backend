@@ -21,7 +21,6 @@ use App\Service\Game\GameStartServiceInterface;
 use App\Service\Game\GameStateReaderInterface;
 use App\Service\Security\GameAccessServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,13 +30,11 @@ use Symfony\Component\HttpFoundation\Response;
 final class GameLifecycleControllerTest extends TestCase
 {
     private GameLifecycleController $controller;
-    private ContainerInterface&MockObject $container;
 
     protected function setUp(): void
     {
         $this->controller = new GameLifecycleController();
-        $this->container = $this->createMock(ContainerInterface::class);
-        $this->controller->setContainer($this->container);
+        $this->controller->setContainer(self::createStub(ContainerInterface::class));
     }
 
     public function testStartSuccess(): void
@@ -46,20 +43,20 @@ final class GameLifecycleControllerTest extends TestCase
         $game->method('getGameId')->willReturn(7);
         $dto = new StartGameRequest();
         $startService = $this->createMock(GameStartServiceInterface::class);
-        $startService->expects($this->once())->method('start')->with($game, $dto)->willReturn($game);
+        $startService->expects(self::once())->method('start')->with($game, $dto)->willReturn($game);
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('stateVersion')
             ->with($game)
             ->willReturn('state-v1');
         $gameDto = $this->dummyGameDto();
-        $gameStateViewBuilder->expects($this->once())->method('createGameDto')->with($game)->willReturn($gameDto);
+        $gameStateViewBuilder->expects(self::once())->method('createGameDto')->with($game)->willReturn($gameDto);
         $request = new Request();
 
         $response = $this->controller->start($game, $startService, $gameStateViewBuilder, $request, $dto);
 
-        $this->assertSame($gameDto, $response);
-        $this->assertSame([
+        self::assertSame($gameDto, $response);
+        self::assertSame([
             'ETag' => '"state-v1"',
             'Cache-Control' => 'private, no-cache',
             'X-Game-State-Version' => 'state-v1',
@@ -73,7 +70,7 @@ final class GameLifecycleControllerTest extends TestCase
         $dto = new StartGameRequest();
         $startService = $this->createMock(GameStartServiceInterface::class);
         $startService->method('start')->willThrowException(new GameMustHaveValidPlayerCountException());
-        $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
+        $gameStateViewBuilder = self::createStub(GameStateReaderInterface::class);
         $request = new Request();
 
         $this->expectException(GameMustHaveValidPlayerCountException::class);
@@ -82,57 +79,55 @@ final class GameLifecycleControllerTest extends TestCase
 
     public function testStartRespondsWithTheLockedGameTheServiceReturns(): void
     {
-        $routeGame = $this->createMock(Game::class);
-        $lockedGame = $this->createMock(Game::class);
+        $routeGame = self::createStub(Game::class);
+        $lockedGame = self::createStub(Game::class);
         $startService = $this->createMock(GameStartServiceInterface::class);
-        $startService->expects($this->once())->method('start')->with($routeGame)->willReturn($lockedGame);
+        $startService->expects(self::once())->method('start')->with($routeGame)->willReturn($lockedGame);
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())->method('stateVersion')->with($lockedGame)->willReturn('state-v2');
+        $gameStateViewBuilder->expects(self::once())->method('stateVersion')->with($lockedGame)->willReturn('state-v2');
         $gameDto = $this->dummyGameDto();
-        $gameStateViewBuilder->expects($this->once())->method('createGameDto')->with($lockedGame)->willReturn($gameDto);
+        $gameStateViewBuilder->expects(self::once())->method('createGameDto')->with($lockedGame)->willReturn($gameDto);
 
         $response = $this->controller->start($routeGame, $startService, $gameStateViewBuilder, new Request(), new StartGameRequest());
 
-        $this->assertSame($gameDto, $response);
+        self::assertSame($gameDto, $response);
     }
 
     public function testReopenRespondsWithTheLockedGameTheServiceReturns(): void
     {
-        $routeGame = $this->createMock(Game::class);
-        $lockedGame = $this->createMock(Game::class);
+        $routeGame = self::createStub(Game::class);
+        $lockedGame = self::createStub(Game::class);
         $reopenService = $this->createMock(GameReopenServiceInterface::class);
-        $reopenService->expects($this->once())->method('reopen')->with($routeGame)->willReturn($lockedGame);
+        $reopenService->expects(self::once())->method('reopen')->with($routeGame)->willReturn($lockedGame);
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
         $gameDto = $this->dummyGameDto();
-        $gameStateViewBuilder->expects($this->once())->method('createGameDto')->with($lockedGame)->willReturn($gameDto);
+        $gameStateViewBuilder->expects(self::once())->method('createGameDto')->with($lockedGame)->willReturn($gameDto);
 
-        $this->assertSame($gameDto, $this->controller->reopen($routeGame, $reopenService, $gameStateViewBuilder));
+        self::assertSame($gameDto, $this->controller->reopen($routeGame, $reopenService, $gameStateViewBuilder));
     }
 
     public function testFinishReturnsUnifiedSummaryPayload(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $summary = $this->createGameSummaryDto();
         $finishService = $this->createMock(GameFinishServiceInterface::class);
         $finishService->method('finishGame')->with($game)->willReturn($summary);
 
         $response = $this->controller->finish($game, $finishService);
 
-        $this->assertSame($summary, $response);
-        $this->assertInstanceOf(GameSummaryResponseDto::class, $response);
+        self::assertSame($summary, $response);
     }
 
     public function testFinishedReturnsUnifiedSummaryPayload(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $summary = $this->createGameSummaryDto();
         $finishService = $this->createMock(GameFinishServiceInterface::class);
         $finishService->method('getGameSummary')->with($game)->willReturn($summary);
 
         $response = $this->controller->finished($game, $finishService);
 
-        $this->assertSame($summary, $response);
-        $this->assertInstanceOf(GameSummaryResponseDto::class, $response);
+        self::assertSame($summary, $response);
     }
 
     public function testReopenReturnsGameState(): void
@@ -140,28 +135,28 @@ final class GameLifecycleControllerTest extends TestCase
         $game = $this->createMock(Game::class);
         $game->method('getGameId')->willReturn(7);
         $reopenService = $this->createMock(GameReopenServiceInterface::class);
-        $reopenService->expects($this->once())->method('reopen')->with($game)->willReturn($game);
+        $reopenService->expects(self::once())->method('reopen')->with($game)->willReturn($game);
 
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
         $gameStateViewBuilder->method('createGameDto')->willReturn($this->dummyGameDto());
 
         $response = $this->controller->reopen($game, $reopenService, $gameStateViewBuilder);
 
-        $this->assertInstanceOf(GameResponseDto::class, $response);
+        self::assertInstanceOf(GameResponseDto::class, $response);
     }
 
     public function testGetGameStateReturnsJsonWithVersionHeaders(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
-        $gameAccessService->expects($this->once())
+        $gameAccessService->expects(self::once())
             ->method('assertAdmin');
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('stateVersion')
             ->with($game)
             ->willReturn('state-v1');
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('createGameDto')
             ->with($game)
             ->willReturn($this->dummyGameDto());
@@ -169,25 +164,24 @@ final class GameLifecycleControllerTest extends TestCase
         $request = new Request();
         $response = $this->controller->getGameState($game, $gameAccessService, $gameStateViewBuilder, $request);
 
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
-        $this->assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
-        $this->assertSame('"state-v1"', $response->headers->get('ETag'));
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
+        self::assertSame('"state-v1"', $response->headers->get('ETag'));
     }
 
     public function testGetGameStateSerializesFullGameStateContract(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
-        $gameAccessService->expects($this->once())
+        $gameAccessService->expects(self::once())
             ->method('assertAdmin');
 
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('stateVersion')
             ->with($game)
             ->willReturn('state-contract');
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('createGameDto')
             ->with($game)
             ->willReturn($this->complexGameDto());
@@ -196,9 +190,9 @@ final class GameLifecycleControllerTest extends TestCase
 
         $payload = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
-        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
-        $this->assertSame('state-contract', $response->headers->get('X-Game-State-Version'));
-        $this->assertSame([
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('state-contract', $response->headers->get('X-Game-State-Version'));
+        self::assertSame([
             'type' => 'full-state',
             'id' => 55,
             'status' => 'started',
@@ -274,37 +268,37 @@ final class GameLifecycleControllerTest extends TestCase
 
     public function testGetGameStateReturnsNotModifiedWhenSinceMatches(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
-        $gameAccessService->expects($this->once())
+        $gameAccessService->expects(self::once())
             ->method('assertAdmin');
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('stateVersion')
             ->with($game)
             ->willReturn('state-v1');
-        $gameStateViewBuilder->expects($this->never())
+        $gameStateViewBuilder->expects(self::never())
             ->method('createGameDto');
 
         $request = new Request();
         $response = $this->controller->getGameState($game, $gameAccessService, $gameStateViewBuilder, $request, 'state-v1');
 
-        $this->assertSame(Response::HTTP_NOT_MODIFIED, $response->getStatusCode());
-        $this->assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
+        self::assertSame(Response::HTTP_NOT_MODIFIED, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
     }
 
     public function testGetGameStateReturnsNotModifiedWhenIfNoneMatchMatches(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
-        $gameAccessService->expects($this->once())
+        $gameAccessService->expects(self::once())
             ->method('assertAdmin');
         $gameStateViewBuilder = $this->createMock(GameStateReaderInterface::class);
-        $gameStateViewBuilder->expects($this->once())
+        $gameStateViewBuilder->expects(self::once())
             ->method('stateVersion')
             ->with($game)
             ->willReturn('state-v1');
-        $gameStateViewBuilder->expects($this->never())
+        $gameStateViewBuilder->expects(self::never())
             ->method('createGameDto');
 
         $request = new Request();
@@ -312,7 +306,7 @@ final class GameLifecycleControllerTest extends TestCase
 
         $response = $this->controller->getGameState($game, $gameAccessService, $gameStateViewBuilder, $request);
 
-        $this->assertSame(Response::HTTP_NOT_MODIFIED, $response->getStatusCode());
+        self::assertSame(Response::HTTP_NOT_MODIFIED, $response->getStatusCode(), (string) $response->getContent());
     }
 
     private function dummyGameDto(): GameResponseDto
@@ -345,7 +339,6 @@ final class GameLifecycleControllerTest extends TestCase
                     isActive: true,
                     isBust: false,
                     position: 1,
-                    placement: null,
                     throwsInCurrentRound: 1,
                     currentRoundThrows: [
                         new ThrowResponseDto(

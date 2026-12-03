@@ -38,8 +38,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testAdminGetsAvatarAndConditionalResponse(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
         $em->flush();
@@ -77,8 +77,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testMissingInvalidAndGuestAvatarsShareTheSameError(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $guest = TestUserFactory::create($em, 'avatar', 'guest', [])->setIsGuest(true);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
@@ -112,8 +112,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testInvalidPngFallsBackToJpeg(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $em->flush();
         $dir = sys_get_temp_dir().'/darts-avatar-'.bin2hex(random_bytes(8));
@@ -139,8 +139,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testMissingDirectoryReturns503(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
         $em->flush();
@@ -156,8 +156,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testDirectoryWithoutSearchPermissionReturns503(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
         $em->flush();
@@ -169,7 +169,7 @@ final class PlayerAvatarEndpointTest extends WebTestCase
             if (is_executable($dir)) {
                 self::markTestSkipped('The process can search a directory without execute permission.');
             }
-            self::assertTrue(is_readable($dir));
+            self::assertIsReadable($dir);
             $_ENV['AVATAR_DIR'] = $_SERVER['AVATAR_DIR'] = $dir;
             $client->loginUser($admin);
             $client->request('GET', '/api/player/'.$player->getId().'/avatar');
@@ -183,8 +183,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testPlayerReadsAnotherPlayersAvatarWithConditionalResponse(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $other = TestUserFactory::create($em, 'avatar', 'other', ['ROLE_PLAYER']);
         $em->flush();
@@ -210,8 +210,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
      */
     public function testPlayerGetsTheSame404ForGuestAdminAccountAndUnknownAvatars(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $guest = TestUserFactory::create($em, 'avatar', 'guest', ['ROLE_GUEST'])->setIsGuest(true);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
@@ -232,8 +232,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testAdminReadsTheAdminAccountsOwnAvatar(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
         $em->flush();
         $client->loginUser($admin);
@@ -247,8 +247,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testPngWinsAndUnsafeEmailCannotEscapeDirectory(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $unsafe = TestUserFactory::create($em, 'avatar', 'unsafe', ['ROLE_PLAYER'])->setEmail('../outside');
         $admin = TestUserFactory::create($em, 'avatar', 'admin', ['ROLE_ADMIN']);
@@ -282,15 +282,15 @@ final class PlayerAvatarEndpointTest extends WebTestCase
 
     public function testAnonymousRequestGets401(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->request('GET', '/api/player/1/avatar');
         self::assertResponseStatusCodeSame(401);
     }
 
     public function testPlayerReceivesOwnPng(): void
     {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($em, 'avatar', 'player', ['ROLE_PLAYER']);
         $em->flush();
         $client->loginUser($player);

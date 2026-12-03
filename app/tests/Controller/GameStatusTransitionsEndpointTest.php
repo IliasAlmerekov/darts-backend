@@ -28,8 +28,8 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'transitions', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'transitions', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'transitions', 'second', ['ROLE_PLAYER']);

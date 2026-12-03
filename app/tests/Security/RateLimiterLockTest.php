@@ -30,7 +30,7 @@ final class RateLimiterLockTest extends KernelTestCase
     #[DataProvider('limiters')]
     public function testLimiterSerializesStateUpdatesWithALock(string $serviceId): void
     {
-        $limiter = static::getContainer()->get($serviceId);
+        $limiter = self::getContainer()->get($serviceId);
         self::assertInstanceOf(RateLimiterFactory::class, $limiter);
 
         $lockFactory = new ReflectionProperty(RateLimiterFactory::class, 'lockFactory')->getValue($limiter);
@@ -41,6 +41,6 @@ final class RateLimiterLockTest extends KernelTestCase
     public function testLockDsnDefaultsToFlockWhenTheEnvironmentLacksIt(): void
     {
         // The prod image ships without .env, so the config must supply the fallback itself.
-        self::assertSame('flock', static::getContainer()->getParameter('env(LOCK_DSN)'));
+        self::assertSame('flock', self::getContainer()->getParameter('env(LOCK_DSN)'));
     }
 }

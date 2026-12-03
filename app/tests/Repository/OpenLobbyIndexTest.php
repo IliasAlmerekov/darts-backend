@@ -22,7 +22,7 @@ final class OpenLobbyIndexTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
     }
 
     protected function tearDown(): void

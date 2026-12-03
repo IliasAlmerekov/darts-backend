@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use PDOException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class RetryingTransactionTest extends TestCase
 {
@@ -21,9 +22,7 @@ final class RetryingTransactionTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::exactly(2))
             ->method('wrapInTransaction')
-            ->willReturnCallback(static function (callable $operation): mixed {
-                return $operation();
-            });
+            ->willReturnCallback(static fn (callable $operation): mixed => $operation());
         $registry = $this->createMock(ManagerRegistry::class);
         $registry->expects(self::once())->method('resetManager');
 
@@ -56,7 +55,7 @@ final class RetryingTransactionTest extends TestCase
 
     public function testDoesNotRetryOtherFailures(): void
     {
-        $failure = new \RuntimeException('not a deadlock');
+        $failure = new RuntimeException('not a deadlock');
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())
             ->method('wrapInTransaction')

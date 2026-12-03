@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
@@ -148,7 +149,7 @@ final class TabletGameEndpointTest extends WebTestCase
 
     public function testAnonymousGets401(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, self::URI);
 
@@ -157,7 +158,7 @@ final class TabletGameEndpointTest extends WebTestCase
 
     public function testPlayerGets403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->loginUser($this->createUser('player', 'ROLE_PLAYER'));
 
         $client->request(Request::METHOD_GET, self::URI);
@@ -171,8 +172,8 @@ final class TabletGameEndpointTest extends WebTestCase
      */
     private function createAdminClientWithoutTabletOrFinishedGames(): KernelBrowser
     {
-        $client = static::createClient();
-        static::getContainer()->get(EntityManagerInterface::class)
+        $client = self::createClient();
+        self::getContainer()->get(EntityManagerInterface::class)
             ->createQuery('UPDATE App\Entity\Game g SET g.status = :aborted WHERE g.status IN (:statuses)')
             ->setParameter('aborted', GameStatus::Aborted)
             ->setParameter('statuses', [GameStatus::Lobby, GameStatus::Started, GameStatus::Finished])
@@ -198,7 +199,7 @@ final class TabletGameEndpointTest extends WebTestCase
 
     private function createUser(string $label, string $role): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, [$role]);
         $entityManager->flush();
 
@@ -207,11 +208,11 @@ final class TabletGameEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, ?DateTimeImmutable $finishedAt = null): int
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status)
             ->setFinishedAt($finishedAt);
         $entityManager->persist($game);

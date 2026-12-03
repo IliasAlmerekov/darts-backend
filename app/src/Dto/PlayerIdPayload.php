@@ -9,9 +9,6 @@ namespace App\Dto;
  */
 final class PlayerIdPayload
 {
-    /**
-     * @param int|null $playerId
-     */
     public function __construct(public ?int $playerId = null)
     {
     }

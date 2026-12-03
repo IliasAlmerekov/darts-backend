@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Game;
 
+use App\Entity\Game;
 use App\Entity\GamePlayers;
+use App\Entity\User;
 use App\Service\Game\TurnOrder;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -84,16 +86,16 @@ final class TurnOrderTest extends TestCase
 
     public function testEmptyGameHasNoCompleteRound(): void
     {
-        self::assertFalse(TurnOrder::isRoundComplete(new \App\Entity\Game(), []));
+        self::assertFalse(TurnOrder::isRoundComplete(new Game(), []));
     }
 
     public function testGameAndPlainSeatsResolveTheSamePlayerAndRoundCompletion(): void
     {
-        $game = new \App\Entity\Game()->setStartScore(301);
+        $game = new Game()->setStartScore(301);
         $late = $this->seat(2, null);
         $first = $this->seat(1, 1);
-        $user1 = new \App\Entity\User();
-        $user2 = new \App\Entity\User();
+        $user1 = new User();
+        $user2 = new User();
         new ReflectionProperty($user1, 'id')->setValue($user1, 1);
         new ReflectionProperty($user2, 'id')->setValue($user2, 2);
         $first->setPlayer($user1);

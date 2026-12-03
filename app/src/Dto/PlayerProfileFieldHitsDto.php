@@ -26,7 +26,6 @@ final class PlayerProfileFieldHitsDto
 
     /**
      * @param string $field S1 to T20, BULL or BULLSEYE
-     * @param int    $hits
      */
     public function __construct(
         #[OA\Property(enum: self::FIELDS)]

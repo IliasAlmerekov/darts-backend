@@ -32,7 +32,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
     }
 
     public function testSecondRoundWithTheSameNumberInTheSameGameFailsAtTheDatabase(): void
@@ -119,7 +119,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
             $database->migrate(self::PREVIOUS_VERSION);
             $connection = $database->connect();
             $game = $this->insertGame($connection);
-            $kept = $this->insertRound($connection, $game, 1, null, null);
+            $kept = $this->insertRound($connection, $game, 1);
             $this->insertRound($connection, $game, 1, '2026-10-01 12:00:00', '2026-10-01 12:05:00');
             $this->insertRound($connection, $game, 1, '2026-10-01 12:10:00', '2026-10-01 12:15:00');
 
@@ -166,8 +166,8 @@ final class RoundInvitationKeysTest extends KernelTestCase
     private function withScratchDatabase(string $suffix, callable $test): void
     {
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $database = new ScratchDatabase($testConnection, $suffix, $projectDir);
 

@@ -19,8 +19,6 @@ final class InvitationResponseDto
     public bool $success = true;
 
     /**
-     * @param int                                                 $gameId
-     * @param string                                              $invitationLink
      * @param array<int, array{id:int|null,username:string|null}> $users
      */
     public function __construct(

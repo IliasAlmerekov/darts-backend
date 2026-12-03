@@ -14,12 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class RoomCreateRequest
 {
     /**
-     * @param int|null       $previousGameId
      * @param list<int>|null $playerIds
      * @param list<int>|null $excludePlayerIds
-     * @param int|null       $startScore
-     * @param bool|null      $doubleOut
-     * @param bool|null      $tripleOut
      */
     public function __construct(
         // shortcut: kept only because the current frontend still sends it; remove it once the frontend stops (#133).

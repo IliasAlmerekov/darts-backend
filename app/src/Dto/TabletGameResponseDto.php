@@ -15,10 +15,6 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(required: ['game', 'lastFinishedGameId'])]
 final class TabletGameResponseDto
 {
-    /**
-     * @param TabletGameDto|null $game
-     * @param int|null           $lastFinishedGameId
-     */
     public function __construct(
         public ?TabletGameDto $game,
         public ?int $lastFinishedGameId,

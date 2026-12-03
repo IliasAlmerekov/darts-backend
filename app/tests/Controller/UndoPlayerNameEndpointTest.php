@@ -20,8 +20,8 @@ final class UndoPlayerNameEndpointTest extends WebTestCase
 {
     public function testUndoneThrowCarriesTheSameNameAsTheThrow(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'undoname', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, 'undoname', 'player', ['ROLE_PLAYER'])->setDisplayName('Joined Name');
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);
@@ -51,8 +51,8 @@ final class UndoPlayerNameEndpointTest extends WebTestCase
 
     public function testUndoAfterThePlayerLeftTakesTheNameFromTheUser(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'undoleft', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, 'undoleft', 'player', ['ROLE_PLAYER'])->setDisplayName(' Left Player ');
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);

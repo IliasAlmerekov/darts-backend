@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -29,8 +30,8 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($this->entityManager, 'threedart', 'admin', ['ROLE_ADMIN']);
         $this->anna = TestUserFactory::create($this->entityManager, 'threedart', 'anna', ['ROLE_PLAYER']);
         $this->boris = TestUserFactory::create($this->entityManager, 'threedart', 'boris', ['ROLE_PLAYER']);
@@ -156,7 +157,7 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
             ->setStatus(GameStatus::Started)
             ->setRound(1)
             ->setStartScore(101)
-            ->setOutRule(\App\Enum\OutRule::Double);
+            ->setOutRule(OutRule::Double);
         $this->entityManager->persist($game);
         foreach ([1 => $this->anna, 2 => $this->boris] as $position => $player) {
             $seat = TestSeatFactory::create($player)->setPosition($position)->setScore(101);

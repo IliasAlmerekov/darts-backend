@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -29,7 +30,7 @@ final class GameStartResponseEndpointTest extends WebTestCase
 
     public function testStartReturnsTheStartedGameStateAndItsETag(): void
     {
-        $this->client = static::createClient();
+        $this->client = self::createClient();
         $gameId = $this->createGame(GameStatus::Lobby);
 
         $start = $this->postJson(sprintf('/api/game/%d/start', $gameId));
@@ -48,7 +49,7 @@ final class GameStartResponseEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status): int
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $first = TestUserFactory::create($entityManager, self::USER_PREFIX, 'first', ['ROLE_PLAYER']);
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
@@ -56,7 +57,7 @@ final class GameStartResponseEndpointTest extends WebTestCase
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
         foreach ([1 => $first, 2 => $second] as $position => $player) {

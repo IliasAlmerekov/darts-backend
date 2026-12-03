@@ -11,6 +11,7 @@ use App\Service\Security\GameAccessService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -105,7 +106,7 @@ final class GameAccessServiceTest extends TestCase
             ->setRoles([]);
 
         if (null !== $id) {
-            new \ReflectionProperty(User::class, 'id')->setValue($user, $id);
+            new ReflectionProperty(User::class, 'id')->setValue($user, $id);
         }
 
         return $user;

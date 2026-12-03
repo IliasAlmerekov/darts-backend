@@ -16,8 +16,6 @@ final class SeatsNotEditableException extends ApiHttpException
 {
     /**
      * @param GameStatus $status The status of the game that rejected the seat change
-     *
-     * @return void
      */
     public function __construct(public readonly GameStatus $status)
     {

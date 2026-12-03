@@ -18,9 +18,6 @@ final class GameNotFoundException extends ApiHttpException
      */
     public const string OPENAPI_DESCRIPTION = 'Kein Spiel hat diese ID (`GAME_NOT_FOUND`).';
 
-    /**
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct(

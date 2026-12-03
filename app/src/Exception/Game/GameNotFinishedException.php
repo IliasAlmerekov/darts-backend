@@ -14,11 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class GameNotFinishedException extends ApiHttpException
 {
-    /**
-     * @param GameStatus $status
-     *
-     * @return void
-     */
     public function __construct(GameStatus $status)
     {
         parent::__construct(

@@ -33,18 +33,18 @@ final class ConcurrentChangeEndpointTest extends WebTestCase
     {
         self::bootKernel();
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'concurrent_change', $projectDir);
         $this->database->migrate();
         self::ensureKernelShutdown();
 
-        $this->client = static::createClient();
+        $this->client = self::createClient();
         $requestConnection = $this->database->connect();
         $requestConnection->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
         // Holds for one request only: the client reboots the kernel before a second one.
-        static::getContainer()->set('doctrine.dbal.default_connection', $requestConnection);
+        self::getContainer()->set('doctrine.dbal.default_connection', $requestConnection);
         $this->holder = $this->database->connect();
     }
 
@@ -59,7 +59,7 @@ final class ConcurrentChangeEndpointTest extends WebTestCase
 
     public function testUndoThatTimesOutOnTheGameLockAnswersConcurrentChange(): void
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'concchange', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, 'concchange', 'player', ['ROLE_PLAYER']);
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);

@@ -14,6 +14,7 @@ use App\Dto\ThrowResponseDto;
 use App\Dto\UndoAckDto;
 use App\Entity\Game;
 use App\Entity\RoundThrows;
+use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameIdMissingException;
 use App\Repository\GamePlayersRepositoryInterface;
@@ -29,11 +30,6 @@ use Override;
  */
 final readonly class GameStateReader implements GameStateReaderInterface
 {
-    /**
-     * @param GamePlayersRepositoryInterface   $gamePlayersRepository
-     * @param RoundThrowsRepositoryInterface   $roundThrowsRepository
-     * @param GameStateVersionServiceInterface $gameStateVersionService
-     */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
         private RoundThrowsRepositoryInterface $roundThrowsRepository,
@@ -41,34 +37,18 @@ final readonly class GameStateReader implements GameStateReaderInterface
     ) {
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return GameResponseDto
-     */
     #[Override]
     public function createGameDto(Game $game): GameResponseDto
     {
         return $this->buildGameDto($game, $this->roundThrowsRepository->findRoundHistoryForGame($this->gameId($game)));
     }
 
-    /**
-     * @param Game     $game
-     * @param int|null $latestThrowId
-     *
-     * @return string
-     */
     #[Override]
     public function stateVersion(Game $game, ?int $latestThrowId = null): string
     {
         return $this->gameStateVersionService->buildStateVersion($game, $latestThrowId);
     }
 
-    /** @param Game             $game
-     * @param RoundThrows|null $throw
-     *
-     * @return ThrowAckDto
-     */
     #[Override]
     public function buildThrowAck(Game $game, ?RoundThrows $throw): ThrowAckDto
     {
@@ -84,11 +64,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
         );
     }
 
-    /** @param Game             $game
-     * @param RoundThrows|null $throw
-     *
-     * @return UndoAckDto
-     */
     #[Override]
     public function buildUndoAck(Game $game, ?RoundThrows $throw): UndoAckDto
     {
@@ -107,31 +82,19 @@ final readonly class GameStateReader implements GameStateReaderInterface
     /**
      * The state the acks read: the current round and each player's latest throw decide isActive and
      * isBust, so the earlier rounds stay unread and the roundHistory of this state is incomplete.
-     *
-     * @param Game $game
-     *
-     * @return GameResponseDto
      */
     private function createAckState(Game $game): GameResponseDto
     {
         return $this->buildGameDto($game, $this->roundThrowsRepository->findRoundAndLatestThrowsForGame($this->gameId($game), $game->getRound() ?? 1));
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return int
-     */
     private function gameId(Game $game): int
     {
         return $game->getGameId() ?? throw new GameIdMissingException();
     }
 
     /**
-     * @param Game                                                                                                              $game
      * @param array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $throwRows
-     *
-     * @return GameResponseDto
      */
     private function buildGameDto(Game $game, array $throwRows): GameResponseDto
     {
@@ -165,7 +128,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
             if ($isPlayerActive) {
                 foreach ($currentRoundThrowEntities as $throw) {
                     $throwDto = $this->createThrowDto($throw);
-                    if (null !== $throwDto) {
+                    if ($throwDto instanceof ThrowResponseDto) {
                         $currentRoundThrows[] = $throwDto;
                     }
                 }
@@ -192,7 +155,7 @@ final readonly class GameStateReader implements GameStateReaderInterface
                 $throwsForRound = [];
                 foreach ($roundThrowEntities as $throw) {
                     $throwDto = $this->createThrowDto($throw);
-                    if (null !== $throwDto) {
+                    if ($throwDto instanceof ThrowResponseDto) {
                         $throwsForRound[] = $throwDto;
                     }
                 }
@@ -240,10 +203,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
         );
     }
 
-    /** @param GameResponseDto $state
-     *
-     * @return ScoreboardDeltaDto
-     */
     private function scoreboard(GameResponseDto $state): ScoreboardDeltaDto
     {
         $players = [];
@@ -263,19 +222,14 @@ final readonly class GameStateReader implements GameStateReaderInterface
         return new ScoreboardDeltaDto(changedPlayers: $players, winnerId: $state->winnerId, status: $state->status, currentRound: $state->currentRound);
     }
 
-    /** @param RoundThrows|null $throw
-     * @param GameResponseDto $state
-     *
-     * @return ThrowDeltaDto|null
-     */
     private function throwDelta(?RoundThrows $throw, GameResponseDto $state): ?ThrowDeltaDto
     {
-        if (null === $throw) {
+        if (!$throw instanceof RoundThrows) {
             return null;
         }
         $player = $throw->getPlayer();
         $playerId = $player?->getId() ?? 0;
-        $name = null !== $player ? PlayerDisplayName::forUser($player) : '';
+        $name = $player instanceof User ? PlayerDisplayName::forUser($player) : '';
         foreach ($state->players as $seat) {
             if ($seat->id === $playerId) {
                 $name = $seat->name;
@@ -300,7 +254,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
 
     /**
      * @param array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $throwRows
-     * @param int                                                                                                               $currentRoundNumber
      *
      * @return array{
      *     currentRoundByPlayer: array<int, list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>>,
@@ -334,11 +287,8 @@ final readonly class GameStateReader implements GameStateReaderInterface
     }
 
     /**
-     * @param Game                                                                                                                    $game
      * @param array<int, array{playerId:int,name:string,position:int|null,placement:int|null,score:int|null,isGuest:bool}>            $gamePlayers
      * @param array<int, list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>> $currentRoundThrowsByPlayer
-     *
-     * @return int|null
      */
     private function resolveActivePlayerFromData(Game $game, array $gamePlayers, array $currentRoundThrowsByPlayer): ?int
     {
@@ -361,8 +311,6 @@ final readonly class GameStateReader implements GameStateReaderInterface
 
     /**
      * @param array{playerId:int,roundNumber:int,throwNumber:int,value:int|null,isDouble:bool,isTriple:bool,isBust:bool} $throw
-     *
-     * @return ThrowResponseDto|null
      */
     private function createThrowDto(array $throw): ?ThrowResponseDto
     {

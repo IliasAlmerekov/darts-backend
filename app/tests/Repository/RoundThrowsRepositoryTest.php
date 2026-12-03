@@ -10,7 +10,9 @@ use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Repository\RoundThrowsRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class RoundThrowsRepositoryTest extends KernelTestCase
@@ -21,8 +23,8 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repo = static::getContainer()->get(RoundThrowsRepository::class);
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repo = self::getContainer()->get(RoundThrowsRepository::class);
     }
 
     protected function tearDown(): void
@@ -114,8 +116,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
 
     public function testNormalizeRoundStateSnapshotRowsAcceptsLowercaseAndSnakeCaseKeys(): void
     {
-        $method = new \ReflectionMethod($this->repo, 'normalizeRoundStateSnapshotRows');
-        $method->setAccessible(true);
+        $method = new ReflectionMethod($this->repo, 'normalizeRoundStateSnapshotRows');
 
         /** @var array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}> $snapshot */
         $snapshot = $method->invoke($this->repo, [
@@ -253,7 +254,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
     private function createGame(GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new \DateTimeImmutable())
+            ->setDate(new DateTimeImmutable())
             ->setStatus($status);
 
         $this->em->persist($game);
@@ -266,10 +267,10 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
-            ->setStartedAt(new \DateTimeImmutable('-1 minute'));
+            ->setStartedAt(new DateTimeImmutable('-1 minute'));
 
         if ($finished) {
-            $round->setFinishedAt(new \DateTimeImmutable());
+            $round->setFinishedAt(new DateTimeImmutable());
         }
 
         $this->em->persist($round);
@@ -306,7 +307,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
             ->setValue($value)
             ->setIsBust($isBust)
             ->setScore($score)
-            ->setTimestamp(new \DateTimeImmutable());
+            ->setTimestamp(new DateTimeImmutable());
 
         $this->em->persist($throw);
 

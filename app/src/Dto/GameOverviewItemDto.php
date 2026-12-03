@@ -11,15 +11,6 @@ namespace App\Dto;
  */
 final class GameOverviewItemDto
 {
-    /**
-     * @param int         $id
-     * @param string|null $date
-     * @param string|null $finishedAt
-     * @param int         $playersCount
-     * @param string|null $winnerName
-     * @param int|null    $winnerId
-     * @param int         $winnerRounds
-     */
     public function __construct(
         public int $id,
         public ?string $date,

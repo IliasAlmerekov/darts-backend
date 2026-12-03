@@ -14,10 +14,7 @@ final class GameSetupRule
     /**
      * Sets the starting score and position of the players in a game.
      *
-     * @param Game                         $game
      * @param array<array-key, mixed>|null $playerPositions
-     *
-     * @return void
      */
     public static function applyInitialScoresAndPositions(Game $game, ?array $playerPositions = null): void
     {

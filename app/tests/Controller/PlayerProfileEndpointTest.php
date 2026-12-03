@@ -10,9 +10,11 @@ use App\Entity\Round;
 use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -31,7 +33,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testPlayerWithoutFinishedGameGetsEmptyProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Lobby, [$player]);
         $client->loginUser($player);
@@ -58,10 +60,10 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testReturnsTheRegistrationDateAsAtomTimestamp(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $registeredAt = new DateTimeImmutable('2026-03-02 08:15:00');
         $player = $this->createUser('player', 'ROLE_PLAYER')->setRegisteredAt($registeredAt);
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($player);
 
         self::assertSame($registeredAt->format(DateTimeInterface::ATOM), $this->getProfile($client)['registeredAt']);
@@ -69,7 +71,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testStatsEqualThePlayersRowInAdminPlayerStats(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -104,7 +106,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testWinsFollowThePlacementNotTheSeatPosition(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $first = $this->createUser('first', 'ROLE_PLAYER');
         $second = $this->createUser('second', 'ROLE_PLAYER');
         $game = $this->createGame(GameStatus::Finished, [$first, $second]);
@@ -122,7 +124,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testFinishedGameListsOwnResultAndParticipantsByPlacement(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER')->setDisplayName('Ilias');
         $mia = $this->createUser('mia', 'ROLE_PLAYER')->setDisplayName('Mia');
@@ -169,7 +171,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testDoubleOutGamePlayedToTheEndFillsTheThrowStatistics(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -201,7 +203,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testMissAndStoredSingleAboveTwentyCountInNoFieldButInTheShare(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $game = $this->createGame(GameStatus::Finished, [$player]);
         $this->recordRound($game, 1, [[$player, [60, 0, 20]]]);
@@ -216,9 +218,9 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testHitDistributionByOutRuleCountsEachGameUnderItsOutRule(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
-        foreach ([[\App\Enum\OutRule::Triple, [20, 20, 5]], [\App\Enum\OutRule::Single, [20, 1]]] as [$outRule, $values]) {
+        foreach ([[OutRule::Triple, [20, 20, 5]], [OutRule::Single, [20, 1]]] as [$outRule, $values]) {
             $game = $this->createGame(GameStatus::Finished, [$player]);
             $game->setOutRule($outRule);
             $this->recordRound($game, 1, [[$player, $values]]);
@@ -237,7 +239,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testThrowsOutsideFinishedGamesLeaveTheThrowStatisticsUnchanged(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -250,14 +252,14 @@ final class PlayerProfileEndpointTest extends WebTestCase
         $before = $this->getProfile($client)['stats'];
 
         // The request rebooted the kernel, so the users belong to an entity manager that is gone.
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = $entityManager->find(User::class, $player->getId());
         $other = $entityManager->find(User::class, $other->getId());
         self::assertNotNull($player);
         self::assertNotNull($other);
         foreach ([GameStatus::Aborted, GameStatus::Started, GameStatus::Lobby] as $status) {
             $game = $this->createGame($status, [$player, $other]);
-            $game->setOutRule(\App\Enum\OutRule::Double);
+            $game->setOutRule(OutRule::Double);
             // recordRound() stores score 0 without a bust, which reads like a checkout.
             $this->recordRound($game, 1, [[$player, [40, 60, 50]]]);
             $this->settle($game, null, [[$player, 1, 0], [$other, 2, 301]]);
@@ -271,7 +273,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testSingleOutCheckoutCountsForCheckoutsAndHighestFinishButNotForFavoriteDoubles(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -299,7 +301,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testBullseyeCheckoutAndTheLosersRecord(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -327,7 +329,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testOnlyFinishedGamesThePlayerTookPartInAppear(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
         foreach ([GameStatus::Lobby, GameStatus::Started, GameStatus::Aborted] as $status) {
@@ -349,7 +351,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testFinishedGameWithoutOwnThrowAppearsButIsNotCountedInStats(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
         $game = $this->createGame(GameStatus::Finished, [$player, $other]);
@@ -367,7 +369,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testReturnsTheTenNewestFinishedGamesNewestFirstByFinishedAtOrDate(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameIdsByDay = [];
         foreach (range(1, 11) as $day) {
@@ -398,7 +400,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testQueryCountDoesNotGrowWithTheNumberOfGames(): void
     {
-        static::createClient();
+        self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $other = $this->createUser('other', 'ROLE_PLAYER');
         $this->createPlayedGame($player, $other);
@@ -414,7 +416,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testAnonymousGets401(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, self::URI);
 
@@ -423,7 +425,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testAdminGets403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->loginUser($this->createUser('admin', 'ROLE_ADMIN'));
 
         $client->request(Request::METHOD_GET, self::URI);
@@ -436,7 +438,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testPlayerReadsAnotherPlayersPublicProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER')->setDisplayName('Ilias');
         $other = $this->createUser('other', 'ROLE_PLAYER');
@@ -470,9 +472,9 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testPlayerReadsTheirOwnPublicProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER')->setDisplayName('Ilias');
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($player);
 
         $profile = $this->getPublicProfile($client, $player);
@@ -482,10 +484,10 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testPublicProfileOfAPlayerWithoutGamesHasEmptyStatsAndTheUsernameAsName(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER')->setDisplayName('');
         $viewer = $this->createUser('viewer', 'ROLE_PLAYER');
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($viewer);
 
         self::assertSame([
@@ -510,7 +512,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testPublicProfileLeavesOutEmailRecentGamesAndRegistrationDate(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER')->setRegisteredAt(new DateTimeImmutable('2026-03-02 08:15:00'));
         $other = $this->createUser('other', 'ROLE_PLAYER');
         $viewer = $this->createUser('viewer', 'ROLE_PLAYER');
@@ -531,11 +533,11 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     public function testGuestAdminAccountAndUnknownIdShareOnePublicProfile404(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $guest = $this->createUser('guest', 'ROLE_GUEST')->setIsGuest(true);
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $viewer = $this->createUser('viewer', 'ROLE_PLAYER');
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($viewer);
 
         $bodies = [];
@@ -551,7 +553,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testAnonymousGets401ForAPublicProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
 
         $client->request(Request::METHOD_GET, sprintf(self::PUBLIC_URI, $player->getId()));
@@ -561,7 +563,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     public function testAdminGets403ForAPublicProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $client->loginUser($this->createUser('admin', 'ROLE_ADMIN'));
 
@@ -604,8 +606,8 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     private function countProfileQueries(User $player): int
     {
-        static::ensureKernelShutdown();
-        $client = static::createClient();
+        self::ensureKernelShutdown();
+        $client = self::createClient();
         $client->loginUser($player);
         $client->enableProfiler();
         $client->request(Request::METHOD_GET, self::URI);
@@ -613,7 +615,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
         $profile = $client->getProfile();
         self::assertNotFalse($profile);
 
-        /** @var \Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector $dbCollector */
+        /** @var DoctrineDataCollector $dbCollector */
         $dbCollector = $profile->getCollector('db');
 
         return $dbCollector->getQueryCount();
@@ -622,7 +624,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
     private function createPlayedGame(User $player, User $other): void
     {
         // The users may come from a kernel that countProfileQueries() has shut down.
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = $entityManager->find(User::class, $player->getId());
         $other = $entityManager->find(User::class, $other->getId());
         self::assertNotNull($player);
@@ -651,12 +653,12 @@ final class PlayerProfileEndpointTest extends WebTestCase
     ): Game {
         $game = $this->createGame(GameStatus::Started, [$first, $second]);
         $game->setStartScore($startScore)
-            ->setOutRule(\App\Enum\OutRule::from($outRule.'out'))
+            ->setOutRule(OutRule::from($outRule.'out'))
             ->setRound(1);
         foreach ($game->getGamePlayers() as $seat) {
             $seat->setScore($startScore);
         }
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
 
         $client->loginUser($admin);
         foreach ($rounds as $turns) {
@@ -705,7 +707,9 @@ final class PlayerProfileEndpointTest extends WebTestCase
     {
         $fields = [];
         foreach (range(1, 20) as $number) {
-            array_push($fields, 'S'.$number, 'D'.$number, 'T'.$number);
+            $fields[] = 'S'.$number;
+            $fields[] = 'D'.$number;
+            $fields[] = 'T'.$number;
         }
 
         return array_map(
@@ -732,7 +736,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
     private function createUser(string $label, string $role): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, [$role]);
         $entityManager->flush();
 
@@ -744,7 +748,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     private function createGame(GameStatus $status, array $participants, ?DateTimeImmutable $date = null): Game
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate($date ?? new DateTimeImmutable())
             ->setStartScore(301)
@@ -774,7 +778,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     private function settle(Game $game, ?DateTimeImmutable $finishedAt, array $results): void
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         foreach ($results as [$participant, $placement, $score]) {
             foreach ($game->getGamePlayers() as $seat) {
                 if ($seat->getPlayer() === $participant) {
@@ -794,7 +798,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
      */
     private function recordRound(Game $game, int $roundNumber, array $throwsByParticipant, bool $finished = true): void
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)

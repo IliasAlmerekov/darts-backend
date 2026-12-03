@@ -7,6 +7,8 @@ namespace App\EventSubscriber;
 use App\Http\ApiRequest;
 use App\Http\Attribute\ApiResponse;
 use Override;
+use ReflectionException;
+use ReflectionMethod;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,14 +20,11 @@ use Symfony\Component\Serializer\SerializerInterface;
 /**
  * Serializes controller return values to JSON for API requests.
  */
-final class ApiViewSubscriber implements EventSubscriberInterface
+final readonly class ApiViewSubscriber implements EventSubscriberInterface
 {
     public const string RESPONSE_HEADERS_REQUEST_ATTRIBUTE = '_api_response_headers';
 
-    /**
-     * @param SerializerInterface $serializer
-     */
-    public function __construct(private readonly SerializerInterface $serializer)
+    public function __construct(private SerializerInterface $serializer)
     {
     }
 
@@ -40,15 +39,10 @@ final class ApiViewSubscriber implements EventSubscriberInterface
         ];
     }
 
-    /**
-     * @param ViewEvent $event
-     *
-     * @return void
-     */
     public function onKernelView(ViewEvent $event): void
     {
         $request = $event->getRequest();
-        if (!(ApiRequest::matches($request) || 'json' === $request->getRequestFormat())) {
+        if (!ApiRequest::matches($request) && 'json' !== $request->getRequestFormat()) {
             return;
         }
 
@@ -63,7 +57,7 @@ final class ApiViewSubscriber implements EventSubscriberInterface
         $context = [];
 
         $apiResponse = $this->resolveApiResponseAttribute($request);
-        if (null !== $apiResponse) {
+        if ($apiResponse instanceof ApiResponse) {
             $status = $apiResponse->status;
             $headers = $apiResponse->headers;
             if ([] !== $apiResponse->groups) {
@@ -83,11 +77,6 @@ final class ApiViewSubscriber implements EventSubscriberInterface
         $event->setResponse(new JsonResponse($json, $status, $headers, true));
     }
 
-    /**
-     * @param Request $request
-     *
-     * @return ApiResponse|null
-     */
     private function resolveApiResponseAttribute(Request $request): ?ApiResponse
     {
         $controller = $request->attributes->get('_controller');
@@ -105,8 +94,8 @@ final class ApiViewSubscriber implements EventSubscriberInterface
         }
 
         try {
-            $reflection = new \ReflectionMethod($class, $method);
-        } catch (\ReflectionException) {
+            $reflection = new ReflectionMethod($class, $method);
+        } catch (ReflectionException) {
             return null;
         }
 
@@ -119,8 +108,6 @@ final class ApiViewSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param Request $request
-     *
      * @return array<string, string>
      */
     private function resolveRequestScopedHeaders(Request $request): array

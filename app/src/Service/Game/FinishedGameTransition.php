@@ -11,29 +11,16 @@ use Override;
 
 final readonly class FinishedGameTransition implements FinishedGameTransitionInterface
 {
-    /**
-     * @param GameRepositoryInterface $gameRepository
-     */
     public function __construct(private GameRepositoryInterface $gameRepository)
     {
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return void
-     */
     #[Override]
     public function assertCanReopen(Game $game): void
     {
         NewestGameRule::assert($game, [GameStatus::Finished], $this->gameRepository);
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return void
-     */
     #[Override]
     public function reopenFinished(Game $game): void
     {

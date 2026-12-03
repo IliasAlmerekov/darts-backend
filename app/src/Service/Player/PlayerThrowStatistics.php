@@ -41,11 +41,8 @@ final class PlayerThrowStatistics
     private const int FAVORITE_DOUBLES_LIMIT = 3;
 
     /**
-     * @param int                $gamesPlayed  the counted games
-     * @param float|null         $scoreAverage
-     * @param iterable<ThrowRow> $throws       the player's throws in the counted games, oldest first
-     *
-     * @return PlayerProfileStatsDto
+     * @param int                $gamesPlayed the counted games
+     * @param iterable<ThrowRow> $throws      the player's throws in the counted games, oldest first
      */
     public static function build(int $gamesPlayed, ?float $scoreAverage, iterable $throws): PlayerProfileStatsDto
     {
@@ -110,7 +107,7 @@ final class PlayerThrowStatistics
 
             $darts = count($turnDarts);
             // A finish with an unreadable dart is left out rather than shown with a wrong label.
-            if ($isCheckout && $turnReadable && (null === $highestFinish
+            if ($isCheckout && $turnReadable && (!$highestFinish instanceof PlayerProfileFinishDto
                 || $turnStart > $highestFinish->score
                 || ($turnStart === $highestFinish->score && $darts < $highestFinish->darts))
             ) {
@@ -160,8 +157,6 @@ final class PlayerThrowStatistics
      * stored value that is no multiple of its ring, which only a manual database edit can produce.
      *
      * @param ThrowRow $throw
-     *
-     * @return string|null
      */
     private static function segment(array $throw): ?string
     {
@@ -179,8 +174,7 @@ final class PlayerThrowStatistics
     }
 
     /**
-     * @param string|null $segment
-     * @param ThrowRow    $throw
+     * @param ThrowRow $throw
      *
      * @return string|null S<n>, D<n>, T<n>, BULL, BULLSEYE or MISS; null for an unreadable throw
      */
@@ -200,8 +194,6 @@ final class PlayerThrowStatistics
      *
      * @param array<string|int, int> $segmentHits in board order
      * @param int                    $throwCount  every dart thrown, misses included
-     *
-     * @return PlayerProfileMostHitSegmentDto|null
      */
     private static function mostHitSegment(array $segmentHits, int $throwCount): ?PlayerProfileMostHitSegmentDto
     {
@@ -238,9 +230,7 @@ final class PlayerThrowStatistics
             }
         }
         // Most hits first, then the better unrounded hit rate, then the higher double.
-        usort($favorites, static function (array $a, array $b): int {
-            return [$b['dto']->hits, $b['rate'], $b['score']] <=> [$a['dto']->hits, $a['rate'], $a['score']];
-        });
+        usort($favorites, static fn (array $a, array $b): int => [$b['dto']->hits, $b['rate'], $b['score']] <=> [$a['dto']->hits, $a['rate'], $a['score']]);
 
         return array_map(
             static fn (array $favorite): PlayerProfileDoubleDto => $favorite['dto'],
@@ -249,9 +239,6 @@ final class PlayerThrowStatistics
     }
 
     /**
-     * @param int $part
-     * @param int $whole
-     *
      * @return float|null part per 100 of whole, rounded to one decimal; null when whole is 0
      */
     private static function percent(int $part, int $whole): ?float

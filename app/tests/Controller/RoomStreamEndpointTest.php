@@ -24,8 +24,8 @@ final class RoomStreamEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'stream', 'admin', ['ROLE_ADMIN']);
         $this->entityManager->flush();
         $this->client->loginUser($admin);
@@ -51,7 +51,7 @@ final class RoomStreamEndpointTest extends WebTestCase
         $this->client->request('GET', sprintf('/api/room/%d/stream', (int) $game->getGameId()));
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
-        self::assertSame('', (string) $this->client->getInternalResponse()->getContent());
+        self::assertSame('', $this->client->getInternalResponse()->getContent());
     }
 
     public function testStreamOnAMissingGameAnswersNotFound(): void

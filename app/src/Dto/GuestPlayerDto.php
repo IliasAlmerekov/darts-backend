@@ -13,13 +13,6 @@ use OpenApi\Attributes as OA;
  */
 final class GuestPlayerDto
 {
-    /**
-     * @param int      $id
-     * @param string   $name
-     * @param int|null $position
-     * @param int|null $placement
-     * @param bool     $isGuest
-     */
     public function __construct(
         #[OA\Property(example: 123)]
         public int $id,

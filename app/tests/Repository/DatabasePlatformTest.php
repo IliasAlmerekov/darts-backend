@@ -28,7 +28,7 @@ final class DatabasePlatformTest extends KernelTestCase
         try {
             self::bootKernel();
             /** @var Connection $connection */
-            $connection = static::getContainer()->get('doctrine.dbal.default_connection');
+            $connection = self::getContainer()->get('doctrine.dbal.default_connection');
             $platform = $connection->getDatabasePlatform();
         } finally {
             restore_error_handler();

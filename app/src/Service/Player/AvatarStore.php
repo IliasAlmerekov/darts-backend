@@ -5,25 +5,21 @@ declare(strict_types=1);
 namespace App\Service\Player;
 
 use App\Exception\AvatarDirectoryUnavailableException;
+use finfo;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /** Reads avatars from the configured directory. */
-final class AvatarStore implements AvatarStoreInterface
+final readonly class AvatarStore implements AvatarStoreInterface
 {
-    /**
-     * @param string          $directory
-     * @param LoggerInterface $logger
-     */
-    public function __construct(private readonly string $directory, private readonly LoggerInterface $logger)
+    public function __construct(private string $directory, private LoggerInterface $logger)
     {
     }
 
     /**
-     * @param string $email
-     *
      * @return array{bytes: string, contentType: string}|null
      */
-    #[\Override]
+    #[Override]
     public function find(string $email): ?array
     {
         if (!is_dir($this->directory) || !is_readable($this->directory) || !is_executable($this->directory)) {
@@ -39,7 +35,7 @@ final class AvatarStore implements AvatarStoreInterface
                 continue;
             }
             $bytes = @file_get_contents($path);
-            if (false === $bytes || new \finfo(FILEINFO_MIME_TYPE)->buffer($bytes) !== $type) {
+            if (false === $bytes || new finfo(FILEINFO_MIME_TYPE)->buffer($bytes) !== $type) {
                 $this->logger->warning('Avatar file could not be read or has an invalid type.');
 
                 continue;

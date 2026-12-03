@@ -25,7 +25,7 @@ final class ApiViewSubscriberTest extends TestCase
         $serializer->expects(self::once())->method('serialize')->willReturn('{"ok":true}');
         $request = Request::create('/page');
         $request->setRequestFormat('json');
-        $event = new ViewEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, ['ok' => true]);
+        $event = new ViewEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, ['ok' => true]);
 
         new ApiViewSubscriber($serializer)->onKernelView($event);
 
@@ -36,7 +36,7 @@ final class ApiViewSubscriberTest extends TestCase
     {
         $gameDto = new GameResponseDto(id: 42, status: 'started', currentRound: 1, activePlayerId: null, currentThrowCount: 0, players: [], winnerId: null, settings: []);
         $serializer = $this->createMock(SerializerInterface::class);
-        $serializer->expects($this->once())
+        $serializer->expects(self::once())
             ->method('serialize')
             ->with($gameDto, 'json', [])
             ->willReturn('{"id":42,"status":"started"}');
@@ -51,7 +51,7 @@ final class ApiViewSubscriberTest extends TestCase
         ]);
 
         $event = new ViewEvent(
-            $this->createStub(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             $gameDto,
@@ -61,20 +61,20 @@ final class ApiViewSubscriberTest extends TestCase
 
         $response = $event->getResponse();
 
-        $this->assertInstanceOf(JsonResponse::class, $response);
-        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
-        $this->assertSame('"state-v1"', $response->headers->get('ETag'));
-        $this->assertTrue($response->headers->hasCacheControlDirective('private'));
-        $this->assertTrue($response->headers->hasCacheControlDirective('no-cache'));
-        $this->assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
-        $this->assertSame('{"id":42,"status":"started"}', $response->getContent());
+        self::assertInstanceOf(JsonResponse::class, $response);
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('"state-v1"', $response->headers->get('ETag'));
+        self::assertTrue($response->headers->hasCacheControlDirective('private'));
+        self::assertTrue($response->headers->hasCacheControlDirective('no-cache'));
+        self::assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
+        self::assertSame('{"id":42,"status":"started"}', $response->getContent());
     }
 
     public function testOnKernelViewPassesRealApiResponseGroupsToSerializer(): void
     {
         $statsDto = new PlayerStatsResponseDto(limit: 20, offset: 0, total: 0, items: []);
         $serializer = $this->createMock(SerializerInterface::class);
-        $serializer->expects($this->once())
+        $serializer->expects(self::once())
             ->method('serialize')
             ->with($statsDto, 'json', ['groups' => ['stats:read']])
             ->willReturn('{"limit":20,"offset":0,"total":0,"items":[]}');
@@ -84,7 +84,7 @@ final class ApiViewSubscriberTest extends TestCase
         $request->attributes->set('_controller', GameStatsController::class.'::playerStats');
 
         $event = new ViewEvent(
-            $this->createStub(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             $statsDto,
@@ -94,22 +94,22 @@ final class ApiViewSubscriberTest extends TestCase
 
         $response = $event->getResponse();
 
-        $this->assertInstanceOf(JsonResponse::class, $response);
-        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
-        $this->assertSame('{"limit":20,"offset":0,"total":0,"items":[]}', $response->getContent());
+        self::assertInstanceOf(JsonResponse::class, $response);
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('{"limit":20,"offset":0,"total":0,"items":[]}', $response->getContent());
     }
 
     public function testOnKernelViewLeavesAnIntegerStatusKeyInTheBodyAndTheHttpStatusAlone(): void
     {
         $data = ['success' => true, 'status' => 418];
         $serializer = $this->createMock(SerializerInterface::class);
-        $serializer->expects($this->once())
+        $serializer->expects(self::once())
             ->method('serialize')
             ->with($data, 'json', [])
             ->willReturn('{"success":true,"status":418}');
         $subscriber = new ApiViewSubscriber($serializer);
         $event = new ViewEvent(
-            $this->createStub(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             Request::create('/api/anything', 'GET'),
             HttpKernelInterface::MAIN_REQUEST,
             $data,
@@ -118,8 +118,8 @@ final class ApiViewSubscriberTest extends TestCase
         $subscriber->onKernelView($event);
 
         $response = $event->getResponse();
-        $this->assertInstanceOf(JsonResponse::class, $response);
-        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
-        $this->assertSame('{"success":true,"status":418}', $response->getContent());
+        self::assertInstanceOf(JsonResponse::class, $response);
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame('{"success":true,"status":418}', $response->getContent());
     }
 }

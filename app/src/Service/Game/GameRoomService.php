@@ -21,23 +21,12 @@ use Override;
  */
 final readonly class GameRoomService implements GameRoomServiceInterface
 {
-    /**
-     * @param PlayerManagementServiceInterface $playerManagementService
-     * @param GameAccessServiceInterface       $gameAccessService
-     * @param OpenLobbyServiceInterface        $openLobbyService
-     * @param RetryingTransactionInterface     $transaction
-     * @param GameSettingsServiceInterface     $gameSettingsService
-     */
     public function __construct(private PlayerManagementServiceInterface $playerManagementService, private GameAccessServiceInterface $gameAccessService, private OpenLobbyServiceInterface $openLobbyService, private RetryingTransactionInterface $transaction, private GameSettingsServiceInterface $gameSettingsService)
     {
     }
 
     /**
      * An existing open lobby keeps its players; only the settings of the request apply to it.
-     *
-     * @param RoomCreateRequest $request
-     *
-     * @return Game
      *
      * @throws ORMException
      * @throws PlayerNotFoundException      When an included player id belongs to no user
@@ -68,11 +57,8 @@ final readonly class GameRoomService implements GameRoomServiceInterface
     }
 
     /**
-     * @param Game           $game
      * @param list<int>|null $includePlayerIds Explicit list of players to place into the new game
      * @param list<int>|null $excludePlayerIds Players to omit from the include list
-     *
-     * @return void
      *
      * @throws ORMException
      * @throws PlayerNotFoundException

@@ -14,7 +14,6 @@ use App\Entity\Game;
 use App\Service\Game\GameStateReaderInterface;
 use App\Service\Game\GameThrowServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -22,37 +21,34 @@ use Psr\Container\ContainerInterface;
 final class GameThrowControllerTest extends TestCase
 {
     private GameThrowController $controller;
-    private ContainerInterface&MockObject $container;
 
     protected function setUp(): void
     {
         $this->controller = new GameThrowController();
-        $this->container = $this->createMock(ContainerInterface::class);
-        $this->controller->setContainer($this->container);
+        $this->controller->setContainer(self::createStub(ContainerInterface::class));
     }
 
     public function testUndoThrowDeltaSuccess(): void
     {
-        $game = $this->createMock(Game::class);
+        $game = self::createStub(Game::class);
         $throwService = $this->createMock(GameThrowServiceInterface::class);
         $undoAck = $this->dummyUndoAckDto();
-        $deltaService = $this->createMock(GameStateReaderInterface::class);
-        $throwService->expects($this->once())
+        $deltaService = self::createStub(GameStateReaderInterface::class);
+        $throwService->expects(self::once())
             ->method('undoThrowAck')
             ->with($game, $deltaService)
             ->willReturn($undoAck);
 
         $response = $this->controller->undoThrowDelta($game, $throwService, $deltaService);
 
-        $this->assertInstanceOf(UndoAckDto::class, $response);
-        $this->assertSame($undoAck, $response);
+        self::assertSame($undoAck, $response);
     }
 
     public function testThrowDeltaSuccess(): void
     {
         $dto = new ThrowRequest();
         $throwService = $this->createMock(GameThrowServiceInterface::class);
-        $deltaService = $this->createMock(GameStateReaderInterface::class);
+        $deltaService = self::createStub(GameStateReaderInterface::class);
         $throwService->expects(self::once())
             ->method('recordThrowAck')
             ->with(777, $dto, $deltaService)

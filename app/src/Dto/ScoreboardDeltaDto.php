@@ -13,9 +13,6 @@ final class ScoreboardDeltaDto
 {
     /**
      * @param list<ScoreboardPlayerDeltaDto> $changedPlayers
-     * @param int|null                       $winnerId
-     * @param string                         $status
-     * @param int                            $currentRound
      */
     public function __construct(
         public array $changedPlayers,

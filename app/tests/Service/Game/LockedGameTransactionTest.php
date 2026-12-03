@@ -95,11 +95,11 @@ final class LockedGameTransactionTest extends TestCase
 
     public function testRunThrowsGameNotFoundWithoutRunningTheOperationWhenTheGameIsMissing(): void
     {
-        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager = self::createStub(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-        $games = $this->createStub(GameRepositoryInterface::class);
+        $games = self::createStub(GameRepositoryInterface::class);
         $games->method('findOneByGameIdWithSeatsForUpdate')->willReturn(null);
-        $transaction = new LockedGameTransaction($this->createStub(GameAccessServiceInterface::class), $entityManager, $this->createStub(RetryingTransactionInterface::class), $games);
+        $transaction = new LockedGameTransaction(self::createStub(GameAccessServiceInterface::class), $entityManager, self::createStub(RetryingTransactionInterface::class), $games);
 
         $this->expectException(GameNotFoundException::class);
         $transaction->run(7, static fn (Game $game): never => self::fail('The operation ran without a game.'));
@@ -107,11 +107,11 @@ final class LockedGameTransactionTest extends TestCase
 
     public function testRunWithRetryThrowsGameNotFoundWithoutRunningTheOperationWhenTheGameIsMissing(): void
     {
-        $retrying = $this->createStub(RetryingTransactionInterface::class);
+        $retrying = self::createStub(RetryingTransactionInterface::class);
         $retrying->method('run')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-        $games = $this->createStub(GameRepositoryInterface::class);
+        $games = self::createStub(GameRepositoryInterface::class);
         $games->method('findOneByGameIdWithSeatsForUpdate')->willReturn(null);
-        $transaction = new LockedGameTransaction($this->createStub(GameAccessServiceInterface::class), $this->createStub(EntityManagerInterface::class), $retrying, $games);
+        $transaction = new LockedGameTransaction(self::createStub(GameAccessServiceInterface::class), self::createStub(EntityManagerInterface::class), $retrying, $games);
 
         $this->expectException(GameNotFoundException::class);
         $transaction->runWithRetry(7, static fn (Game $game): never => self::fail('The operation ran without a game.'));
@@ -138,7 +138,7 @@ final class LockedGameTransactionTest extends TestCase
         $games = $this->createMock(GameRepositoryInterface::class);
         $games->expects(self::exactly(2))->method('findOneByGameIdWithSeatsForUpdate')->with(7)->willReturnOnConsecutiveCalls($detached, $reloaded);
         $seen = [];
-        $transaction = new LockedGameTransaction($this->createStub(GameAccessServiceInterface::class), $entityManager, new RetryingTransaction($entityManager, $registry), $games);
+        $transaction = new LockedGameTransaction(self::createStub(GameAccessServiceInterface::class), $entityManager, new RetryingTransaction($entityManager, $registry), $games);
 
         $result = $transaction->runWithRetry(7, static function (Game $game) use (&$seen): Game {
             $seen[] = $game;

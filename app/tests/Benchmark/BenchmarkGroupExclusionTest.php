@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use ReflectionAttribute;
 use ReflectionClass;
 
 /**
@@ -68,7 +69,7 @@ final class BenchmarkGroupExclusionTest extends TestCase
 
             self::assertTrue(class_exists($className), sprintf('%s does not declare %s.', $file, $className));
             $groups = array_map(
-                static fn (\ReflectionAttribute $attribute): string => $attribute->newInstance()->name(),
+                static fn (ReflectionAttribute $attribute): string => $attribute->newInstance()->name(),
                 new ReflectionClass($className)->getAttributes(Group::class),
             );
 

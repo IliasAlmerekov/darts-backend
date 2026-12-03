@@ -7,26 +7,21 @@ namespace App\Logging;
 use App\Exception\ApiHttpException;
 use Monolog\Level;
 use Monolog\LogRecord;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Throwable;
 
 /** Adds a request ID and removes invitation secrets from HTTP logs. */
-final class RequestProcessor
+final readonly class RequestProcessor
 {
-    /** @param RequestStack $requests */
-    public function __construct(private readonly RequestStack $requests)
+    public function __construct(private RequestStack $requests)
     {
     }
 
-    /**
-     * @param LogRecord $record
-     *
-     * @return LogRecord
-     */
     public function __invoke(LogRecord $record): LogRecord
     {
         $request = $this->requests->getMainRequest();
-        if (null === $request) {
+        if (!$request instanceof Request) {
             return $record;
         }
 

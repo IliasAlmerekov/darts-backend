@@ -15,8 +15,6 @@ interface PlayerProfileServiceInterface
 {
     /**
      * @param User $player a persisted player
-     *
-     * @return PlayerProfileResponseDto
      */
     public function getProfile(User $player): PlayerProfileResponseDto;
 
@@ -25,8 +23,6 @@ interface PlayerProfileServiceInterface
      * registration date or email.
      *
      * @param User $player a persisted registered player
-     *
-     * @return PlayerPublicProfileResponseDto
      */
     public function getPublicProfile(User $player): PlayerPublicProfileResponseDto;
 }

@@ -7,7 +7,9 @@ namespace App\Service\Player;
 use App\Entity\User;
 use App\Exception\Request\UsernameAlreadyTakenException;
 use App\Repository\GamePlayersRepositoryInterface;
+use InvalidArgumentException;
 use Override;
+use RuntimeException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -15,10 +17,6 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class GuestPlayerService implements GuestPlayerServiceInterface
 {
-    /**
-     * @param GamePlayersRepositoryInterface   $gamePlayersRepository
-     * @param PlayerManagementServiceInterface $playerManagementService
-     */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
         private PlayerManagementServiceInterface $playerManagementService,
@@ -26,9 +24,6 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
     }
 
     /**
-     * @param int    $gameId
-     * @param string $username
-     *
      * @return array{playerId:int,name:string,position:int|null,placement:int|null,isGuest:bool}
      */
     #[Override]
@@ -36,7 +31,7 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
     {
         $normalized = trim($username);
         if ('' === $normalized) {
-            throw new \InvalidArgumentException('Username cannot be empty');
+            throw new InvalidArgumentException('Username cannot be empty');
         }
 
         // The seat module checks the name under the game lock, so a parallel join or guest
@@ -57,7 +52,7 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
 
         $guestId = $gamePlayer->getPlayer()?->getId();
         if (null === $guestId) {
-            throw new \RuntimeException('Failed to create guest player');
+            throw new RuntimeException('Failed to create guest player');
         }
 
         return [
@@ -69,28 +64,16 @@ final readonly class GuestPlayerService implements GuestPlayerServiceInterface
         ];
     }
 
-    /**
-     * @param int    $gameId
-     * @param string $name
-     *
-     * @return bool
-     */
     private function isNameTakenInGame(int $gameId, string $name): bool
     {
         return $this->gamePlayersRepository->existsNameInGame($gameId, $name);
     }
 
-    /**
-     * @return string
-     */
     private function generateGuestUsername(): string
     {
         return sprintf('guest_%s', Uuid::v4()->toBase58());
     }
 
-    /**
-     * @return string
-     */
     private function generateGuestEmail(): string
     {
         return sprintf('guest+%s@guest.local', Uuid::v4()->toRfc4122());

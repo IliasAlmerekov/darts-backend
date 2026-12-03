@@ -59,7 +59,7 @@ final class GameStateVersionServiceTest extends TestCase
     public function testBuildStateVersionChangesWhenAPlacementChanges(): void
     {
         $game = $this->createGame();
-        $service = new GameStateVersionService($this->createStub(RoundThrowsRepositoryInterface::class));
+        $service = new GameStateVersionService(self::createStub(RoundThrowsRepositoryInterface::class));
         $before = $service->buildStateVersion($game, 123);
 
         $game->getGamePlayers()->first()->setPlacement(1);
@@ -92,8 +92,6 @@ final class GameStateVersionServiceTest extends TestCase
     }
 
     /**
-     * @return Game
-     *
      * @throws ReflectionException
      */
     private function createGame(): Game
@@ -118,18 +116,11 @@ final class GameStateVersionServiceTest extends TestCase
     }
 
     /**
-     * @param object $object
-     * @param string $property
-     * @param mixed  $value
-     *
-     * @return void
-     *
      * @throws ReflectionException
      */
     private function setPrivateProperty(object $object, string $property, mixed $value): void
     {
         $ref = new ReflectionProperty($object, $property);
-        $ref->setAccessible(true);
         $ref->setValue($object, $value);
     }
 }

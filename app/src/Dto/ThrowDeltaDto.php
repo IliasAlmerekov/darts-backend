@@ -11,18 +11,6 @@ namespace App\Dto;
  */
 final class ThrowDeltaDto
 {
-    /**
-     * @param int    $id
-     * @param int    $playerId
-     * @param string $playerName
-     * @param int    $value
-     * @param bool   $isDouble
-     * @param bool   $isTriple
-     * @param bool   $isBust
-     * @param int    $score
-     * @param int    $roundNumber
-     * @param string $timestamp
-     */
     public function __construct(
         public int $id,
         public int $playerId,

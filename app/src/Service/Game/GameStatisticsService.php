@@ -13,19 +13,11 @@ use Override;
  */
 final readonly class GameStatisticsService implements GameStatisticsServiceInterface
 {
-    /**
-     * @param PlayerStatisticsRepositoryInterface $playerStatisticsRepository
-     */
     public function __construct(private PlayerStatisticsRepositoryInterface $playerStatisticsRepository)
     {
     }
 
     /**
-     * @param int    $limit
-     * @param int    $offset
-     * @param string $sortField
-     * @param string $sortDirection
-     *
      * @return PlayerStatsDto[]
      */
     #[Override]
@@ -33,20 +25,15 @@ final readonly class GameStatisticsService implements GameStatisticsServiceInter
     {
         $rows = $this->playerStatisticsRepository->getPlayerStatistics($limit, $offset, $sortField, $sortDirection);
 
-        return array_map(self::createPlayerStatsDto(...), $rows);
+        return array_map($this->createPlayerStatsDto(...), $rows);
     }
 
-    /**
-     * @param int $playerId
-     *
-     * @return PlayerStatsDto|null
-     */
     #[Override]
     public function getPlayerStatsForPlayer(int $playerId): ?PlayerStatsDto
     {
         $row = $this->playerStatisticsRepository->getPlayerStatisticsForPlayer($playerId);
 
-        return null !== $row ? self::createPlayerStatsDto($row) : null;
+        return null !== $row ? $this->createPlayerStatsDto($row) : null;
     }
 
     /**
@@ -58,10 +45,8 @@ final readonly class GameStatisticsService implements GameStatisticsServiceInter
      *     dartsThrown:string,
      *     scoreAverage:float|string|null
      * } $row
-     *
-     * @return PlayerStatsDto
      */
-    private static function createPlayerStatsDto(array $row): PlayerStatsDto
+    private function createPlayerStatsDto(array $row): PlayerStatsDto
     {
         return new PlayerStatsDto(
             $row['playerId'],

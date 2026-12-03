@@ -51,14 +51,12 @@ final class GameStatisticsServiceTest extends TestCase
         self::assertCount(2, $result);
         self::assertContainsOnlyInstancesOf(PlayerStatsDto::class, $result);
 
-        /** @var PlayerStatsDto $first */
         $first = $result[0];
         self::assertSame(1, $first->playerId);
         self::assertSame('alice', $first->name);
         self::assertSame(5, $first->gamesPlayed);
         self::assertSame(15.0, $first->scoreAverage);
 
-        /** @var PlayerStatsDto $second */
         $second = $result[1];
         self::assertSame(2, $second->playerId);
         self::assertSame('bob', $second->name);

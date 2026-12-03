@@ -23,11 +23,6 @@ use Override;
  */
 final readonly class GameSettingsService implements GameSettingsServiceInterface
 {
-    /**
-     * @param EntityManagerInterface         $entityManager
-     * @param RoundThrowsRepositoryInterface $roundThrowsRepository
-     * @param LockedGameTransactionInterface $lockedGameTransaction
-     */
     public function __construct(
         private EntityManagerInterface $entityManager,
         private RoundThrowsRepositoryInterface $roundThrowsRepository,
@@ -35,12 +30,6 @@ final readonly class GameSettingsService implements GameSettingsServiceInterface
     ) {
     }
 
-    /**
-     * @param Game                $game
-     * @param GameSettingsRequest $dto
-     *
-     * @return void
-     */
     #[Override]
     public function updateSettings(Game $game, GameSettingsRequest $dto): void
     {
@@ -51,12 +40,6 @@ final readonly class GameSettingsService implements GameSettingsServiceInterface
         });
     }
 
-    /**
-     * @param Game                $game
-     * @param GameSettingsRequest $dto
-     *
-     * @return void
-     */
     #[Override]
     public function applySettings(Game $game, GameSettingsRequest $dto): void
     {

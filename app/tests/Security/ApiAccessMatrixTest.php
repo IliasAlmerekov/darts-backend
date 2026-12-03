@@ -9,6 +9,7 @@ use App\Entity\Invitation;
 use App\Entity\Round;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\SameOriginLogin;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
@@ -16,7 +17,9 @@ use DateTime;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use stdClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -169,21 +172,21 @@ final class ApiAccessMatrixTest extends WebTestCase
     #[DataProvider('accessCaseProvider')]
     public function testRouteAccessForPersona(array $entry, string $persona): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $fixtures = $this->createFixtures($entry['state']);
 
         if (self::PERSONA_ANONYMOUS !== $persona) {
             $client->loginUser($fixtures['personas'][$persona]);
         }
 
-        $router = static::getContainer()->get(RouterInterface::class);
+        $router = self::getContainer()->get(RouterInterface::class);
         $uri = $router->generate($entry['route'], $this->resolveParameters($entry['parameters'], $fixtures) + $this->resolveTokens($entry['query'], $fixtures));
         $httpMethod = self::METHOD_ANY === $entry['method'] ? Request::METHOD_GET : $entry['method'];
 
         $snapshotBefore = $this->snapshotDatabase();
         $this->sendRequest($client, $httpMethod, $uri, $entry['body'], $this->resolveTokens($entry['payload'], $fixtures), $fixtures['loginEmail']);
 
-        if (self::isAllowed($entry['access'], $persona)) {
+        if ($this->isAllowed($entry['access'], $persona)) {
             $expected = is_int($entry['expected']) ? $entry['expected'] : $entry['expected'][$persona] ?? $entry['expected']['*'];
             if (null !== $entry['knownIssue']) {
                 $actual = $client->getResponse()->getStatusCode();
@@ -220,7 +223,7 @@ final class ApiAccessMatrixTest extends WebTestCase
 
     public function testEveryApiRouteAndMethodIsInTheMatrix(): void
     {
-        $router = static::getContainer()->get(RouterInterface::class);
+        $router = self::getContainer()->get(RouterInterface::class);
 
         $routed = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
@@ -270,14 +273,14 @@ final class ApiAccessMatrixTest extends WebTestCase
         return ['route' => $route, 'method' => $method, 'access' => $access, 'parameters' => $parameters, 'body' => $body, 'state' => $state, 'payload' => $payload, 'query' => $query, 'expected' => $expected, 'knownIssue' => $knownIssue];
     }
 
-    private static function isAllowed(string $access, string $persona): bool
+    private function isAllowed(string $access, string $persona): bool
     {
         return match ($access) {
             self::ACCESS_PUBLIC => true,
             self::ACCESS_PLAYER => in_array($persona, [self::PERSONA_PLAYER_OUTSIDER, self::PERSONA_PLAYER_PARTICIPANT], true),
             self::ACCESS_ADMIN => self::PERSONA_ADMIN === $persona,
             self::ACCESS_PLAYER_ADMIN => in_array($persona, [self::PERSONA_PLAYER_OUTSIDER, self::PERSONA_PLAYER_PARTICIPANT, self::PERSONA_ADMIN], true),
-            default => throw new \LogicException(sprintf('Unknown access level "%s".', $access)),
+            default => throw new LogicException(sprintf('Unknown access level "%s".', $access)),
         };
     }
 
@@ -292,7 +295,7 @@ final class ApiAccessMatrixTest extends WebTestCase
             return;
         }
 
-        $client->request($method, $uri, [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([] === $payload ? new \stdClass() : $payload, JSON_THROW_ON_ERROR));
+        $client->request($method, $uri, [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([] === $payload ? new stdClass() : $payload, JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -333,7 +336,7 @@ final class ApiAccessMatrixTest extends WebTestCase
                 self::FIXTURE_MISSING_GAME => $fixtures['gameId'] + 1_000_000,
                 self::FIXTURE_INVITATION => $fixtures['invitationUuid'],
                 self::FIXTURE_REGISTERED_PLAYER => $fixtures['playerIds']['opponent'],
-                default => throw new \LogicException(sprintf('Unknown fixture "%s".', $fixtureKey)),
+                default => throw new LogicException(sprintf('Unknown fixture "%s".', $fixtureKey)),
             };
         }
 
@@ -350,7 +353,7 @@ final class ApiAccessMatrixTest extends WebTestCase
      */
     private function createFixtures(string $state): array
     {
-        $container = static::getContainer();
+        $container = self::getContainer();
         $entityManager = $container->get(EntityManagerInterface::class);
         $passwordHasher = $container->get(UserPasswordHasherInterface::class);
 
@@ -369,12 +372,12 @@ final class ApiAccessMatrixTest extends WebTestCase
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus(match ($state) {
                 self::STATE_LOBBY => GameStatus::Lobby,
                 self::STATE_STARTED => GameStatus::Started,
                 self::STATE_FINISHED => GameStatus::Finished,
-                default => throw new \LogicException(sprintf('Unknown game state "%s".', $state)),
+                default => throw new LogicException(sprintf('Unknown game state "%s".', $state)),
             });
         if (self::STATE_FINISHED === $state) {
             $game->setFinishedAt(new DateTimeImmutable());
@@ -434,7 +437,7 @@ final class ApiAccessMatrixTest extends WebTestCase
      */
     private function snapshotDatabase(): array
     {
-        $connection = static::getContainer()->get(Connection::class);
+        $connection = self::getContainer()->get(Connection::class);
 
         $snapshot = [];
         foreach ($connection->createSchemaManager()->listTableNames() as $table) {

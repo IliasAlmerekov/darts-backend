@@ -19,7 +19,7 @@ final class ApiAuthenticationEntryPointTest extends TestCase
 {
     public function testApiAndNonApiResponsesDependOnTheExceptionAndToken(): void
     {
-        $entryPoint = new ApiAuthenticationEntryPoint($this->createStub(UrlGeneratorInterface::class));
+        $entryPoint = new ApiAuthenticationEntryPoint(self::createStub(UrlGeneratorInterface::class));
         $remembered = new RememberMeToken(new InMemoryUser('player', null, ['ROLE_PLAYER']), 'main');
         $otherToken = new UsernamePasswordToken(new InMemoryUser('player', null), 'main');
         $wrongException = new AuthenticationException();
@@ -39,7 +39,7 @@ final class ApiAuthenticationEntryPointTest extends TestCase
             self::assertSame(['success' => false, 'error' => 'AUTHENTICATION_REQUIRED', 'message' => 'Unauthorized'], json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR));
         }
 
-        $generator = $this->createStub(UrlGeneratorInterface::class);
+        $generator = self::createStub(UrlGeneratorInterface::class);
         $generator->method('generate')->willReturn('/login');
         $exception = new InsufficientAuthenticationException();
         $exception->setToken(new RememberMeToken(new InMemoryUser('player', null), 'main'));

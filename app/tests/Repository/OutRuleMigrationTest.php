@@ -13,7 +13,7 @@ final class OutRuleMigrationTest extends KernelTestCase
     public function testFlagsSurviveMigrationAndRollback(): void
     {
         self::bootKernel();
-        $container = static::getContainer();
+        $container = self::getContainer();
         /** @var Connection $testConnection */
         $testConnection = $container->get('doctrine.dbal.default_connection');
         $projectDir = $container->getParameter('kernel.project_dir');

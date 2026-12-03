@@ -13,9 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class GameIdMissingException extends ApiHttpException
 {
-    /**
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct(

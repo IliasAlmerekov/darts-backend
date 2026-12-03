@@ -19,15 +19,12 @@ use Throwable;
 #[OA\Tag(name: 'Invitations')]
 final class HealthController extends AbstractController
 {
-    /** @param LoggerInterface $logger */
     public function __construct(private readonly LoggerInterface $logger)
     {
     }
 
     /**
      * Lightweight readiness endpoint for proxy health checks.
-     *
-     * @return JsonResponse
      */
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -53,10 +50,6 @@ final class HealthController extends AbstractController
 
     /**
      * Readiness endpoint: answers 200 only while the database answers a trivial query.
-     *
-     * @param Connection $connection
-     *
-     * @return JsonResponse
      *
      * @throws DatabaseUnavailableException
      */

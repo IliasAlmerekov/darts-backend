@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 #[AllowMockObjectsWithoutExpectations]
-class GameRoomControllerTest extends TestCase
+final class GameRoomControllerTest extends TestCase
 {
     private GameRoomServiceInterface&MockObject $gameRoomService;
     private RematchServiceInterface&MockObject $rematchService;
@@ -34,13 +34,13 @@ class GameRoomControllerTest extends TestCase
 
         $this->controller = new GameRoomController(
             $this->gameRoomService,
-            $this->createMock(PlayerManagementServiceInterface::class),
+            self::createStub(PlayerManagementServiceInterface::class),
             $this->rematchService,
-            $this->createMock(GuestPlayerServiceInterface::class),
-            $this->createMock(SseStreamServiceInterface::class),
-            $this->createMock(GameRepositoryInterface::class),
+            self::createStub(GuestPlayerServiceInterface::class),
+            self::createStub(SseStreamServiceInterface::class),
+            self::createStub(GameRepositoryInterface::class),
         );
-        $this->controller->setContainer($this->createMock(ContainerInterface::class));
+        $this->controller->setContainer(self::createStub(ContainerInterface::class));
     }
 
     public function testRoomCreatePassesTheRequestToOpenRoomAndReturnsTheLobbyId(): void
@@ -55,25 +55,25 @@ class GameRoomControllerTest extends TestCase
         );
         $game = new Game()->setGameId(123);
 
-        $this->gameRoomService->expects($this->once())
+        $this->gameRoomService->expects(self::once())
             ->method('openRoom')
-            ->with($this->identicalTo($dto))
+            ->with(self::identicalTo($dto))
             ->willReturn($game);
 
         $response = $this->controller->roomCreateApi($dto);
 
-        $this->assertEquals(new RoomCreateResponseDto(123), $response);
+        self::assertEquals(new RoomCreateResponseDto(123), $response);
     }
 
     public function testRematchReturnsTheServiceResult(): void
     {
         $result = new RematchResponseDto(99, '/join/uuid');
 
-        $this->rematchService->expects($this->once())
+        $this->rematchService->expects(self::once())
             ->method('createRematch')
             ->with(42)
             ->willReturn($result);
 
-        $this->assertSame($result, $this->controller->rematch(42));
+        self::assertSame($result, $this->controller->rematch(42));
     }
 }

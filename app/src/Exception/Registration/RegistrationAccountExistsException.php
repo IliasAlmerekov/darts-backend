@@ -16,9 +16,6 @@ use Throwable;
  */
 final class RegistrationAccountExistsException extends ApiHttpException
 {
-    /**
-     * @param Throwable|null $previous
-     */
     public function __construct(?Throwable $previous = null)
     {
         parent::__construct(

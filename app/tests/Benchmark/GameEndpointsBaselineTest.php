@@ -10,7 +10,9 @@ use App\Entity\Round;
 use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
@@ -28,7 +30,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
 
     public function testCollectsBaselineMetricsForGameEndpoints(): void
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $benchmarkUser = $this->createUser($entityManager, 'baseline-primary', ['ROLE_ADMIN']);
         $entityManager->flush();
 
@@ -230,8 +232,8 @@ final class GameEndpointsBaselineTest extends WebTestCase
      */
     private function measureRequest(User $user, string $method, string $uri, ?string $content): array
     {
-        static::ensureKernelShutdown();
-        $client = static::createClient();
+        self::ensureKernelShutdown();
+        $client = self::createClient();
         $client->loginUser($user);
         $client->enableProfiler();
 
@@ -333,9 +335,9 @@ final class GameEndpointsBaselineTest extends WebTestCase
     private function createGame(EntityManagerInterface $entityManager, GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new \DateTimeImmutable())
+            ->setDate(new DateTimeImmutable())
             ->setStartScore(501)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
 
         $entityManager->persist($game);
@@ -344,7 +346,6 @@ final class GameEndpointsBaselineTest extends WebTestCase
     }
 
     /**
-     * @param list<User>        $players
      * @param list<GamePlayers> $gamePlayers
      * @param list<int>         $throwCounts
      */
@@ -353,10 +354,10 @@ final class GameEndpointsBaselineTest extends WebTestCase
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
-            ->setStartedAt(new \DateTimeImmutable(sprintf('+%d minutes', $roundNumber)));
+            ->setStartedAt(new DateTimeImmutable(sprintf('+%d minutes', $roundNumber)));
 
         if ($finished) {
-            $round->setFinishedAt(new \DateTimeImmutable(sprintf('+%d minutes +50 seconds', $roundNumber)));
+            $round->setFinishedAt(new DateTimeImmutable(sprintf('+%d minutes +50 seconds', $roundNumber)));
         }
 
         $game->addRound($round);
@@ -380,7 +381,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
                     ->setIsDouble(false)
                     ->setIsTriple(false)
                     ->setScore($newScore)
-                    ->setTimestamp(new \DateTimeImmutable(sprintf('+%d minutes +%d seconds', $roundNumber, (($playerIndex + 1) * 10) + $throwNumber)));
+                    ->setTimestamp(new DateTimeImmutable(sprintf('+%d minutes +%d seconds', $roundNumber, (($playerIndex + 1) * 10) + $throwNumber)));
 
                 $round->addRoundThrow($throw);
                 $entityManager->persist($throw);

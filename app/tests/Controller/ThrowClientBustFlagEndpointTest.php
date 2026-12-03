@@ -36,8 +36,8 @@ final class ThrowClientBustFlagEndpointTest extends WebTestCase
     #[DataProvider('throwPaths')]
     public function testAThrowCarryingIsBustIsRejectedAndRecordsNothing(string $path): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'player', ['ROLE_PLAYER']);
         $game = new Game()

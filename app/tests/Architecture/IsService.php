@@ -11,6 +11,7 @@ use Arkitect\Rules\Violation;
 use Arkitect\Rules\ViolationMessage;
 use Arkitect\Rules\Violations;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
@@ -30,7 +31,7 @@ final class IsService implements Expression
     public function evaluate(ClassDescription $theClass, Violations $violations, string $because): void
     {
         $fqcn = $theClass->getFQCN();
-        if (!class_exists($fqcn) || self::isService(new ReflectionClass($fqcn))) {
+        if (!class_exists($fqcn) || $this->isService(new ReflectionClass($fqcn))) {
             return;
         }
 
@@ -44,7 +45,7 @@ final class IsService implements Expression
     /**
      * @param ReflectionClass<object> $class
      */
-    private static function isService(ReflectionClass $class): bool
+    private function isService(ReflectionClass $class): bool
     {
         foreach ($class->getConstructor()?->getParameters() ?? [] as $parameter) {
             $type = $parameter->getType();
@@ -57,12 +58,6 @@ final class IsService implements Expression
             return false;
         }
 
-        foreach ($class->getMethods() as $method) {
-            if ($method->class === $class->getName() && !$method->isStatic() && !$method->isConstructor()) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($class->getMethods(), fn (ReflectionMethod $method): bool => $method->class === $class->getName() && !$method->isStatic() && !$method->isConstructor());
     }
 }

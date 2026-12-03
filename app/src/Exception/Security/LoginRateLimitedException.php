@@ -13,9 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LoginRateLimitedException extends ApiHttpException
 {
-    /**
-     * @param int|null $retryAfterSeconds
-     */
     public function __construct(?int $retryAfterSeconds)
     {
         parent::__construct(

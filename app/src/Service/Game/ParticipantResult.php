@@ -7,6 +7,7 @@ namespace App\Service\Game;
 use App\Dto\ParticipantTotalsDto;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
+use App\Entity\User;
 
 /**
  * A participant's result in a game: placement order, display name and three-dart average.
@@ -14,12 +15,6 @@ use App\Entity\GamePlayers;
  */
 final class ParticipantResult
 {
-    /**
-     * @param Game        $game
-     * @param GamePlayers $seat
-     *
-     * @return bool
-     */
     public static function recordCheckout(Game $game, GamePlayers $seat): bool
     {
         $finished = 0;
@@ -47,11 +42,6 @@ final class ParticipantResult
         return $active <= 1;
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return void
-     */
     public static function rankFinishedGame(Game $game): void
     {
         $finished = [];
@@ -78,11 +68,6 @@ final class ParticipantResult
 
     /**
      * Orders seats by placement, seats without one last by remaining score.
-     *
-     * @param GamePlayers $a
-     * @param GamePlayers $b
-     *
-     * @return int
      */
     public static function compareByPlacement(GamePlayers $a, GamePlayers $b): int
     {
@@ -103,14 +88,9 @@ final class ParticipantResult
         return $placementA <=> $placementB;
     }
 
-    /**
-     * @param GamePlayers $seat
-     *
-     * @return string|null
-     */
     public static function displayName(GamePlayers $seat): ?string
     {
-        if (null === $seat->getPlayer()) {
+        if (!$seat->getPlayer() instanceof User) {
             return null;
         }
 
@@ -122,14 +102,10 @@ final class ParticipantResult
     /**
      * The three-dart average: points divided by darts thrown, times three. A participant who
      * threw nothing averages 0.
-     *
-     * @param ParticipantTotalsDto|null $totals
-     *
-     * @return float
      */
     public static function threeDartAverage(?ParticipantTotalsDto $totals): float
     {
-        return null !== $totals && $totals->dartsThrown > 0
+        return $totals instanceof ParticipantTotalsDto && $totals->dartsThrown > 0
             ? $totals->totalScore * 3.0 / (float) $totals->dartsThrown
             : 0.0;
     }

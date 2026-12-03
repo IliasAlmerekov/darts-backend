@@ -13,11 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class GameRoomFullException extends ApiHttpException
 {
-    /**
-     * @param int $maxPlayers
-     *
-     * @return void
-     */
     public function __construct(int $maxPlayers)
     {
         parent::__construct(

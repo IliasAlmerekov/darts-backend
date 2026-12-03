@@ -25,8 +25,8 @@ final class OpenLobbyServiceTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->gameRepository = static::getContainer()->get(GameRepository::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->gameRepository = self::getContainer()->get(GameRepository::class);
     }
 
     protected function tearDown(): void

@@ -11,6 +11,7 @@ use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -31,8 +32,8 @@ final class OneStartedGameEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($this->entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $this->entityManager->flush();
         $this->client->loginUser($this->admin);
@@ -121,8 +122,6 @@ final class OneStartedGameEndpointTest extends WebTestCase
 
     /**
      * The exit flow aborts the started game, then asks for a rematch of that same game.
-     *
-     * @param string $uriPattern
      */
     #[DataProvider('rematchRoutes')]
     public function testRematchOfTheNewestAbortedGameReturnsALobby(string $uriPattern): void
@@ -143,14 +142,14 @@ final class OneStartedGameEndpointTest extends WebTestCase
     {
         $bob = $this->createPlayer('bob');
         $target = $this->createGame($targetStatus, [$bob, $this->createPlayer('vanya')]);
-        $newer = null !== $newerStatus ? $this->createGame($newerStatus, [$bob]) : null;
+        $newer = $newerStatus instanceof GameStatus ? $this->createGame($newerStatus, [$bob]) : null;
         $gameCount = $this->gameCount();
 
         $this->postJson(sprintf($uriPattern, $target->getGameId()));
 
         $this->assertGameNotNewest();
         self::assertSame($targetStatus, $this->statusOf($target));
-        if (null !== $newer) {
+        if ($newer instanceof Game) {
             self::assertSame($newerStatus, $this->statusOf($newer));
         }
         self::assertSame($gameCount, $this->gameCount());
@@ -213,15 +212,13 @@ final class OneStartedGameEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{GameStatus}>
+     * @return Iterator<string, array{GameStatus}>
      */
-    public static function newerGameStatuses(): array
+    public static function newerGameStatuses(): Iterator
     {
-        return [
-            'started' => [GameStatus::Started],
-            'lobby' => [GameStatus::Lobby],
-            'finished' => [GameStatus::Finished],
-        ];
+        yield 'started' => [GameStatus::Started];
+        yield 'lobby' => [GameStatus::Lobby];
+        yield 'finished' => [GameStatus::Finished];
     }
 
     public function testReopeningAStartedGameChangesNoOtherGame(): void
@@ -252,9 +249,6 @@ final class OneStartedGameEndpointTest extends WebTestCase
 
     /**
      * An admin who reaches an old game's summary must not abort the game in progress (ADR 0005).
-     *
-     * @param string $method
-     * @param string $uriPattern
      */
     #[DataProvider('undoRoutes')]
     public function testUndoOnAnOlderFinishedGameIsRejectedAndKeepsTheStartedGame(string $method, string $uriPattern): void
@@ -270,13 +264,11 @@ final class OneStartedGameEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return Iterator<string, array{string, string}>
      */
-    public static function undoRoutes(): array
+    public static function undoRoutes(): Iterator
     {
-        return [
-            'delta' => [Request::METHOD_DELETE, '/api/game/%d/throw/delta'],
-        ];
+        yield 'delta' => [Request::METHOD_DELETE, '/api/game/%d/throw/delta'];
     }
 
     /**
@@ -320,14 +312,12 @@ final class OneStartedGameEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{bool}>
+     * @return Iterator<string, array{bool}>
      */
-    public static function lobbyReuse(): array
+    public static function lobbyReuse(): Iterator
     {
-        return [
-            'new lobby' => [false],
-            'open lobby' => [true],
-        ];
+        yield 'new lobby' => [false];
+        yield 'open lobby' => [true];
     }
 
     private function createPlayer(string $label): User

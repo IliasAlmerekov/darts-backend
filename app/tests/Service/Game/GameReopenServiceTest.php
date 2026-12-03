@@ -53,7 +53,7 @@ final class GameReopenServiceTest extends TestCase
         $gameRepository->expects(self::once())->method('abortStartedGames')->with($game->getGameId());
         $gameRepository->method('findHighestGameId')->willReturn(7);
 
-        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), $lockedGame = new LockedGameTransactionFake($game), $this->createStub(RoundThrowsRepositoryInterface::class));
+        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), $lockedGame = new LockedGameTransactionFake($game), self::createStub(RoundThrowsRepositoryInterface::class));
 
         $service->reopen($game);
 
@@ -83,9 +83,9 @@ final class GameReopenServiceTest extends TestCase
             ->addGamePlayer($winningSeat)
             ->addGamePlayer($otherSeat);
 
-        $gameRepository = $this->createStub(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
         $gameRepository->method('findHighestGameId')->willReturn(7);
-        $service = new GameReopenService($this->createStub(EntityManagerInterface::class), new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), $this->createStub(RoundThrowsRepositoryInterface::class));
+        $service = new GameReopenService(self::createStub(EntityManagerInterface::class), new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), self::createStub(RoundThrowsRepositoryInterface::class));
 
         $service->reopen($game);
 
@@ -108,7 +108,7 @@ final class GameReopenServiceTest extends TestCase
         $gameRepository = $this->createMock(GameRepositoryInterface::class);
         $gameRepository->expects(self::never())->method('abortStartedGames');
 
-        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), $this->createStub(RoundThrowsRepositoryInterface::class));
+        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), self::createStub(RoundThrowsRepositoryInterface::class));
 
         $service->reopen($game);
 
@@ -124,8 +124,8 @@ final class GameReopenServiceTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('flush');
 
-        $gameRepository = $this->createStub(GameRepositoryInterface::class);
-        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), $this->createStub(RoundThrowsRepositoryInterface::class));
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
+        $service = new GameReopenService($entityManager, new FinishedGameTransition($gameRepository), new LockedGameTransactionFake($game), self::createStub(RoundThrowsRepositoryInterface::class));
 
         $this->expectException(GameReopenNotAllowedException::class);
         $service->reopen($game);

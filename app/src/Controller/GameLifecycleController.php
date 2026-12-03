@@ -39,14 +39,6 @@ final class GameLifecycleController extends AbstractController
     /**
      * Starts a game with provided settings.
      *
-     * @param Game                      $game
-     * @param GameStartServiceInterface $gameStartService
-     * @param GameStateReaderInterface  $gameStateReader
-     * @param Request                   $request
-     * @param StartGameRequest          $dto
-     *
-     * @return GameResponseDto
-     *
      * @throws ApiExceptionInterface
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
@@ -76,11 +68,6 @@ final class GameLifecycleController extends AbstractController
 
     /**
      * Finishes a game and returns a normalized summary.
-     *
-     * @param Game                       $game
-     * @param GameFinishServiceInterface $gameFinishService
-     *
-     * @return GameSummaryResponseDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -95,19 +82,11 @@ final class GameLifecycleController extends AbstractController
     #[Route('/api/game/{gameId}/finish', name: 'app_game_finish', methods: ['POST'], format: 'json')]
     public function finish(#[AttributeMapEntity(id: 'gameId')] Game $game, GameFinishServiceInterface $gameFinishService): GameSummaryResponseDto
     {
-        $result = $gameFinishService->finishGame($game);
-
-        return $result;
+        return $gameFinishService->finishGame($game);
     }
 
     /**
      * Reopens a finished game and returns current state.
-     *
-     * @param Game                       $game
-     * @param GameReopenServiceInterface $gameReopenService
-     * @param GameStateReaderInterface   $gameStateReader
-     *
-     * @return mixed
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -127,11 +106,6 @@ final class GameLifecycleController extends AbstractController
 
     /**
      * Returns finished game summary without mutating game state.
-     *
-     * @param Game                       $game
-     * @param GameFinishServiceInterface $gameFinishService
-     *
-     * @return GameSummaryResponseDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -151,14 +125,6 @@ final class GameLifecycleController extends AbstractController
 
     /**
      * Returns the current game state.
-     *
-     * @param Game                       $game
-     * @param GameAccessServiceInterface $gameAccessService
-     * @param GameStateReaderInterface   $gameStateReader
-     * @param Request                    $request
-     * @param string|null                $since
-     *
-     * @return Response
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Parameter(
@@ -198,11 +164,6 @@ final class GameLifecycleController extends AbstractController
 
     /**
      * Aborts a game.
-     *
-     * @param Game                      $game
-     * @param GameAbortServiceInterface $gameAbortService
-     *
-     * @return SuccessMessageDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -223,8 +184,6 @@ final class GameLifecycleController extends AbstractController
     }
 
     /**
-     * @param string $stateVersion
-     *
      * @return array<string, string>
      */
     private function createStateVersionHeaders(string $stateVersion): array
@@ -236,12 +195,6 @@ final class GameLifecycleController extends AbstractController
         ];
     }
 
-    /**
-     * @param string|null $ifNoneMatch
-     * @param string      $stateVersion
-     *
-     * @return bool
-     */
     private function isMatchingVersion(?string $ifNoneMatch, string $stateVersion): bool
     {
         if (null === $ifNoneMatch || '' === trim($ifNoneMatch)) {

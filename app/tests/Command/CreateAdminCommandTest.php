@@ -29,7 +29,7 @@ final class CreateAdminCommandTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $container = static::getContainer();
+        $container = self::getContainer();
 
         $this->entityManager = $container->get(EntityManagerInterface::class);
         $this->users = $container->get(UserRepository::class);
@@ -164,7 +164,7 @@ final class CreateAdminCommandTest extends KernelTestCase
         self::assertNull($admin->getRegisteredAt());
         self::assertNotSame(self::PASSWORD, $admin->getPassword());
 
-        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($hasher->isPasswordValid($admin, self::PASSWORD));
     }
 
@@ -178,7 +178,7 @@ final class CreateAdminCommandTest extends KernelTestCase
         $this->entityManager->clear();
         $admin = $this->users->findOneBy(['email' => 'admin@example.test']);
         self::assertInstanceOf(User::class, $admin);
-        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($hasher->isPasswordValid($admin, $password));
         self::assertFalse($hasher->isPasswordValid($admin, trim($password)));
     }
@@ -188,7 +188,7 @@ final class CreateAdminCommandTest extends KernelTestCase
      */
     private function createTester(Closure $stdinIsTerminal): CommandTester
     {
-        $container = static::getContainer();
+        $container = self::getContainer();
 
         return new CommandTester(new CreateAdminCommand(
             $container->get(UserRepositoryInterface::class),

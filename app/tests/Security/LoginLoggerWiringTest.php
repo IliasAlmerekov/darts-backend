@@ -7,6 +7,7 @@ namespace App\Tests\Security;
 use App\Tests\Support\SameOriginLogin;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
@@ -17,16 +18,16 @@ final class LoginLoggerWiringTest extends WebTestCase
 {
     public function testFailedLoginIsLoggedOnTheSecurityChannel(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
-        $logger = static::getContainer()->get('monolog.logger.security');
+        $logger = self::getContainer()->get('monolog.logger.security');
         self::assertInstanceOf(Logger::class, $logger);
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
         SameOriginLogin::post($client, 'nobody@example.invalid', 'x', ['REMOTE_ADDR' => '203.0.113.41']);
 
-        $records = array_values(array_filter($handler->getRecords(), static fn ($record): bool => 'Login failed.' === $record->message));
+        $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => 'Login failed.' === $record->message));
         self::assertCount(1, $records);
         self::assertSame('security', $records[0]->channel);
         self::assertSame(UserNotFoundException::class, $records[0]->context['previous_class']);

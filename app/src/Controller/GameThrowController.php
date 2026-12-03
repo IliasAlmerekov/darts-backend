@@ -29,13 +29,6 @@ final class GameThrowController extends AbstractController
 {
     /**
      * Records a throw and returns compact delta payload.
-     *
-     * @param int                       $gameId
-     * @param GameThrowServiceInterface $gameThrowService
-     * @param GameStateReaderInterface  $gameStateReader
-     * @param ThrowRequest              $dto
-     *
-     * @return ThrowAckDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: ThrowRequest::class)))]
@@ -61,12 +54,6 @@ final class GameThrowController extends AbstractController
 
     /**
      * Undoes the last recorded throw and returns compact delta payload.
-     *
-     * @param Game                      $game
-     * @param GameThrowServiceInterface $gameThrowService
-     * @param GameStateReaderInterface  $gameStateReader
-     *
-     * @return UndoAckDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(

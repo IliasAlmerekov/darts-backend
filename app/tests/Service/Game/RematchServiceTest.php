@@ -21,6 +21,8 @@ use App\Tests\Support\LockedGameTransactionFake;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use ReflectionException;
+use ReflectionProperty;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AllowMockObjectsWithoutExpectations]
@@ -28,15 +30,15 @@ final class RematchServiceTest extends TestCase
 {
     public function testCreateRematchThrowsGameNotFoundWhenOldGameMissing(): void
     {
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-        $playerManagementService = new PlayerManagementService($gamePlayersRepository, $entityManager, $gameRepository, $this->createStub(UserRepositoryInterface::class));
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $playerManagementService = new PlayerManagementService($gamePlayersRepository, $entityManager, $gameRepository, self::createStub(UserRepositoryInterface::class));
         $openLobbyService = $this->createMock(OpenLobbyServiceInterface::class);
         $openLobbyService->expects(self::never())->method('findOrCreate');
-        $invitationService = $this->createMock(InvitationServiceInterface::class);
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $invitationService = self::createStub(InvitationServiceInterface::class);
+        $urlGenerator = self::createStub(UrlGeneratorInterface::class);
 
         $service = new RematchService(
             $playerManagementService,
@@ -70,7 +72,7 @@ final class RematchServiceTest extends TestCase
         $entityManager->expects(self::atLeastOnce())->method('flush');
         $entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $func): mixed => $func());
 
-        $playerManagementService = new PlayerManagementService($gamePlayersRepository, $entityManager, $gameRepository, $this->createStub(UserRepositoryInterface::class));
+        $playerManagementService = new PlayerManagementService($gamePlayersRepository, $entityManager, $gameRepository, self::createStub(UserRepositoryInterface::class));
         $newLobby = new Game();
         $this->setPrivateProperty($newLobby, 'gameId', 100);
         $gameRepository->method('findOneByGameIdWithSeatsForUpdate')->with(100)->willReturn($newLobby);
@@ -103,11 +105,11 @@ final class RematchServiceTest extends TestCase
     }
 
     /**
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
     private function setPrivateProperty(object $object, string $property, mixed $value): void
     {
-        $ref = new \ReflectionProperty($object, $property);
+        $ref = new ReflectionProperty($object, $property);
         $ref->setValue($object, $value);
     }
 }

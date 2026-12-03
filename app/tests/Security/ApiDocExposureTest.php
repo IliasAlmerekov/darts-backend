@@ -16,15 +16,10 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class ApiDocExposureTest extends WebTestCase
 {
-    /**
-     * @param string $uri
-     *
-     * @return void
-     */
     #[DataProvider('apiDocRoutesProvider')]
     public function testApiDocRoutesAreNotExposedOutsideDev(string $uri): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->request('GET', $uri);
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
@@ -34,8 +29,6 @@ final class ApiDocExposureTest extends WebTestCase
      * Dev boots the functional kernel variant; every other environment boots the app kernel.
      *
      * @param array<string, mixed> $options
-     *
-     * @return KernelInterface
      */
     protected static function createKernel(array $options = []): KernelInterface
     {
@@ -48,16 +41,11 @@ final class ApiDocExposureTest extends WebTestCase
 
     /**
      * The real dev kernel serves the doc routes to an anonymous client.
-     *
-     * @param string $uri
-     * @param string $contentType
-     *
-     * @return void
      */
     #[DataProvider('devApiDocResponsesProvider')]
     public function testApiDocRoutesArePublicInDev(string $uri, string $contentType): void
     {
-        $client = static::createClient(['environment' => 'dev', 'debug' => true]);
+        $client = self::createClient(['environment' => 'dev', 'debug' => true]);
         $client->request('GET', $uri);
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -66,11 +54,6 @@ final class ApiDocExposureTest extends WebTestCase
 
     /**
      * The dev-only doc routes stay public: the catch-all ^/api rule must not lock them.
-     *
-     * @param string $path
-     * @param bool   $isPublic
-     *
-     * @return void
      */
     #[DataProvider('accessRuleProvider')]
     public function testSecurityConfigKeepsApiDocPublic(string $path, bool $isPublic): void

@@ -17,8 +17,6 @@ final class GameNotNewestException extends ApiHttpException
 {
     /**
      * @param list<GameStatus> $allowedStatuses
-     *
-     * @return void
      */
     public function __construct(array $allowedStatuses)
     {

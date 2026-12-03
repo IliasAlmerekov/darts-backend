@@ -37,11 +37,11 @@ final class PlayerProfileServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->gameStatisticsService = $this->createStub(GameStatisticsServiceInterface::class);
-        $this->gameRepository = $this->createStub(GameRepositoryInterface::class);
-        $this->gamePlayersRepository = $this->createStub(GamePlayersRepositoryInterface::class);
-        $this->playerStatisticsRepository = $this->createStub(PlayerStatisticsRepositoryInterface::class);
-        $this->entityManager = $this->createStub(EntityManagerInterface::class);
+        $this->gameStatisticsService = self::createStub(GameStatisticsServiceInterface::class);
+        $this->gameRepository = self::createStub(GameRepositoryInterface::class);
+        $this->gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $this->playerStatisticsRepository = self::createStub(PlayerStatisticsRepositoryInterface::class);
+        $this->entityManager = self::createStub(EntityManagerInterface::class);
         $this->entityManager->method('wrapInTransaction')->willReturnCallback(function (callable $operation): mixed {
             $this->inTransaction = true;
             try {

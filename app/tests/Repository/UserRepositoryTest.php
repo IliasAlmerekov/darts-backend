@@ -20,8 +20,8 @@ final class UserRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repository = static::getContainer()->get(UserRepository::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repository = self::getContainer()->get(UserRepository::class);
     }
 
     protected function tearDown(): void
@@ -37,7 +37,10 @@ final class UserRepositoryTest extends KernelTestCase
         $user3 = $this->createUser('gamma');
         $this->entityManager->flush();
 
-        $result = $this->repository->findByIds([$user1->getId(), $user3->getId()]);
+        $result = $this->repository->findByIds([
+            $user1->getId() ?? self::fail('alpha has no id'),
+            $user3->getId() ?? self::fail('gamma has no id'),
+        ]);
 
         $ids = array_map(static fn (User $u): int => $u->getId(), $result);
         sort($ids);

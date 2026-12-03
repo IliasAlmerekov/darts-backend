@@ -13,12 +13,6 @@ parameters:
 			path: src/Controller/GameStatsController.php
 
 		-
-			message: '#^Only booleans are allowed in an if condition, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
-			identifier: if.condNotBoolean
-			count: 1
-			path: src/Controller/SecurityController.php
-
-		-
 			message: '#^@readonly property cannot have a default value\.$#'
 			identifier: property.readOnlyByPhpDocDefaultValue
 			count: 1
@@ -469,96 +463,6 @@ parameters:
 			path: src/Repository/RoundThrowsRepositoryInterface.php
 
 		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: src/Repository/UserRepository.php
-
-		-
-			message: '#^Method App\\Repository\\UserRepository\:\:findByIds\(\) has parameter \$ids with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Repository/UserRepository.php
-
-		-
-			message: '#^Cannot access offset ''placement'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Cannot access offset ''playerId'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Cannot access offset ''position'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Cannot access offset ''roundAverage'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Cannot access offset ''roundsPlayed'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Cannot access offset ''username'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Method App\\Service\\Game\\GameFinishService\:\:createFinishedPlayerDtos\(\) has parameter \$finishedPlayers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$placement of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$playerId of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$position of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$roundAverage of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects float, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$roundsPlayed of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
-			message: '#^Parameter \$username of class App\\Dto\\GameSummaryFinishedPlayerDto constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Game/GameFinishService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>turns" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -599,12 +503,6 @@ parameters:
 			identifier: throws.unusedType
 			count: 1
 			path: src/Service/Game/RematchService.php
-
-		-
-			message: '#^Only booleans are allowed in a negated boolean, App\\Entity\\RoundThrows\|null given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: src/Service/Game/UndoThrowService.php
 
 		-
 			message: '#^Unused App\\Service\\Invitation\\InvitationServiceInterface\:\:getUsersForGame$#'
@@ -693,12 +591,6 @@ parameters:
 		-
 			message: '#^Method App\\Tests\\Benchmark\\GameEndpointsBaselineTest\:\:measureRequest\(\) should return array\{sqlCount\: int, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float\} but returns array\{sqlCount\: mixed, latencyMs\: float, sqlTimeMs\: float, appDurationMs\: float\}\.$#'
 			identifier: return.type
-			count: 1
-			path: tests/Benchmark/GameEndpointsBaselineTest.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$players$#'
-			identifier: parameter.notFound
 			count: 1
 			path: tests/Benchmark/GameEndpointsBaselineTest.php
 
@@ -955,12 +847,6 @@ parameters:
 			path: tests/Controller/ApiContractEndpointTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/ApiContractEndpointTest.php
-
-		-
 			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -1045,12 +931,6 @@ parameters:
 			path: tests/Controller/ErrorControllerTest.php
 
 		-
-			message: '#^You should use assertFalse\(\) instead of assertSame\(\) when expecting "false"$#'
-			identifier: phpunit.assertFalse
-			count: 1
-			path: tests/Controller/ErrorControllerTest.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -1069,52 +949,10 @@ parameters:
 			path: tests/Controller/FinishingThrowEndpointTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSummaryResponseDto'' and App\\Dto\\GameSummaryResponseDto will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\HttpFoundation\\\\Response'' and Symfony\\Component\\HttpFoundation\\Response will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 4
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 15
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
 			identifier: doctrine.noEntityMocking
-			count: 13
+			count: 3
 			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameRoomControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameRoomControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:identicalTo\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameRoomControllerTest.php
 
 		-
 			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$doubleOut is assigned outside of its declaring class\.$#'
@@ -1129,51 +967,15 @@ parameters:
 			path: tests/Controller/GameSettingsControllerTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSettingsResponseDto'' and App\\Dto\\GameSettingsResponseDto will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
 			count: 4
 			path: tests/Controller/GameSettingsControllerTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertFalse\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 6
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 4
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
 			identifier: doctrine.noEntityMocking
-			count: 4
+			count: 3
 			path: tests/Controller/GameSettingsControllerTest.php
 
 		-
@@ -1187,36 +989,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Controller/GameStartResponseEndpointTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameOverviewResponseDto'' and App\\Dto\\GameOverviewResponseDto will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\PlayerStatsResponseDto'' and App\\Dto\\PlayerStatsResponseDto will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 5
-			path: tests/Controller/GameStatsControllerTest.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -1237,46 +1009,10 @@ parameters:
 			path: tests/Controller/GameStatusTransitionsEndpointTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\UndoAckDto'' and App\\Dto\\UndoAckDto will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameThrowControllerTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\ThrowAckDto'' and App\\Dto\\ThrowAckDto will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Controller/GameThrowControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameThrowControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/GameThrowControllerTest.php
-
-		-
-			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
-			identifier: doctrine.noEntityMocking
-			count: 1
-			path: tests/Controller/GameThrowControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/InvitationControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/InvitationControllerTest.php
 
 		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
@@ -1639,36 +1375,6 @@ parameters:
 			path: tests/Controller/PlayerStatsSortEndpointTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/ReadinessEndpointTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/RegistrationControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/RegistrationControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:identicalTo\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/RegistrationControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Controller/RegistrationControllerTest.php
-
-		-
 			message: '#^Cannot access offset ''email'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -1771,12 +1477,6 @@ parameters:
 			path: tests/Controller/RematchSeatOrderEndpointTest.php
 
 		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Controller/RematchSeatOrderEndpointTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\Game'' and App\\Entity\\Game will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
@@ -1789,36 +1489,6 @@ parameters:
 			path: tests/Controller/RequestValidationPayloadCodeEndpointTest.php
 
 		-
-			message: '#^Casting to string something that''s already string\.$#'
-			identifier: cast.useless
-			count: 1
-			path: tests/Controller/RoomStreamEndpointTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<mixed\> will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/SecurityControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertEquals\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 4
-			path: tests/Controller/SecurityControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/SecurityControllerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Controller/SecurityControllerTest.php
-
-		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
 			identifier: doctrine.noEntityMocking
 			count: 1
@@ -1828,12 +1498,6 @@ parameters:
 			message: '#^Method App\\Tests\\Controller\\SecurityControllerTest\:\:createUserMock\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: tests/Controller/SecurityControllerTest.php
-
-		-
-			message: '#^Part \$service \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
 			path: tests/Controller/SecurityControllerTest.php
 
 		-
@@ -1985,30 +1649,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Dto/RoomCreateRequestValidationTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 3
-			path: tests/EventSubscriber/ApiViewSubscriberTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 8
-			path: tests/EventSubscriber/ApiViewSubscriberTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:assertTrue\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/EventSubscriber/ApiViewSubscriberTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 4
-			path: tests/EventSubscriber/ApiViewSubscriberTest.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -2905,12 +2545,6 @@ parameters:
 			path: tests/Repository/ConcurrentSeatingTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 8
-			path: tests/Repository/ConcurrentSeatingTest.php
-
-		-
 			message: '#^PHPDoc tag @var with type Doctrine\\ORM\\EntityManagerInterface is not subtype of type Doctrine\\ORM\\EntityManager\.$#'
 			identifier: varTag.type
 			count: 2
@@ -3024,12 +2658,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: tests/Repository/PlacementMigrationTest.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Repository/PlacementMigrationTest.php
 
@@ -3157,36 +2785,6 @@ parameters:
 			path: tests/Security/ApiAccessMatrixTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Security/ApiAuthenticationEntryPointTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:anything\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 3
-			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 3
-			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 12
-			path: tests/Security/ApiAuthenticationFailureHandlerTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 7
-			path: tests/Security/ApiAuthenticationSuccessHandlerTest.php
-
-		-
 			message: '#^Cannot access offset ''access_control'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -3289,18 +2887,6 @@ parameters:
 			path: tests/Service/Game/GameFinishServiceTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 7
-			path: tests/Service/Game/GameReopenServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\Assert\:\:callback\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Service/Game/GameRoomServiceTest.php
-
-		-
 			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$doubleOut is assigned outside of its declaring class\.$#'
 			identifier: property.readOnlyByPhpDocAssignOutOfClass
 			count: 3
@@ -3316,12 +2902,6 @@ parameters:
 			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$tripleOut is assigned outside of its declaring class\.$#'
 			identifier: property.readOnlyByPhpDocAssignOutOfClass
 			count: 3
-			path: tests/Service/Game/GameSettingsServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 5
 			path: tests/Service/Game/GameSettingsServiceTest.php
 
 		-
@@ -3355,20 +2935,8 @@ parameters:
 			path: tests/Service/Game/GameStartServiceTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 6
-			path: tests/Service/Game/GameStartServiceTest.php
-
-		-
 			message: '#^Cannot call method setPlacement\(\) on App\\Entity\\GamePlayers\|false\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: tests/Service/Game/GameStateVersionServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
 			count: 1
 			path: tests/Service/Game/GameStateVersionServiceTest.php
 
@@ -3457,12 +3025,6 @@ parameters:
 			path: tests/Service/Game/GameThrowServiceTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 72
-			path: tests/Service/Game/GameThrowServiceTest.php
-
-		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
 			identifier: doctrine.noEntityMocking
 			count: 1
@@ -3487,22 +3049,10 @@ parameters:
 			path: tests/Service/Game/LockedGameTransactionTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 9
-			path: tests/Service/Game/LockedGameTransactionTest.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
 			path: tests/Service/Game/OpenLobbyServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Service/Game/RematchServiceTest.php
 
 		-
 			message: '#^Method App\\Tests\\Service\\Game\\ThrowScoringContractTest\:\:cases\(\) should return list\<array\{outRule\: string, scoreBefore\: int, dart\: array\{value\: int, isDouble\: bool, isTriple\: bool\}, bust\: bool, scoreAfter\: int\}\> but returns mixed\.$#'
@@ -3541,46 +3091,16 @@ parameters:
 			path: tests/Service/Player/PlayerManagementServiceTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
-			path: tests/Service/Player/PlayerManagementServiceTest.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
 			path: tests/Service/Player/PlayerManagementServiceTest.php
 
 		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 5
-			path: tests/Service/Player/PlayerProfileServiceTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Service/Registration/RegistrationServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 1
-			path: tests/Service/Registration/RegistrationServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Service\\Security\\SecurityServiceTest\:\:userWithIdAndRoles\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Service/Security/SecurityServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$roles of method App\\Entity\\User\:\:setRoles\(\) expects list\<string\>, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Service/Security/SecurityServiceTest.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -3592,12 +3112,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
-			path: tests/Service/Sse/SseStreamServiceTest.php
-
-		-
-			message: '#^Dynamic call to static method PHPUnit\\Framework\\TestCase\:\:createStub\(\)\.$#'
-			identifier: staticMethod.dynamicCall
-			count: 2
 			path: tests/Service/Sse/SseStreamServiceTest.php
 
 		-
@@ -3625,7 +3139,7 @@ parameters:
 			path: tests/Support/ScratchDatabase.php
 
 		-
-			message: '#^Parameter \#1 \$params of static method Doctrine\\DBAL\\DriverManager\:\:getConnection\(\) expects array\{application_name\?\: string, charset\?\: string, connectstring\?\: string, dbname\?\: string, defaultTableOptions\?\: array\<string, mixed\>, driver\?\: ''ibm_db2''\|''mysqli''\|''oci8''\|''pdo_mysql''\|''pdo_oci''\|''pdo_pgsql''\|''pdo_sqlite''\|''pdo_sqlsrv''\|''pgsql''\|''sqlite3''\|''sqlsrv'', driverClass\?\: class\-string\<Doctrine\\DBAL\\Driver\>, driverOptions\?\: array\<mixed\>, \.\.\.\}, non\-empty\-array\<string, mixed\> given\.$#'
+			message: '#^Parameter \#1 \$params of static method Doctrine\\DBAL\\DriverManager\:\:getConnection\(\) expects array\{application_name\?\: string, charset\?\: string, connectstring\?\: string, dbname\?\: string, defaultTableOptions\?\: array\<string, mixed\>, driver\?\: ''ibm_db2''\|''mysqli''\|''oci8''\|''pdo_mysql''\|''pdo_oci''\|''pdo_pgsql''\|''pdo_sqlite''\|''pdo_sqlsrv''\|''pgsql''\|''sqlite3''\|''sqlsrv'', driverClass\?\: class\-string\<Doctrine\\DBAL\\Driver\>, driverOptions\?\: array\<mixed\>, \.\.\.\}, non\-empty\-array\<''charset''\|''dbname''\|''driver''\|''host''\|''password''\|''port''\|''serverVersion''\|''user'', mixed\> given\.$#'
 			identifier: argument.type
 			count: 2
 			path: tests/Support/ScratchDatabase.php

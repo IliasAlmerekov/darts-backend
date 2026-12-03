@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,8 +37,8 @@ final class LobbySeatsEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'seats', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'seats', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'seats', 'second', ['ROLE_PLAYER']);
@@ -138,7 +139,7 @@ final class LobbySeatsEndpointTest extends WebTestCase
     public function testAddGuestToFullLobbyIsRejected(): void
     {
         $handler = new TestHandler();
-        $logger = static::getContainer()->get('monolog.logger.request');
+        $logger = self::getContainer()->get('monolog.logger.request');
         self::assertInstanceOf(Logger::class, $logger);
         $logger->pushHandler($handler);
         $gameId = $this->createGame(GameStatus::Lobby, $this->createPlayers(Game::MAX_PARTICIPANTS));
@@ -148,7 +149,7 @@ final class LobbySeatsEndpointTest extends WebTestCase
 
         self::assertCount(Game::MAX_PARTICIPANTS, $this->storedSeats($gameId));
         self::assertSame($usersBefore, $this->userCount());
-        $records = array_values(array_filter($handler->getRecords(), static fn ($record): bool => ($record->context['exception'] ?? null) instanceof GameRoomFullException));
+        $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => ($record->context['exception'] ?? null) instanceof GameRoomFullException));
         self::assertCount(1, $records);
         self::assertSame(Level::Warning, $records[0]->level);
     }

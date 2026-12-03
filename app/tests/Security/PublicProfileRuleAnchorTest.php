@@ -7,6 +7,7 @@ namespace App\Tests\Security;
 use App\Tests\Support\PayloadCode\PayloadCodeKernel;
 use App\Tests\Support\TestUserFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 final class PublicProfileRuleAnchorTest extends WebTestCase
 {
-    #[\Override]
+    #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
         return new PayloadCodeKernel('test', true);
@@ -26,8 +27,8 @@ final class PublicProfileRuleAnchorTest extends WebTestCase
 
     public function testPathWithExtraSegmentIsDeniedToAPlayer(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = TestUserFactory::create($entityManager, 'anchor', 'player', ['ROLE_PLAYER']);
         $entityManager->flush();
         $client->loginUser($player);

@@ -15,12 +15,6 @@ use Override;
 
 final readonly class LockedGameTransaction implements LockedGameTransactionInterface
 {
-    /**
-     * @param GameAccessServiceInterface   $gameAccessService
-     * @param EntityManagerInterface       $entityManager
-     * @param RetryingTransactionInterface $retryingTransaction
-     * @param GameRepositoryInterface      $gameRepository
-     */
     public function __construct(
         private GameAccessServiceInterface $gameAccessService,
         private EntityManagerInterface $entityManager,
@@ -32,7 +26,6 @@ final readonly class LockedGameTransaction implements LockedGameTransactionInter
     /**
      * @template T
      *
-     * @param int             $gameId
      * @param Closure(Game):T $operation
      *
      * @return T
@@ -48,7 +41,6 @@ final readonly class LockedGameTransaction implements LockedGameTransactionInter
     /**
      * @template T
      *
-     * @param int             $gameId
      * @param Closure(Game):T $operation
      *
      * @return T
@@ -61,11 +53,6 @@ final readonly class LockedGameTransaction implements LockedGameTransactionInter
         return $this->retryingTransaction->run(fn (): mixed => $operation($this->lock($gameId)));
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return Game
-     */
     private function lock(int $gameId): Game
     {
         return $this->gameRepository->findOneByGameIdWithSeatsForUpdate($gameId) ?? throw new GameNotFoundException();

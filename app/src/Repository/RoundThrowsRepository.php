@@ -9,26 +9,19 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Override;
 
 /**
  * @extends ServiceEntityRepository<RoundThrows>
  */
 final class RoundThrowsRepository extends ServiceEntityRepository implements RoundThrowsRepositoryInterface
 {
-    /**
-     * @param ManagerRegistry $registry
-     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, RoundThrows::class);
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return RoundThrows|null
-     */
-    #[\Override]
+    #[Override]
     public function findEntityLatestForGame(int $gameId): ?RoundThrows
     {
         return $this->createQueryBuilder('rt')
@@ -40,13 +33,7 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->getOneOrNullResult();
     }
 
-    /**
-     * @param int $gameId
-     * @param int $playerId
-     *
-     * @return RoundThrows|null
-     */
-    #[\Override]
+    #[Override]
     public function findLatestForGameAndPlayer(int $gameId, int $playerId): ?RoundThrows
     {
         return $this->createQueryBuilder('rt')
@@ -60,14 +47,7 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->getOneOrNullResult();
     }
 
-    /**
-     * @param int $gameId
-     * @param int $playerId
-     * @param int $throwId
-     *
-     * @return RoundThrows|null
-     */
-    #[\Override]
+    #[Override]
     public function findLatestForGameAndPlayerBeforeThrow(int $gameId, int $playerId, int $throwId): ?RoundThrows
     {
         return $this->createLatestBeforeThrowQueryBuilder($gameId, $throwId)
@@ -78,12 +58,9 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
     }
 
     /**
-     * @param int $gameId
-     * @param int $roundNumber
-     *
      * @return array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}>
      */
-    #[\Override]
+    #[Override]
     public function findCurrentRoundStateSnapshot(int $gameId, int $roundNumber): array
     {
         $connection = $this->getEntityManager()->getConnection();
@@ -130,11 +107,9 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
     }
 
     /**
-     * @param int $gameId
-     *
      * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
      */
-    #[\Override]
+    #[Override]
     public function findRoundHistoryForGame(int $gameId): array
     {
         $rows = $this->createGameStateThrowQueryBuilder()
@@ -151,12 +126,9 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
     }
 
     /**
-     * @param int $gameId
-     * @param int $roundNumber
-     *
      * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
      */
-    #[\Override]
+    #[Override]
     public function findRoundAndLatestThrowsForGame(int $gameId, int $roundNumber): array
     {
         // Throws are only appended or undone from the end, so a player's highest throw id is the
@@ -183,9 +155,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
         return $this->normalizeGameStateThrowRows($rows);
     }
 
-    /**
-     * @return QueryBuilder
-     */
     private function createGameStateThrowQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('rt')
@@ -201,12 +170,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->innerJoin('rt.round', 'r');
     }
 
-    /**
-     * @param int $gameId
-     * @param int $throwId
-     *
-     * @return QueryBuilder
-     */
     private function createLatestBeforeThrowQueryBuilder(int $gameId, int $throwId): QueryBuilder
     {
         return $this->createQueryBuilder('rt')
@@ -225,17 +188,15 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
      */
     private function normalizeGameStateThrowRows(array $rows): array
     {
-        return array_map(static function (array $row): array {
-            return [
-                'playerId' => (int) $row['playerId'],
-                'roundNumber' => (int) $row['roundNumber'],
-                'throwNumber' => (int) $row['throwNumber'],
-                'value' => (int) $row['value'],
-                'isDouble' => isset($row['isDouble']) ? (bool) $row['isDouble'] : false,
-                'isTriple' => isset($row['isTriple']) ? (bool) $row['isTriple'] : false,
-                'isBust' => isset($row['isBust']) ? (bool) $row['isBust'] : false,
-            ];
-        }, $rows);
+        return array_map(static fn (array $row): array => [
+            'playerId' => (int) $row['playerId'],
+            'roundNumber' => (int) $row['roundNumber'],
+            'throwNumber' => (int) $row['throwNumber'],
+            'value' => (int) $row['value'],
+            'isDouble' => isset($row['isDouble']) && (bool) $row['isDouble'],
+            'isTriple' => isset($row['isTriple']) && (bool) $row['isTriple'],
+            'isBust' => isset($row['isBust']) && (bool) $row['isBust'],
+        ], $rows);
     }
 
     /**
@@ -270,9 +231,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
 
     /**
      * @param array<string, mixed> $row
-     * @param string               $key
-     *
-     * @return mixed
      */
     private function resolveSnapshotRowValue(array $row, string $key): mixed
     {

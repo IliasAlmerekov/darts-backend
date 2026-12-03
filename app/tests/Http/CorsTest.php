@@ -6,6 +6,7 @@ namespace App\Tests\Http;
 
 use App\Entity\Game;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +23,7 @@ final class CorsTest extends WebTestCase
 
     public function testPreflightAllowsIfNoneMatch(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request('OPTIONS', '/api/game/1', server: [
             'HTTP_ORIGIN' => self::ORIGIN,
@@ -38,13 +39,13 @@ final class CorsTest extends WebTestCase
 
     public function testGameResponseExposesVersionHeaders(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'cors', 'admin', ['ROLE_ADMIN']);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus(GameStatus::Started);
         $entityManager->persist($game);
         $entityManager->flush();

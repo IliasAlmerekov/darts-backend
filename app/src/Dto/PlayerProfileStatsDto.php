@@ -22,7 +22,6 @@ final class PlayerProfileStatsDto
      * @param int                                      $wins                     counted games with placement 1
      * @param float|null                               $winRate                  null when gamesPlayed is 0
      * @param float|null                               $checkoutRate             checkout hits per 100 attempts, null without attempts
-     * @param int                                      $checkoutHits
      * @param int                                      $checkoutAttempts         darts thrown while one dart could check out
      * @param list<PlayerProfileFieldHitsDto>          $hitDistribution          always 62 entries, one per board field: S1, D1, T1 to T20, BULL, BULLSEYE
      * @param PlayerProfileHitDistributionByOutRuleDto $hitDistributionByOutRule hitDistribution split by each game's out rule

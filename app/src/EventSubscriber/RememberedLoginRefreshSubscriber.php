@@ -11,7 +11,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\RememberMe\RememberMeDetails;
 use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
 use Symfony\Component\Security\Http\RememberMe\ResponseListener;
@@ -23,19 +25,13 @@ use Symfony\Component\Security\Http\RememberMe\ResponseListener;
  * A player whose session stays alive would otherwise never move `lastUsed` forward, and
  * would be logged out 7 days after the last restored login instead of the last visit.
  */
-final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
+final readonly class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @param TokenStorageInterface      $tokenStorage
-     * @param RememberMeHandlerInterface $rememberMeHandler
-     * @param RememberedLoginPolicy      $policy
-     * @param string                     $cookieName
-     */
     public function __construct(
-        private readonly TokenStorageInterface $tokenStorage,
-        private readonly RememberMeHandlerInterface $rememberMeHandler,
-        private readonly RememberedLoginPolicy $policy,
-        private readonly string $cookieName,
+        private TokenStorageInterface $tokenStorage,
+        private RememberMeHandlerInterface $rememberMeHandler,
+        private RememberedLoginPolicy $policy,
+        private string $cookieName,
     ) {
     }
 
@@ -49,11 +45,6 @@ final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
         return [KernelEvents::RESPONSE => ['onKernelResponse', 10]];
     }
 
-    /**
-     * @param ResponseEvent $event
-     *
-     * @return void
-     */
     public function onKernelResponse(ResponseEvent $event): void
     {
         $request = $event->getRequest();
@@ -64,7 +55,7 @@ final class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
 
         $token = $this->tokenStorage->getToken();
         $user = $token?->getUser();
-        if (null === $token || $token instanceof RememberMeToken || null === $user || !$this->policy->isRemembered($user)) {
+        if (!$token instanceof TokenInterface || $token instanceof RememberMeToken || !$user instanceof UserInterface || !$this->policy->isRemembered($user)) {
             return;
         }
 

@@ -14,9 +14,6 @@ namespace App\Dto;
 final class GameOverviewResponseDto
 {
     /**
-     * @param int                       $limit
-     * @param int                       $offset
-     * @param int                       $total
      * @param list<GameOverviewItemDto> $items
      */
     public function __construct(

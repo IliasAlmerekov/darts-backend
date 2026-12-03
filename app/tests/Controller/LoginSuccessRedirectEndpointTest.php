@@ -8,11 +8,13 @@ use App\Entity\Game;
 use App\Entity\Invitation;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\SameOriginLogin;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -31,54 +33,50 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     public function testPlayerWithoutCurrentGameLandsOnProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $client->loginUser($player);
 
         $payload = $this->getLoginSuccess($client);
 
-        self::assertSame(self::loginBody($player, '/playerprofile'), $payload);
+        self::assertSame($this->loginBody($player, '/playerprofile'), $payload);
     }
 
     /**
-     * @return array<string, array{GameStatus}>
+     * @return Iterator<string, array{GameStatus}>
      */
-    public static function currentGameStatuses(): array
+    public static function currentGameStatuses(): Iterator
     {
-        return [
-            'lobby' => [GameStatus::Lobby],
-            'started' => [GameStatus::Started],
-        ];
+        yield 'lobby' => [GameStatus::Lobby];
+        yield 'started' => [GameStatus::Started];
     }
 
     #[DataProvider('currentGameStatuses')]
     public function testPlayerWithCurrentGameReturnsToIt(GameStatus $status): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame($status, $player);
         $client->loginUser($player);
 
         $payload = $this->getLoginSuccess($client);
 
-        self::assertSame(self::loginBody($player, '/joined', ['gameId' => $gameId]), $payload);
+        self::assertSame($this->loginBody($player, '/joined', ['gameId' => $gameId]), $payload);
     }
 
     /**
-     * @return array<string, array{GameStatus}>
+     * @return Iterator<string, array{GameStatus}>
      */
-    public static function endedGameStatuses(): array
+    public static function endedGameStatuses(): Iterator
     {
-        return [
-            'finished' => [GameStatus::Finished],
-            'aborted' => [GameStatus::Aborted],
-        ];
+        yield 'finished' => [GameStatus::Finished];
+        yield 'aborted' => [GameStatus::Aborted];
     }
 
     #[DataProvider('endedGameStatuses')]
     public function testPlayerWhoseGamesAllEndedLandsOnProfile(GameStatus $status): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame($status, $player);
         $client->loginUser($player);
@@ -91,7 +89,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     public function testPlayerRemovedFromTheRoomLandsOnProfile(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, $player);
@@ -109,8 +107,8 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     public function testPostLoginWithCurrentGameReturnsToIt(): void
     {
-        $client = static::createClient();
-        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $client = self::createClient();
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         $player = $this->createUser('poster', 'ROLE_PLAYER');
         $player->setPassword($hasher->hashPassword($player, 'correct-password'));
         $gameId = $this->createGame(GameStatus::Lobby, $player);
@@ -124,8 +122,8 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     public function testFailedInvitationLandsOnProfileEvenWithACurrentGame(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Lobby, $player);
         $startedGameId = $this->createGame(GameStatus::Started, $this->createUser('other', 'ROLE_PLAYER'));
@@ -145,13 +143,13 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     public function testAdminWithoutInvitationLandsOnStart(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $client->loginUser($admin);
 
         $payload = $this->getLoginSuccess($client);
 
-        self::assertSame(self::loginBody($admin, '/start'), $payload);
+        self::assertSame($this->loginBody($admin, '/start'), $payload);
     }
 
     /**
@@ -161,7 +159,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
      *
      * @return array<string, mixed>
      */
-    private static function loginBody(User $user, string $frontendPath, array $extra = []): array
+    private function loginBody(User $user, string $frontendPath, array $extra = []): array
     {
         return [
             'success' => true,
@@ -203,7 +201,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     private function createUser(string $label, string $role): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, [$role]);
         $entityManager->flush();
 
@@ -212,11 +210,11 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, User $player): int
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
 

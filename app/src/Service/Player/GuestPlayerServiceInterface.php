@@ -12,9 +12,6 @@ use App\Exception\Game\GameNotFoundException;
 interface GuestPlayerServiceInterface
 {
     /**
-     * @param int    $gameId
-     * @param string $username
-     *
      * @return array{playerId:int,name:string,position:int|null,placement:int|null,isGuest:bool}
      *
      * @throws GameNotFoundException When no game has this ID

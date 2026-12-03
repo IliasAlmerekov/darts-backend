@@ -17,6 +17,7 @@ use OpenApi\Attributes as OA;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -30,12 +31,8 @@ use Throwable;
 #[OA\Tag(name: 'Invitations')]
 final class InvitationController extends AbstractController
 {
-    private string $frontendUrl;
+    private readonly string $frontendUrl;
 
-    /**
-     * @param string          $frontendUrl
-     * @param LoggerInterface $logger
-     */
     public function __construct(
         string $frontendUrl,
         private readonly LoggerInterface $logger,
@@ -45,11 +42,6 @@ final class InvitationController extends AbstractController
 
     /**
      * Creates or returns an invitation for the given game.
-     *
-     * @param Game                       $game
-     * @param InvitationServiceInterface $invitationService
-     *
-     * @return InvitationResponseDto
      */
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -68,11 +60,6 @@ final class InvitationController extends AbstractController
 
     /**
      * Joins an invitation by UUID and stores it in session.
-     *
-     * @param Invitation       $invitation
-     * @param SessionInterface $session
-     *
-     * @return Response
      */
     #[OA\Parameter(
         name: 'uuid',
@@ -89,7 +76,7 @@ final class InvitationController extends AbstractController
     )]
     #[Security(name: null)]
     #[Route('/api/invite/join/{uuid}', name: 'join_invitation', methods: ['GET'], format: 'json')]
-    public function joinInvitation(#[MapEntity(mapping: ['uuid' => 'uuid'])] Invitation $invitation, SessionInterface $session): Response
+    public function joinInvitation(#[MapEntity(mapping: ['uuid' => 'uuid'])] Invitation $invitation, SessionInterface $session): RedirectResponse
     {
         $gameId = $invitation->getGameId();
         if (null === $gameId) {

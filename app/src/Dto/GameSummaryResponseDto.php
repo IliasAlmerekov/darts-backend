@@ -15,11 +15,6 @@ use OpenApi\Attributes as OA;
 final class GameSummaryResponseDto
 {
     /**
-     * @param int                                $gameId
-     * @param string|null                        $finishedAt
-     * @param GameSummaryWinnerDto|null          $winner
-     * @param int                                $winnerRoundsPlayed
-     * @param float                              $winnerRoundAverage
      * @param list<GameSummaryFinishedPlayerDto> $finishedPlayers
      */
     public function __construct(

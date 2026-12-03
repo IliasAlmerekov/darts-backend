@@ -7,10 +7,12 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -27,7 +29,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testPlayerInLobbyGetsGameIdAndLobbyStatus(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, $player);
         $client->loginUser($player);
@@ -37,7 +39,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testPlayerInStartedGameGetsStartedStatus(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Started, $player);
         $client->loginUser($player);
@@ -47,7 +49,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testPlayerInNoGameGetsNulls(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Lobby, $this->createUser('other', 'ROLE_PLAYER'));
         $client->loginUser($player);
@@ -57,7 +59,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testPlayerRemovedFromRoomGetsNulls(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, $player);
@@ -74,7 +76,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
     #[DataProvider('finishedStatuses')]
     public function testPlayerWithOnlyFinishedOrAbortedGamesGetsNulls(GameStatus $status): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame($status, $player);
         $client->loginUser($player);
@@ -83,19 +85,17 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{GameStatus}>
+     * @return Iterator<string, array{GameStatus}>
      */
-    public static function finishedStatuses(): array
+    public static function finishedStatuses(): Iterator
     {
-        return [
-            'finished' => [GameStatus::Finished],
-            'aborted' => [GameStatus::Aborted],
-        ];
+        yield 'finished' => [GameStatus::Finished];
+        yield 'aborted' => [GameStatus::Aborted];
     }
 
     public function testNewestLobbyBeatsOldFinishedGame(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Finished, $player);
         $lobbyId = $this->createGame(GameStatus::Lobby, $player);
@@ -106,7 +106,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testMostRecentlyJoinedGameWinsOverOlderStartedGame(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Started, $player);
         $newerId = $this->createGame(GameStatus::Started, $player);
@@ -117,7 +117,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testJoinOrderWinsOverGameCreationOrder(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $olderGame = $this->createEmptyGame(GameStatus::Started);
         $newerGame = $this->createEmptyGame(GameStatus::Started);
@@ -130,7 +130,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testLobbyJoinedAfterStartedWinsAndStartedJoinedAfterLobbyWins(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Started, $player);
         $lobbyId = $this->createGame(GameStatus::Lobby, $player);
@@ -145,7 +145,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testPlayerCopiedIntoRematchLobbyGetsTheRematch(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $finishedId = $this->createGame(GameStatus::Finished, $player);
@@ -165,7 +165,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testAnonymousGets401(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, self::URI);
 
@@ -174,7 +174,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     public function testAdminGets403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->loginUser($this->createUser('admin', 'ROLE_ADMIN'));
 
         $client->request(Request::METHOD_GET, self::URI);
@@ -199,7 +199,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     private function createUser(string $label, string $role): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, [$role]);
         $entityManager->flush();
 
@@ -219,11 +219,11 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     private function createEmptyGame(GameStatus $status): Game
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
         $entityManager->flush();
@@ -233,7 +233,7 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
 
     private function seatPlayer(Game $game, User $player): void
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $seat = TestSeatFactory::create($player)
             ->setGame($game)

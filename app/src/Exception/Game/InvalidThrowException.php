@@ -13,11 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class InvalidThrowException extends ApiHttpException
 {
-    /**
-     * @param string $message
-     *
-     * @return void
-     */
     public function __construct(string $message)
     {
         parent::__construct(

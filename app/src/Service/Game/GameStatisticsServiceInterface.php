@@ -14,10 +14,7 @@ interface GameStatisticsServiceInterface
     /**
      * Get player statistics.
      *
-     * @param int    $limit
-     * @param int    $offset
-     * @param string $sortField     `average`, `gamesPlayed` or `name` (display name); ties follow the player id
-     * @param string $sortDirection
+     * @param string $sortField `average`, `gamesPlayed` or `name` (display name); ties follow the player id
      *
      * @return PlayerStatsDto[]
      */
@@ -26,10 +23,6 @@ interface GameStatisticsServiceInterface
     /**
      * The same statistics row as getPlayerStats() for one player, or null when the player
      * threw nothing in a finished game.
-     *
-     * @param int $playerId
-     *
-     * @return PlayerStatsDto|null
      */
     public function getPlayerStatsForPlayer(int $playerId): ?PlayerStatsDto;
 }

@@ -18,11 +18,7 @@ final class NewestGameRule
      * Throws unless the game is the newest game and has one of the allowed statuses. Must be
      * called inside the request's transaction, before anything is written.
      *
-     * @param Game                    $game
-     * @param list<GameStatus>        $allowedStatuses
-     * @param GameRepositoryInterface $games
-     *
-     * @return void
+     * @param list<GameStatus> $allowedStatuses
      *
      * @throws GameNotNewestException
      */

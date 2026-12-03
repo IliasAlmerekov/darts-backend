@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -30,8 +31,8 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'placement', 'admin', ['ROLE_ADMIN']);
         $this->a = TestUserFactory::create($this->entityManager, 'placement', 'a', ['ROLE_PLAYER']);
         $this->b = TestUserFactory::create($this->entityManager, 'placement', 'b', ['ROLE_PLAYER']);
@@ -140,7 +141,7 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
      */
     private function createGame(int $startScore, array $seats): int
     {
-        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore($startScore)->setOutRule(\App\Enum\OutRule::Single)->setStatus(GameStatus::Started)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore($startScore)->setOutRule(OutRule::Single)->setStatus(GameStatus::Started)->setRound(1);
         $this->entityManager->persist($game);
         foreach ($seats as [$user, $position, $score]) {
             $seat = TestSeatFactory::create($user)->setPosition($position)->setScore($score);

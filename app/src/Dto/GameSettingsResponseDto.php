@@ -12,13 +12,6 @@ namespace App\Dto;
  */
 final class GameSettingsResponseDto
 {
-    /**
-     * @param int    $gameId
-     * @param int    $startScore
-     * @param bool   $doubleOut
-     * @param bool   $tripleOut
-     * @param string $status
-     */
     public function __construct(
         public int $gameId,
         public int $startScore,

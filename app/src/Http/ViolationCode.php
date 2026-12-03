@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
@@ -29,15 +30,10 @@ final class ViolationCode
      */
     private const string UNKNOWN_FIELD_TEMPLATE = 'This attribute was not expected.';
 
-    /**
-     * @param ConstraintViolationInterface $violation
-     *
-     * @return string
-     */
     public static function of(ConstraintViolationInterface $violation): string
     {
         $constraint = $violation->getConstraint();
-        if (null === $constraint) {
+        if (!$constraint instanceof Constraint) {
             $template = $violation->getMessageTemplate();
 
             return match (true) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\RoundRepository;
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -43,27 +44,16 @@ class Round
     )]
     private Collection $roundThrows;
 
-    /**
-     * @return void
-     */
     public function __construct()
     {
         $this->roundThrows = new ArrayCollection();
     }
 
-    /**
-     * @return int|null
-     */
     public function getRoundId(): ?int
     {
         return $this->roundId;
     }
 
-    /**
-     * @param int $roundId
-     *
-     * @return static
-     */
     public function setRoundId(int $roundId): static
     {
         $this->roundId = $roundId;
@@ -71,19 +61,11 @@ class Round
         return $this;
     }
 
-    /**
-     * @return Game|null
-     */
     public function getGame(): ?Game
     {
         return $this->game;
     }
 
-    /**
-     * @param Game|null $game
-     *
-     * @return static
-     */
     public function setGame(?Game $game): static
     {
         $this->game = $game;
@@ -91,19 +73,11 @@ class Round
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getRoundNumber(): ?int
     {
         return $this->roundNumber;
     }
 
-    /**
-     * @param int $roundNumber
-     *
-     * @return static
-     */
     public function setRoundNumber(int $roundNumber): static
     {
         $this->roundNumber = $roundNumber;
@@ -111,44 +85,28 @@ class Round
         return $this;
     }
 
-    /**
-     * @return DateTimeInterface|null
-     */
     public function getStartedAt(): ?DateTimeInterface
     {
         return $this->startedAt;
     }
 
-    /**
-     * @param DateTimeInterface|null $startedAt
-     *
-     * @return static
-     */
     public function setStartedAt(?DateTimeInterface $startedAt): static
     {
-        $this->startedAt = $startedAt instanceof DateTimeImmutable || null === $startedAt
+        $this->startedAt = $startedAt instanceof DateTimeImmutable || !$startedAt instanceof DateTime
             ? $startedAt
             : DateTimeImmutable::createFromInterface($startedAt);
 
         return $this;
     }
 
-    /**
-     * @return DateTimeInterface|null
-     */
     public function getFinishedAt(): ?DateTimeInterface
     {
         return $this->finishedAt;
     }
 
-    /**
-     * @param DateTimeInterface|null $finishedAt
-     *
-     * @return static
-     */
     public function setFinishedAt(?DateTimeInterface $finishedAt): static
     {
-        $this->finishedAt = $finishedAt instanceof DateTimeImmutable || null === $finishedAt
+        $this->finishedAt = $finishedAt instanceof DateTimeImmutable || !$finishedAt instanceof DateTime
             ? $finishedAt
             : DateTimeImmutable::createFromInterface($finishedAt);
 
@@ -163,11 +121,6 @@ class Round
         return $this->roundThrows;
     }
 
-    /**
-     * @param RoundThrows $roundThrow
-     *
-     * @return static
-     */
     public function addRoundThrow(RoundThrows $roundThrow): static
     {
         if (!$this->roundThrows->contains($roundThrow)) {
@@ -178,11 +131,6 @@ class Round
         return $this;
     }
 
-    /**
-     * @param RoundThrows $roundThrow
-     *
-     * @return static
-     */
     public function removeRoundThrow(RoundThrows $roundThrow): static
     {
         if ($this->roundThrows->removeElement($roundThrow)) {

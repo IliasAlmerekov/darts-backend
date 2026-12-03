@@ -13,10 +13,6 @@ interface GameAbortServiceInterface
 {
     /**
      * Aborts a game by setting its status to aborted.
-     *
-     * @param Game $game
-     *
-     * @return void
      */
     public function abortGame(Game $game): void;
 }

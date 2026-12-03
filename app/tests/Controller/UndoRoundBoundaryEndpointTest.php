@@ -27,8 +27,8 @@ final class UndoRoundBoundaryEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'undoround', 'admin', ['ROLE_ADMIN']);
         $this->player = TestUserFactory::create($this->entityManager, 'undoround', 'player', ['ROLE_PLAYER']);
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Started)->setRound(1);

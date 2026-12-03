@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Http;
 
 use App\Http\ViolationCode;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraint;
@@ -34,7 +35,7 @@ final class ViolationCodeTest extends TestCase
         yield 'Type' => ['1', new Assert\Type('integer'), 'INVALID_TYPE'];
         yield 'Unique' => [[1, 1], new Assert\Unique(), 'DUPLICATE'];
         yield 'a subclass of a table constraint' => ['', new class extends Assert\NotBlank {
-            #[\Override]
+            #[Override]
             public function validatedBy(): string
             {
                 return Assert\NotBlankValidator::class;

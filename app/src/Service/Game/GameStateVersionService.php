@@ -16,19 +16,10 @@ use Override;
  */
 final readonly class GameStateVersionService implements GameStateVersionServiceInterface
 {
-    /**
-     * @param RoundThrowsRepositoryInterface $roundThrowsRepository
-     */
     public function __construct(private RoundThrowsRepositoryInterface $roundThrowsRepository)
     {
     }
 
-    /**
-     * @param Game     $game
-     * @param int|null $latestThrowId
-     *
-     * @return string
-     */
     #[Override]
     public function buildStateVersion(Game $game, ?int $latestThrowId = null): string
     {
@@ -53,11 +44,9 @@ final readonly class GameStateVersionService implements GameStateVersionServiceI
             ]);
         }
 
-        if (null === $latestThrowId) {
-            $latestThrowId = $this->roundThrowsRepository
-                ->findEntityLatestForGame($gameId)
-                ?->getThrowId();
-        }
+        $latestThrowId ??= $this->roundThrowsRepository
+            ->findEntityLatestForGame($gameId)
+            ?->getThrowId();
 
         $payload = [
             'gameId' => $gameId,

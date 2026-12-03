@@ -41,8 +41,8 @@ final class RemovedRoutesEndpointTest extends WebTestCase
     #[DataProvider('removedRoutes')]
     public function testRemovedRouteAnswersLikeAnUnknownRoute(string $method, string $path, int $expectedStatus, string $expectedError): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'player', ['ROLE_PLAYER']);
         $game = new Game()

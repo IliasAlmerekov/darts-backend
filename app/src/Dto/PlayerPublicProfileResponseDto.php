@@ -15,9 +15,7 @@ use OpenApi\Attributes as OA;
 final class PlayerPublicProfileResponseDto
 {
     /**
-     * @param int                   $playerId
-     * @param string                $displayName the display name, else the username
-     * @param PlayerProfileStatsDto $stats
+     * @param string $displayName the display name, else the username
      */
     public function __construct(
         public int $playerId,

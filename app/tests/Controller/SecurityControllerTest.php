@@ -12,11 +12,12 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 #[AllowMockObjectsWithoutExpectations]
-class SecurityControllerTest extends TestCase
+final class SecurityControllerTest extends TestCase
 {
     private SecurityController $controller;
     private ContainerInterface&MockObject $container;
@@ -56,7 +57,7 @@ class SecurityControllerTest extends TestCase
     {
         $tokenStorage = $this->createMock(TokenStorageInterface::class);
 
-        if (null === $user) {
+        if (!$user instanceof User) {
             $tokenStorage->method('getToken')->willReturn(null);
         } else {
             $token = $this->createMock(TokenInterface::class);
@@ -76,25 +77,20 @@ class SecurityControllerTest extends TestCase
         $tokenStorage = $this->createTokenStorageWithUser($user);
 
         // Container Konfiguration
-        $this->container->method('has')->willReturnCallback(function ($service) {
-            return 'security.token_storage' === $service;
-        });
+        $this->container->method('has')->willReturnCallback(fn (string $service): bool => 'security.token_storage' === $service);
 
-        $this->container->method('get')->willReturnCallback(function ($service) use ($tokenStorage) {
-            return match ($service) {
-                'security.token_storage' => $tokenStorage,
-                default => throw new \RuntimeException("Service $service not found")
-            };
+        $this->container->method('get')->willReturnCallback(fn (string $service): TokenStorageInterface&MockObject => match ($service) {
+            'security.token_storage' => $tokenStorage,
+            default => throw new RuntimeException("Service $service not found")
         });
 
         $response = $this->controller->login();
 
-        $this->assertIsArray($response);
-        $this->assertTrue($response['success']);
-        $this->assertEquals(1, $response['id']);
-        $this->assertEquals('testuser@example.com', $response['email']);
-        $this->assertEquals('testuser', $response['username']);
-        $this->assertEquals('/api/login/success', $response['redirect']);
+        self::assertTrue($response['success']);
+        self::assertEquals(1, $response['id']);
+        self::assertEquals('testuser@example.com', $response['email']);
+        self::assertEquals('testuser', $response['username']);
+        self::assertEquals('/api/login/success', $response['redirect']);
     }
 
     /**
@@ -104,15 +100,11 @@ class SecurityControllerTest extends TestCase
     {
         $tokenStorage = $this->createTokenStorageWithUser(null);
 
-        $this->container->method('has')->willReturnCallback(function ($service) {
-            return 'security.token_storage' === $service;
-        });
+        $this->container->method('has')->willReturnCallback(fn (string $service): bool => 'security.token_storage' === $service);
 
-        $this->container->method('get')->willReturnCallback(function ($service) use ($tokenStorage) {
-            return match ($service) {
-                'security.token_storage' => $tokenStorage,
-                default => throw new \RuntimeException("Service $service not found")
-            };
+        $this->container->method('get')->willReturnCallback(fn (string $service): TokenStorageInterface&MockObject => match ($service) {
+            'security.token_storage' => $tokenStorage,
+            default => throw new RuntimeException("Service $service not found")
         });
 
         $this->expectException(UserNotAuthenticatedException::class);

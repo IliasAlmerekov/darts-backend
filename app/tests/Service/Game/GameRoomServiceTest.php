@@ -16,6 +16,7 @@ use App\Service\Game\OpenLobbyServiceInterface;
 use App\Service\Persistence\RetryingTransactionInterface;
 use App\Service\Player\PlayerManagementServiceInterface;
 use App\Service\Security\GameAccessServiceInterface;
+use Closure;
 use DateTimeImmutable;
 use Doctrine\ORM\Exception\ORMException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -26,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 final class GameRoomServiceTest extends TestCase
 {
     private PlayerManagementServiceInterface&MockObject $playerManagementService;
-    private GameAccessServiceInterface $gameAccessService;
+    private GameAccessServiceInterface&MockObject $gameAccessService;
     private OpenLobbyServiceInterface&MockObject $openLobbyService;
     private GameSettingsServiceInterface&MockObject $gameSettingsService;
     private RetryingTransactionInterface&MockObject $transaction;
@@ -43,7 +44,7 @@ final class GameRoomServiceTest extends TestCase
         $this->openLobbyService = $this->createMock(OpenLobbyServiceInterface::class);
         $this->gameSettingsService = $this->createMock(GameSettingsServiceInterface::class);
         $this->transaction = $this->createMock(RetryingTransactionInterface::class);
-        $this->transaction->method('run')->willReturnCallback(function (\Closure $operation): mixed {
+        $this->transaction->method('run')->willReturnCallback(function (Closure $operation): mixed {
             $this->inTransaction = true;
             try {
                 return $operation();
@@ -82,7 +83,7 @@ final class GameRoomServiceTest extends TestCase
             ->method('applySettings')
             ->with(
                 $this->lobbyGame,
-                $this->callback(function (GameSettingsRequest $dto): bool {
+                self::callback(function (GameSettingsRequest $dto): bool {
                     self::assertTrue($this->inTransaction, 'The settings are applied outside the transaction.');
 
                     return 501 === $dto->startScore && true === $dto->doubleOut && false === $dto->tripleOut && null === $dto->outMode;
@@ -109,7 +110,7 @@ final class GameRoomServiceTest extends TestCase
                 return new OpenLobby($this->lobbyGame, true);
             });
         $this->gameSettingsService->method('applySettings')
-            ->willReturnCallback(function (): void {
+            ->willReturnCallback(function (): never {
                 self::assertTrue($this->inTransaction, 'The settings are applied outside the transaction.');
 
                 throw new ConflictingOutRulesException();

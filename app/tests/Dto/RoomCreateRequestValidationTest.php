@@ -6,6 +6,7 @@ namespace App\Tests\Dto;
 
 use App\Dto\RoomCreateRequest;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -75,10 +76,7 @@ final class RoomCreateRequestValidationTest extends TestCase
     }
 
     /**
-     * @param iterable<\Symfony\Component\Validator\ConstraintViolationInterface> $violations
-     * @param string                                                              $path
-     *
-     * @return bool
+     * @param iterable<ConstraintViolationInterface> $violations
      */
     private function hasPropertyPath(iterable $violations, string $path): bool
     {
