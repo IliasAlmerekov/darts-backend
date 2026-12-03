@@ -23,5 +23,6 @@ return (new Config())
         'declare_strict_types' => true,
         'blank_line_after_opening_tag' => false,
         'global_namespace_import' => false,
+        'php_unit_test_case_static_method_calls' => ['call_type' => 'self'],
     ])
     ->setFinder($finder);
