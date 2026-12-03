@@ -79,13 +79,16 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "fix": "php-cs-fixer fix",
+        "fix": [
+            "rector process --no-progress-bar",
+            "php-cs-fixer fix"
+        ],
+        "rector": "rector process --dry-run --no-progress-bar",
         "architecture": [
             "deptrac analyse --no-progress",
             "phparkitect check"
         ],
         "dead-code": [
-            "rector process --dry-run --no-progress-bar",
             "class-leak check src tests --skip-path=src/Service/Player/AvatarStore.php --skip-path=tests/Architecture/IsService.php --skip-path=tests/Architecture/NotDependOnImplementations.php"
         ],
         "qa": [
@@ -94,6 +97,7 @@
             "@php vendor/bin/phpstan clear-result-cache --quiet",
             "@php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress",
             "@architecture",
+            "@rector",
             "@dead-code"
         ]
     },

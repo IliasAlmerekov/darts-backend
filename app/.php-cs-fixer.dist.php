@@ -22,7 +22,6 @@ return (new Config())
         '@PHP8x4Migration' => true,
         'declare_strict_types' => true,
         'blank_line_after_opening_tag' => false,
-        'no_superfluous_phpdoc_tags' => false,
         'global_namespace_import' => false,
     ])
     ->setFinder($finder);
