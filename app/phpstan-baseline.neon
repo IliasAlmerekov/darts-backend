@@ -919,12 +919,6 @@ parameters:
 			path: tests/Controller/ConcurrentChangeEndpointTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\HttpFoundation\\\\JsonResponse'' and Symfony\\Component\\HttpFoundation\\JsonResponse will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/ErrorControllerTest.php
-
-		-
 			message: '#^Cannot access offset ''error'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 8
@@ -955,18 +949,6 @@ parameters:
 			path: tests/Controller/FinishingThrowEndpointTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSummaryResponseDto'' and App\\Dto\\GameSummaryResponseDto will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 2
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\HttpFoundation\\\\Response'' and Symfony\\Component\\HttpFoundation\\Response will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameLifecycleControllerTest.php
-
-		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
 			identifier: doctrine.noEntityMocking
 			count: 3
@@ -982,12 +964,6 @@ parameters:
 			message: '#^@readonly property App\\Dto\\GameSettingsRequest\:\:\$startScore is assigned outside of its declaring class\.$#'
 			identifier: property.readOnlyByPhpDocAssignOutOfClass
 			count: 1
-			path: tests/Controller/GameSettingsControllerTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameSettingsResponseDto'' and App\\Dto\\GameSettingsResponseDto will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 2
 			path: tests/Controller/GameSettingsControllerTest.php
 
 		-
@@ -1015,18 +991,6 @@ parameters:
 			path: tests/Controller/GameStartResponseEndpointTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\GameOverviewResponseDto'' and App\\Dto\\GameOverviewResponseDto will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\PlayerStatsResponseDto'' and App\\Dto\\PlayerStatsResponseDto will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameStatsControllerTest.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -1046,12 +1010,6 @@ parameters:
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\ThrowAckDto'' and App\\Dto\\ThrowAckDto will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/GameThrowControllerTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Dto\\\\UndoAckDto'' and App\\Dto\\UndoAckDto will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Controller/GameThrowControllerTest.php
@@ -1519,12 +1477,6 @@ parameters:
 			path: tests/Controller/RematchSeatOrderEndpointTest.php
 
 		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, int\=\)\: int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Controller/RematchSeatOrderEndpointTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\Game'' and App\\Entity\\Game will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
@@ -1535,12 +1487,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Controller/RequestValidationPayloadCodeEndpointTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<mixed\> will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Controller/SecurityControllerTest.php
 
 		-
 			message: '#^Instead of entity or document mocking, create object directly to get better type support$#'
@@ -2716,12 +2662,6 @@ parameters:
 			path: tests/Repository/PlacementMigrationTest.php
 
 		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, int\=\)\: int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Repository/PlacementMigrationTest.php
-
-		-
 			message: '#^Casting to int something that''s already int\.$#'
 			identifier: cast.useless
 			count: 6
@@ -2820,12 +2760,6 @@ parameters:
 		-
 			message: '#^Cannot use \+\+ on mixed\.$#'
 			identifier: postInc.type
-			count: 1
-			path: tests/Repository/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repository\\UserRepository\:\:findByIds\(\) expects array\<int\>, array\<int, int\|null\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Repository/UserRepositoryTest.php
 

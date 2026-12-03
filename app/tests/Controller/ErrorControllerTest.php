@@ -21,7 +21,6 @@ use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -36,7 +35,6 @@ final class ErrorControllerTest extends TestCase
         $controller = new ErrorController();
         $response = $controller->show(new PlayerAlreadyThrewThreeTimesException());
 
-        self::assertInstanceOf(JsonResponse::class, $response);
         self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);

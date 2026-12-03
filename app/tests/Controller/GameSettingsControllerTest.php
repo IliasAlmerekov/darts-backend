@@ -6,7 +6,6 @@ namespace App\Tests\Controller;
 
 use App\Controller\GameSettingsController;
 use App\Dto\GameSettingsRequest;
-use App\Dto\GameSettingsResponseDto;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameIdMissingException;
@@ -69,7 +68,6 @@ final class GameSettingsControllerTest extends TestCase
 
         $response = $this->controller->updateSettings($game, $settingsService, $dto);
 
-        self::assertInstanceOf(GameSettingsResponseDto::class, $response);
         self::assertSame(55, $response->gameId);
         self::assertSame(501, $response->startScore);
         self::assertTrue($response->doubleOut);
@@ -102,7 +100,6 @@ final class GameSettingsControllerTest extends TestCase
 
         $response = $this->controller->getSettings($game, $gameAccessService);
 
-        self::assertInstanceOf(GameSettingsResponseDto::class, $response);
         self::assertSame(55, $response->gameId);
         self::assertSame(301, $response->startScore);
         self::assertTrue($response->doubleOut);

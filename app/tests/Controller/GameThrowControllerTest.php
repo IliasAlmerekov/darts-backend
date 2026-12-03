@@ -41,7 +41,6 @@ final class GameThrowControllerTest extends TestCase
 
         $response = $this->controller->undoThrowDelta($game, $throwService, $deltaService);
 
-        self::assertInstanceOf(UndoAckDto::class, $response);
         self::assertSame($undoAck, $response);
     }
 

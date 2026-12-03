@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Controller\GameStatsController;
-use App\Dto\GameOverviewResponseDto;
 use App\Dto\PlayerStatsDto;
-use App\Dto\PlayerStatsResponseDto;
 use App\Repository\GameRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameStatisticsServiceInterface;
@@ -48,7 +46,6 @@ final class GameStatsControllerTest extends TestCase
 
         $response = $this->controller->gamesOverview($gameRepo, 10, 0);
 
-        self::assertInstanceOf(GameOverviewResponseDto::class, $response);
         self::assertCount(1, $response->items);
         self::assertSame(1, $response->items[0]->id);
         self::assertSame('2026-03-10T00:00:00+00:00', $response->items[0]->date);
@@ -67,6 +64,9 @@ final class GameStatsControllerTest extends TestCase
 
         $response = $this->controller->playerStats($statsService, $playerStatisticsRepository, 20, 0, 'average:desc');
 
-        self::assertInstanceOf(PlayerStatsResponseDto::class, $response);
+        self::assertSame(20, $response->limit);
+        self::assertSame(0, $response->offset);
+        self::assertSame(1, $response->total);
+        self::assertCount(1, $response->items);
     }
 }

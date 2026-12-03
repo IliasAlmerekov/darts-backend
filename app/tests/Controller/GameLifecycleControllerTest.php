@@ -116,7 +116,6 @@ final class GameLifecycleControllerTest extends TestCase
         $response = $this->controller->finish($game, $finishService);
 
         self::assertSame($summary, $response);
-        self::assertInstanceOf(GameSummaryResponseDto::class, $response);
     }
 
     public function testFinishedReturnsUnifiedSummaryPayload(): void
@@ -129,7 +128,6 @@ final class GameLifecycleControllerTest extends TestCase
         $response = $this->controller->finished($game, $finishService);
 
         self::assertSame($summary, $response);
-        self::assertInstanceOf(GameSummaryResponseDto::class, $response);
     }
 
     public function testReopenReturnsGameState(): void
@@ -166,7 +164,6 @@ final class GameLifecycleControllerTest extends TestCase
         $request = new Request();
         $response = $this->controller->getGameState($game, $gameAccessService, $gameStateViewBuilder, $request);
 
-        self::assertInstanceOf(Response::class, $response);
         self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
         self::assertSame('state-v1', $response->headers->get('X-Game-State-Version'));
         self::assertSame('"state-v1"', $response->headers->get('ETag'));

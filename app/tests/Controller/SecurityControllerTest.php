@@ -86,7 +86,6 @@ final class SecurityControllerTest extends TestCase
 
         $response = $this->controller->login();
 
-        self::assertIsArray($response);
         self::assertTrue($response['success']);
         self::assertEquals(1, $response['id']);
         self::assertEquals('testuser@example.com', $response['email']);

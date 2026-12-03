@@ -137,6 +137,10 @@ final class PlacementMigrationTest extends KernelTestCase
      */
     private function positionsOf(int $gameId): array
     {
-        return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY game_player_id', [$gameId]));
+        return array_map(static function (mixed $position): int {
+            self::assertIsNumeric($position);
+
+            return (int) $position;
+        }, $this->connection->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY game_player_id', [$gameId]));
     }
 }

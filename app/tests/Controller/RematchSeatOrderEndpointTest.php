@@ -147,6 +147,10 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
      */
     private function seatPositions(int $gameId): array
     {
-        return array_map(intval(...), $this->entityManager->getConnection()->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY position', [$gameId]));
+        return array_map(static function (mixed $position): int {
+            self::assertIsNumeric($position);
+
+            return (int) $position;
+        }, $this->entityManager->getConnection()->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY position', [$gameId]));
     }
 }
