@@ -9,7 +9,6 @@ use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
@@ -55,7 +54,7 @@ final readonly class RememberedLoginRefreshSubscriber implements EventSubscriber
 
         $token = $this->tokenStorage->getToken();
         $user = $token?->getUser();
-        if (!$token instanceof TokenInterface || $token instanceof RememberMeToken || !$user instanceof UserInterface || !$this->policy->isRemembered($user)) {
+        if (!$token instanceof TokenInterface || !$user instanceof UserInterface || !$this->policy->isRemembered($user)) {
             return;
         }
 
