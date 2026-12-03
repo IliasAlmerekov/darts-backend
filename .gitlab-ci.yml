@@ -184,6 +184,7 @@ test:static-analysis:
     - php bin/console cache:warmup --env=dev
     - php -d memory_limit=-1 vendor/bin/phpstan analyse --no-progress --error-format=gitlab > build/phpstan-quality-report.json
     - sed -i -e 's#"path": "#"path": "app/#g' build/phpstan-quality-report.json
+    - composer rector
     - composer dead-code
   needs:
     - job: build:php
