@@ -98,6 +98,7 @@ final class CreateAdminCommandTest extends KernelTestCase
 
         self::assertSame(Command::FAILURE, $status);
         self::assertStringContainsString('already in use', $this->tester->getDisplay());
+        self::assertStringNotContainsString('Password', $this->tester->getDisplay());
         self::assertNull($this->users->findOneBy(['username' => 'newadmin']));
     }
 
@@ -110,6 +111,7 @@ final class CreateAdminCommandTest extends KernelTestCase
 
         self::assertSame(Command::FAILURE, $status);
         self::assertStringContainsString('already in use', $this->tester->getDisplay());
+        self::assertStringNotContainsString('Password', $this->tester->getDisplay());
         self::assertNull($this->users->findOneBy(['email' => 'admin@example.test']));
     }
 

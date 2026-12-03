@@ -50,11 +50,12 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $result = $this->repository->findPlayersWithUserInfo($game->getGameId());
 
         self::assertCount(2, $result);
-        self::assertSame($secondPlayerInGame->getId(), (int) $result[0]['id']);
+        self::assertSame($secondPlayerInGame->getId(), $result[0]['id']);
         self::assertSame($secondPlayerInGame->getUsername(), $result[0]['name']);
         self::assertSame(1, $result[0]['position']);
         self::assertSame(2, $result[0]['placement']);
-        self::assertSame($playerInGame->getId(), (int) $result[1]['id']);
+        self::assertFalse($result[0]['isGuest']);
+        self::assertSame($playerInGame->getId(), $result[1]['id']);
         self::assertSame($playerInGame->getUsername(), $result[1]['name']);
         self::assertSame(2, $result[1]['position']);
         self::assertNull($result[1]['placement']);
@@ -83,7 +84,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $result = $this->repository->findPlayersWithUserInfo($game->getGameId());
 
         self::assertCount(1, $result);
-        self::assertSame($guest->getId(), (int) $result[0]['id']);
+        self::assertSame($guest->getId(), $result[0]['id']);
         self::assertSame('alex', $result[0]['name']);
         self::assertTrue($result[0]['isGuest']);
     }
