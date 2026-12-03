@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Tests\Support\PayloadCode\PayloadCodeKernel;
 use App\Tests\Support\TestUserFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 final class RequestValidationPayloadCodeEndpointTest extends WebTestCase
 {
-    #[\Override]
+    #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
         return new PayloadCodeKernel('test', true);
@@ -26,8 +27,8 @@ final class RequestValidationPayloadCodeEndpointTest extends WebTestCase
 
     public function testConstraintPayloadCodeOverridesTheTable(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'payloadcode', 'admin', ['ROLE_ADMIN']);
         $entityManager->flush();
         $client->loginUser($admin);

@@ -13,6 +13,8 @@ use App\Enum\GameStatus;
 use App\Repository\GameRepository;
 use App\Service\Game\GameFinishServiceInterface;
 use App\Tests\Support\TestSeatFactory;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -28,9 +30,9 @@ final class GameRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repository = static::getContainer()->get(GameRepository::class);
-        $this->gameFinishService = static::getContainer()->get(GameFinishServiceInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repository = self::getContainer()->get(GameRepository::class);
+        $this->gameFinishService = self::getContainer()->get(GameFinishServiceInterface::class);
     }
 
     protected function tearDown(): void
@@ -82,11 +84,11 @@ final class GameRepositoryTest extends KernelTestCase
 
     public function testFindFinishedOverviewReturnsAggregatedOverviewRows(): void
     {
-        $finishedGame = $this->createGame(GameStatus::Finished, new \DateTimeImmutable('2026-03-09 00:00:00'));
+        $finishedGame = $this->createGame(GameStatus::Finished, new DateTimeImmutable('2026-03-09 00:00:00'));
         $winner = $this->createUser('winner-user', 'Winner Snapshot');
         $otherPlayer = $this->createUser('other-user', 'Other Snapshot');
         $finishedGame->setWinner($winner);
-        $finishedGame->setFinishedAt(new \DateTimeImmutable('2026-03-09 12:34:56'));
+        $finishedGame->setFinishedAt(new DateTimeImmutable('2026-03-09 12:34:56'));
 
         $winnerGamePlayer = $this->createGamePlayer($finishedGame, $winner, position: 1, score: 0);
         $winnerGamePlayer->setDisplayNameSnapshot('Winner Snapshot');
@@ -98,7 +100,7 @@ final class GameRepositoryTest extends KernelTestCase
         $this->createThrow($finishedGame, $roundTwo, $winner, throwNumber: 1, value: 181, score: 0);
         $this->createThrow($finishedGame, $roundTwo, $otherPlayer, throwNumber: 1, value: 20, score: 20);
 
-        $startedGame = $this->createGame(GameStatus::Started, new \DateTimeImmutable('2026-03-10 00:00:00'));
+        $startedGame = $this->createGame(GameStatus::Started, new DateTimeImmutable('2026-03-10 00:00:00'));
         $this->createGamePlayer($startedGame, $this->createUser('ignored-user'), position: 1, score: 301);
 
         $this->entityManager->flush();
@@ -106,8 +108,8 @@ final class GameRepositoryTest extends KernelTestCase
         $result = $this->repository->findFinishedOverview(limit: 10, offset: 0);
 
         self::assertCount(1, $result);
-        self::assertSame('2026-03-09T00:00:00+00:00', $result[0]['date']?->format(\DateTimeInterface::ATOM));
-        self::assertSame('2026-03-09T12:34:56+00:00', $result[0]['finishedAt']?->format(\DateTimeInterface::ATOM));
+        self::assertSame('2026-03-09T00:00:00+00:00', $result[0]['date']?->format(DateTimeInterface::ATOM));
+        self::assertSame('2026-03-09T12:34:56+00:00', $result[0]['finishedAt']?->format(DateTimeInterface::ATOM));
         unset($result[0]['date'], $result[0]['finishedAt']);
         self::assertSame([
             'id' => $finishedGame->getGameId(),
@@ -120,11 +122,11 @@ final class GameRepositoryTest extends KernelTestCase
 
     public function testFindFinishedOverviewMatchesLegacySummaryFields(): void
     {
-        $finishedGame = $this->createGame(GameStatus::Finished, new \DateTimeImmutable('2026-03-08 00:00:00'));
+        $finishedGame = $this->createGame(GameStatus::Finished, new DateTimeImmutable('2026-03-08 00:00:00'));
         $winner = $this->createUser('legacy-winner', 'Legacy Winner');
         $runnerUp = $this->createUser('legacy-runner-up', 'Legacy Runner Up');
         $finishedGame->setWinner($winner);
-        $finishedGame->setFinishedAt(new \DateTimeImmutable('2026-03-08 18:15:00'));
+        $finishedGame->setFinishedAt(new DateTimeImmutable('2026-03-08 18:15:00'));
 
         $winnerGamePlayer = $this->createGamePlayer($finishedGame, $winner, position: 1, score: 0);
         $winnerGamePlayer->setDisplayNameSnapshot('Snapshot Winner');
@@ -146,7 +148,7 @@ final class GameRepositoryTest extends KernelTestCase
 
         // The read-only summary requires the tablet's admin role.
         $winner->setRoles(['ROLE_ADMIN']);
-        static::getContainer()->get(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($winner, 'main', $winner->getRoles()));
+        self::getContainer()->get(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($winner, 'main', $winner->getRoles()));
         $summary = $this->gameFinishService->getGameSummary($finishedGame);
         $overview = $this->repository->findFinishedOverview(limit: 10, offset: 0);
 
@@ -160,10 +162,10 @@ final class GameRepositoryTest extends KernelTestCase
     {
         $player = $this->createUser('recent-player');
         $other = $this->createUser('recent-other');
-        $older = $this->createGame(GameStatus::Finished)->setFinishedAt(new \DateTimeImmutable('2026-10-01 10:00:00'));
-        $newer = $this->createGame(GameStatus::Finished)->setFinishedAt(new \DateTimeImmutable('2026-10-03 10:00:00'));
-        $undated = $this->createGame(GameStatus::Finished, new \DateTimeImmutable('2026-10-02'));
-        $notJoined = $this->createGame(GameStatus::Finished)->setFinishedAt(new \DateTimeImmutable('2026-10-04 10:00:00'));
+        $older = $this->createGame(GameStatus::Finished)->setFinishedAt(new DateTimeImmutable('2026-10-01 10:00:00'));
+        $newer = $this->createGame(GameStatus::Finished)->setFinishedAt(new DateTimeImmutable('2026-10-03 10:00:00'));
+        $undated = $this->createGame(GameStatus::Finished, new DateTimeImmutable('2026-10-02'));
+        $notJoined = $this->createGame(GameStatus::Finished)->setFinishedAt(new DateTimeImmutable('2026-10-04 10:00:00'));
         $started = $this->createGame(GameStatus::Started);
         $aborted = $this->createGame(GameStatus::Aborted);
         foreach ([$older, $newer, $undated, $started, $aborted] as $game) {
@@ -183,10 +185,10 @@ final class GameRepositoryTest extends KernelTestCase
         self::assertSame([$newer->getGameId()], array_column($this->repository->findRecentFinishedForPlayer((int) $player->getId(), 1), 'gameId'));
     }
 
-    private function createGame(GameStatus $status, ?\DateTimeImmutable $date = null): Game
+    private function createGame(GameStatus $status, ?DateTimeImmutable $date = null): Game
     {
         $game = new Game()
-            ->setDate($date ?? new \DateTimeImmutable())
+            ->setDate($date ?? new DateTimeImmutable())
             ->setStatus($status);
 
         $this->entityManager->persist($game);
@@ -227,8 +229,8 @@ final class GameRepositoryTest extends KernelTestCase
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
-            ->setStartedAt(new \DateTimeImmutable('-1 minute'))
-            ->setFinishedAt(new \DateTimeImmutable());
+            ->setStartedAt(new DateTimeImmutable('-1 minute'))
+            ->setFinishedAt(new DateTimeImmutable());
 
         $this->entityManager->persist($round);
 
@@ -244,7 +246,7 @@ final class GameRepositoryTest extends KernelTestCase
             ->setThrowNumber($throwNumber)
             ->setValue($value)
             ->setScore($score)
-            ->setTimestamp(new \DateTimeImmutable());
+            ->setTimestamp(new DateTimeImmutable());
 
         $this->entityManager->persist($throw);
 

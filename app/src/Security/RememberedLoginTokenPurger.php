@@ -16,19 +16,12 @@ use Doctrine\DBAL\Types\Types;
  */
 final readonly class RememberedLoginTokenPurger
 {
-    /**
-     * @param Connection $connection
-     * @param int        $lifetime
-     */
     public function __construct(
         private Connection $connection,
         private int $lifetime,
     ) {
     }
 
-    /**
-     * @return void
-     */
     public function purgeExpired(): void
     {
         $threshold = new DateTimeImmutable(sprintf('-%d seconds', $this->lifetime));

@@ -25,8 +25,8 @@ final class RegistrationDateMigrationTest extends KernelTestCase
         self::bootKernel();
 
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'registration_date_migration', $projectDir);
         $this->connection = $this->database->connect();

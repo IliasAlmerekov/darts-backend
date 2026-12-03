@@ -22,7 +22,7 @@ final class LockedGameTransactionRetryTest extends KernelTestCase
     public function testTheRetriedAttemptGetsTheGameManagedByTheResetEntityManager(): void
     {
         self::bootKernel();
-        $container = static::getContainer();
+        $container = self::getContainer();
         $entityManager = $container->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'lockedretry', 'admin', ['ROLE_ADMIN']);
         $game = new Game()->setDate(new DateTimeImmutable())->setStatus(GameStatus::Lobby);

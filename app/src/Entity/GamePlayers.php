@@ -36,19 +36,11 @@ class GamePlayers
     #[ORM\Column(length: 30)]
     private ?string $displayNameSnapshot = null;
 
-    /**
-     * @return Game|null
-     */
     public function getGame(): ?Game
     {
         return $this->game;
     }
 
-    /**
-     * @param Game|null $game
-     *
-     * @return static
-     */
     public function setGame(?Game $game): static
     {
         $this->game = $game;
@@ -56,19 +48,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return User|null
-     */
     public function getPlayer(): ?User
     {
         return $this->player;
     }
 
-    /**
-     * @param User|null $player
-     *
-     * @return static
-     */
     public function setPlayer(?User $player): static
     {
         $this->player = $player;
@@ -76,19 +60,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getPosition(): ?int
     {
         return $this->position;
     }
 
-    /**
-     * @param int $position
-     *
-     * @return static
-     */
     public function setPosition(int $position): static
     {
         $this->position = $position;
@@ -98,19 +74,12 @@ class GamePlayers
 
     /**
      * The rank in the game, 1 for the winner; null while the seat has not placed.
-     *
-     * @return int|null
      */
     public function getPlacement(): ?int
     {
         return $this->placement;
     }
 
-    /**
-     * @param int|null $placement
-     *
-     * @return static
-     */
     public function setPlacement(?int $placement): static
     {
         $this->placement = $placement;
@@ -118,19 +87,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getScore(): ?int
     {
         return $this->score;
     }
 
-    /**
-     * @param int $score
-     *
-     * @return static
-     */
     public function setScore(int $score): static
     {
         $this->score = $score;
@@ -138,19 +99,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getGamePlayerId(): ?int
     {
         return $this->gamePlayerId;
     }
 
-    /**
-     * @param int $gamePlayerId
-     *
-     * @return static
-     */
     public function setGamePlayerId(int $gamePlayerId): static
     {
         $this->gamePlayerId = $gamePlayerId;
@@ -158,19 +111,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return bool|null
-     */
     public function isWinner(): ?bool
     {
         return $this->isWinner;
     }
 
-    /**
-     * @param bool|null $isWinner
-     *
-     * @return static
-     */
     public function setIsWinner(?bool $isWinner): static
     {
         $this->isWinner = $isWinner;
@@ -178,19 +123,11 @@ class GamePlayers
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getDisplayNameSnapshot(): ?string
     {
         return $this->displayNameSnapshot;
     }
 
-    /**
-     * @param string $displayNameSnapshot
-     *
-     * @return static
-     */
     public function setDisplayNameSnapshot(string $displayNameSnapshot): static
     {
         $this->displayNameSnapshot = $displayNameSnapshot;

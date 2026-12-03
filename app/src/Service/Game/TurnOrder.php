@@ -14,11 +14,6 @@ final class TurnOrder
 {
     /**
      * Orders seats by position (seats without one last), then by seat id.
-     *
-     * @param GamePlayers $left
-     * @param GamePlayers $right
-     *
-     * @return int
      */
     public static function compare(GamePlayers $left, GamePlayers $right): int
     {
@@ -36,7 +31,6 @@ final class TurnOrder
 
     /**
      * @param array<int, array<string, int|bool|null>> $roundStateSnapshot
-     * @param int                                      $playerId
      *
      * @return array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}
      */
@@ -65,8 +59,6 @@ final class TurnOrder
     /**
      * @param list<array{playerId:int,score:int}>      $seats
      * @param array<int, array<string, int|bool|null>> $snapshot
-     *
-     * @return int|null
      */
     public static function activePlayerIdFromSeats(array $seats, array $snapshot): ?int
     {
@@ -81,10 +73,7 @@ final class TurnOrder
     }
 
     /**
-     * @param Game                                     $game
      * @param array<int, array<string, int|bool|null>> $snapshot
-     *
-     * @return int|null
      */
     public static function activePlayerId(Game $game, array $snapshot): ?int
     {
@@ -102,10 +91,7 @@ final class TurnOrder
     }
 
     /**
-     * @param Game                                     $game
      * @param array<int, array<string, int|bool|null>> $snapshot
-     *
-     * @return bool
      */
     public static function isRoundComplete(Game $game, array $snapshot): bool
     {
@@ -114,10 +100,6 @@ final class TurnOrder
 
     /**
      * @param array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}> $snapshot
-     * @param int                                                                                                                      $playerId
-     * @param int                                                                                                                      $throwNumber
-     * @param int                                                                                                                      $value
-     * @param bool                                                                                                                     $isBust
      *
      * @return array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}>
      */

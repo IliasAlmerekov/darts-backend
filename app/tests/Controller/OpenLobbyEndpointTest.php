@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -26,15 +27,14 @@ final class OpenLobbyEndpointTest extends WebTestCase
 
     private KernelBrowser $client;
     private EntityManagerInterface $entityManager;
-    private User $admin;
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->admin = TestUserFactory::create($this->entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $admin = TestUserFactory::create($this->entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $this->entityManager->flush();
-        $this->client->loginUser($this->admin);
+        $this->client->loginUser($admin);
     }
 
     public function testRoomCreateWithOpenLobbyReturnsItAndAppliesOnlyTheSettings(): void
@@ -202,7 +202,7 @@ final class OpenLobbyEndpointTest extends WebTestCase
         $anna = $this->createPlayer('anna');
         $lobby = $this->createGame(GameStatus::Lobby, [$vanya, $anna]);
         $finished = $this->createGame(GameStatus::Finished, [$bob, $vanya]);
-        $finished->setStartScore(501)->setOutRule(\App\Enum\OutRule::Double);
+        $finished->setStartScore(501)->setOutRule(OutRule::Double);
         $this->entityManager->flush();
         $gameCount = $this->countGames();
 
@@ -250,7 +250,7 @@ final class OpenLobbyEndpointTest extends WebTestCase
         $bob = $this->createPlayer('bob');
         $vanya = $this->createPlayer('vanya');
         $finished = $this->createGame(GameStatus::Finished, [$bob, $vanya]);
-        $finished->setStartScore(501)->setOutRule(\App\Enum\OutRule::Double);
+        $finished->setStartScore(501)->setOutRule(OutRule::Double);
         $this->entityManager->flush();
         $gameCount = $this->countGames();
 
@@ -274,7 +274,7 @@ final class OpenLobbyEndpointTest extends WebTestCase
         $anna = $this->createPlayer('anna');
         $lobby = $this->createGame(GameStatus::Lobby, [$bob, $anna]);
         $finished = $this->createGame(GameStatus::Finished, [$bob, $vanya]);
-        $finished->setStartScore(501)->setOutRule(\App\Enum\OutRule::Double);
+        $finished->setStartScore(501)->setOutRule(OutRule::Double);
         $this->entityManager->flush();
         $gameCount = $this->countGames();
 

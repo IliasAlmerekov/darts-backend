@@ -16,6 +16,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Override;
 
 /**
  * @extends ServiceEntityRepository<Game>
@@ -23,18 +24,12 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class GameRepository extends ServiceEntityRepository implements GameRepositoryInterface
 {
-    /**
-     * @param ManagerRegistry $registry
-     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Game::class);
     }
 
     /**
-     * @param int $limit
-     * @param int $offset
-     *
      * @return list<array{
      *     id:int,
      *     date:DateTimeImmutable|null,
@@ -45,7 +40,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
      *     winnerRounds:int
      * }>
      */
-    #[\Override]
+    #[Override]
     public function findFinishedOverview(int $limit, int $offset): array
     {
         $connection = $this->getEntityManager()->getConnection();
@@ -109,12 +104,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         }, $rows);
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return GameStatus|null
-     */
-    #[\Override]
+    #[Override]
     public function findStatus(int $gameId): ?GameStatus
     {
         $status = $this->getEntityManager()->getConnection()->fetchOne(
@@ -125,12 +115,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         return is_string($status) ? GameStatus::from($status) : null;
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return Game|null
-     */
-    #[\Override]
+    #[Override]
     public function findOneByGameIdWithSeatsForUpdate(int $gameId): ?Game
     {
         return $this->createQueryBuilder('g')
@@ -144,10 +129,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             ->getOneOrNullResult();
     }
 
-    /**
-     * @return Game|null
-     */
-    #[\Override]
+    #[Override]
     public function findOpenLobby(): ?Game
     {
         return $this->createOpenLobbyQueryBuilder()
@@ -155,10 +137,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             ->getOneOrNullResult();
     }
 
-    /**
-     * @return Game|null
-     */
-    #[\Override]
+    #[Override]
     public function findOpenLobbyForShare(): ?Game
     {
         return $this->createOpenLobbyQueryBuilder()
@@ -167,10 +146,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             ->getOneOrNullResult();
     }
 
-    /**
-     * @return int
-     */
-    #[\Override]
+    #[Override]
     public function insertLobby(): int
     {
         $connection = $this->getEntityManager()->getConnection();
@@ -183,12 +159,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         return (int) $connection->lastInsertId();
     }
 
-    /**
-     * @param int|null $exceptGameId
-     *
-     * @return void
-     */
-    #[\Override]
+    #[Override]
     public function abortStartedGames(?int $exceptGameId = null): void
     {
         $queryBuilder = $this->createQueryBuilder('g')
@@ -206,10 +177,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         $queryBuilder->getQuery()->execute();
     }
 
-    /**
-     * @return int|null
-     */
-    #[\Override]
+    #[Override]
     public function findHighestGameId(): ?int
     {
         $result = $this->createQueryBuilder('g')
@@ -224,7 +192,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
     /**
      * @return array{tabletGame:array{gameId:int,status:GameStatus}|null,lastFinishedGameId:int|null}
      */
-    #[\Override]
+    #[Override]
     public function findTabletGameAndLastFinishedGameId(): array
     {
         $row = $this->getEntityManager()->getConnection()->fetchAssociative(
@@ -268,10 +236,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         ];
     }
 
-    /**
-     * @return int
-     */
-    #[\Override]
+    #[Override]
     public function countFinishedGames(): int
     {
         return (int) $this->createQueryBuilder('g')
@@ -283,12 +248,9 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
     }
 
     /**
-     * @param int $playerId
-     * @param int $limit
-     *
      * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
      */
-    #[\Override]
+    #[Override]
     public function findRecentFinishedForPlayer(int $playerId, int $limit): array
     {
         /** @var list<array{gameId:int|string,finishedAt:DateTimeImmutable|null}> $rows */
@@ -360,8 +322,6 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
 
     /**
      * Matches on the generated open_lobby column, so MySQL reads its unique index.
-     *
-     * @return QueryBuilder
      */
     private function createOpenLobbyQueryBuilder(): QueryBuilder
     {

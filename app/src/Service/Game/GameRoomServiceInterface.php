@@ -23,8 +23,6 @@ interface GameRoomServiceInterface
      * transaction through RetryingTransactionInterface::run(), so a rejected request leaves
      * no new lobby behind.
      *
-     * @param RoomCreateRequest $request
-     *
      * @return Game The lobby game
      *
      * @throws ORMException

@@ -45,7 +45,7 @@ final class GameStartServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::once())->method('flush');
 
-        $service = new GameStartService($em, $this->createRoundRepository(false), $this->createStub(GameRepositoryInterface::class), $lockedGame = new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $this->createRoundRepository(false), self::createStub(GameRepositoryInterface::class), $lockedGame = new LockedGameTransactionFake($game));
         $service->start($game, $dto);
 
         self::assertSame(['runWithRetry'], $lockedGame->calls);
@@ -66,9 +66,9 @@ final class GameStartServiceTest extends TestCase
         $game = new Game()->setGameId(1);
         $game->addGamePlayer(new GamePlayers());
 
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = self::createStub(EntityManagerInterface::class);
 
-        $service = new GameStartService($em, $this->createRoundRepository(false), $this->createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $this->createRoundRepository(false), self::createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
 
         $this->expectException(GameMustHaveValidPlayerCountException::class);
         $service->start($game, new StartGameRequest());
@@ -84,7 +84,7 @@ final class GameStartServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('flush');
 
-        $service = new GameStartService($em, $this->createRoundRepository(false), $this->createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $this->createRoundRepository(false), self::createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
 
         $this->expectException(GameStartNotAllowedException::class);
         $service->start($game, new StartGameRequest());
@@ -100,7 +100,7 @@ final class GameStartServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('flush');
 
-        $service = new GameStartService($em, $this->createRoundRepository(false), $this->createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $this->createRoundRepository(false), self::createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
 
         $this->expectException(GameStartNotAllowedException::class);
         $service->start($game, new StartGameRequest());
@@ -123,7 +123,7 @@ final class GameStartServiceTest extends TestCase
         $em->expects(self::once())->method('flush');
 
         $roundRepository = $this->createRoundRepositoryForGame(42, true);
-        $service = new GameStartService($em, $roundRepository, $this->createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $roundRepository, self::createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
         $service->start($game, $dto);
 
         self::assertSame(GameStatus::Started, $game->getStatus());
@@ -146,7 +146,7 @@ final class GameStartServiceTest extends TestCase
         $em->expects(self::once())->method('flush');
 
         $roundRepository = $this->createRoundRepositoryForGame(43, false);
-        $service = new GameStartService($em, $roundRepository, $this->createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
+        $service = new GameStartService($em, $roundRepository, self::createStub(GameRepositoryInterface::class), new LockedGameTransactionFake($game));
         $service->start($game, $dto);
 
         self::assertSame(GameStatus::Started, $game->getStatus());

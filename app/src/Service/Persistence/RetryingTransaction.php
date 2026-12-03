@@ -17,10 +17,6 @@ use Override;
  */
 final readonly class RetryingTransaction implements RetryingTransactionInterface
 {
-    /**
-     * @param EntityManagerInterface $entityManager
-     * @param ManagerRegistry        $registry
-     */
     public function __construct(private EntityManagerInterface $entityManager, private ManagerRegistry $registry)
     {
     }

@@ -11,6 +11,7 @@ use App\Enum\OutRule;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 
 /**
  * Player statistics read from the throws: per-game participant totals, the three-dart
@@ -18,9 +19,6 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepositoryInterface
 {
-    /**
-     * @param EntityManagerInterface $entityManager
-     */
     public function __construct(private EntityManagerInterface $entityManager)
     {
     }
@@ -34,7 +32,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      *
      * @return array<int, array<int, ParticipantTotalsDto>> per game id, then player id
      */
-    #[\Override]
+    #[Override]
     public function getParticipantTotalsForGames(array $gameIds): array
     {
         if ([] === $gameIds) {
@@ -83,11 +81,6 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      * Aggregated player statistics over the turns of finished games: the three-dart average per
      * registered player.
      *
-     * @param int    $limit
-     * @param int    $offset
-     * @param string $sortField
-     * @param string $direction
-     *
      * @return array<int, array{
      *     playerId:int,
      *     username:string,
@@ -97,7 +90,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      *     scoreAverage:float|string|null
      * }>
      */
-    #[\Override]
+    #[Override]
     public function getPlayerStatistics(int $limit, int $offset, string $sortField = 'average', string $direction = 'DESC'): array
     {
         return $this->fetchPlayerStatistics(null, $limit, $offset, $sortField, $direction);
@@ -106,8 +99,6 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
     /**
      * The getPlayerStatistics() row of one player, or null when the player threw nothing in a
      * finished game.
-     *
-     * @param int $playerId
      *
      * @return array{
      *     playerId:int,
@@ -118,7 +109,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      *     scoreAverage:float|string|null
      * }|null
      */
-    #[\Override]
+    #[Override]
     public function getPlayerStatisticsForPlayer(int $playerId): ?array
     {
         return $this->fetchPlayerStatistics($playerId)[0] ?? null;
@@ -137,8 +128,6 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      * memory_limit = 64M at about 900,000 throws; materialise the statistics once a Profile read
      * gets slow or a player's history nears that size.
      *
-     * @param int $playerId
-     *
      * @return iterable<int, array{
      *     gameId:int,
      *     roundId:int,
@@ -152,7 +141,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      *     placement:int|null
      * }>
      */
-    #[\Override]
+    #[Override]
     public function findThrowsInCountedGamesForPlayer(int $playerId): iterable
     {
         $rows = $this->entityManager->getConnection()->iterateAssociative(
@@ -197,10 +186,8 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
 
     /**
      * Counts distinct registered players who threw in finished games.
-     *
-     * @return int
      */
-    #[\Override]
+    #[Override]
     public function countPlayersWithStatistics(): int
     {
         return (int) $this->entityManager->createQueryBuilder()
@@ -223,9 +210,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
      *
      * @param int|null $playerId  only this player's row, or every player's
      * @param int|null $limit     page size, or every row
-     * @param int      $offset
      * @param string   $sortField 'gamesPlayed', 'name' (the returned username), or the score average; ties follow the player id
-     * @param string   $direction
      *
      * @return array<int, array{
      *     playerId:int,

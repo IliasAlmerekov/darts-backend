@@ -9,14 +9,19 @@ use App\Entity\GamePlayers;
 use App\Entity\Invitation;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Tests\Support\SameOriginLogin;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
+use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Uid\Uuid;
@@ -27,14 +32,14 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testInvitationRequestLogsDoNotContainUuid(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
         $uuid = (string) $invitation->getUuid();
-        $handler = new \Monolog\Handler\TestHandler();
+        $handler = new TestHandler();
         foreach (['logger', 'monolog.logger.request', 'monolog.logger.security', 'monolog.logger.doctrine', 'monolog.logger.event', 'monolog.logger.router', 'monolog.logger.php'] as $channel) {
-            $logger = static::getContainer()->get($channel);
-            self::assertInstanceOf(\Monolog\Logger::class, $logger);
+            $logger = self::getContainer()->get($channel);
+            self::assertInstanceOf(Logger::class, $logger);
             $logger->pushHandler($handler);
         }
         $client->request(Request::METHOD_GET, '/api/invite/join/'.$uuid);
@@ -47,20 +52,18 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testEncodedInvitationAndExtraAreRedactedInHttpLogs(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
         $uuid = (string) $invitation->getUuid();
         $encodedUuid = preg_replace('/-/', '%2D', $uuid, 1);
-        $handler = new \Monolog\Handler\TestHandler();
-        $requests = static::getContainer()->get(\Symfony\Component\HttpFoundation\RequestStack::class);
+        $handler = new TestHandler();
+        $requests = self::getContainer()->get(RequestStack::class);
         foreach (['logger', 'monolog.logger.request', 'monolog.logger.security', 'monolog.logger.doctrine', 'monolog.logger.event', 'monolog.logger.router', 'monolog.logger.php'] as $channel) {
-            $logger = static::getContainer()->get($channel);
-            self::assertInstanceOf(\Monolog\Logger::class, $logger);
+            $logger = self::getContainer()->get($channel);
+            self::assertInstanceOf(Logger::class, $logger);
             $logger->pushHandler($handler);
-            $logger->pushProcessor(static function (\Monolog\LogRecord $record) use ($uuid, $encodedUuid, $requests): \Monolog\LogRecord {
-                return null === $requests->getMainRequest() ? $record : $record->with(extra: ['nested' => [$uuid, $encodedUuid]]);
-            });
+            $logger->pushProcessor(static fn (LogRecord $record): LogRecord => null === $requests->getMainRequest() ? $record : $record->with(extra: ['nested' => [$uuid, $encodedUuid]]));
         }
         $client->request(Request::METHOD_GET, '/api/invite/join/'.$encodedUuid);
         self::assertResponseStatusCodeSame(Response::HTTP_FOUND);
@@ -77,12 +80,12 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testUnknownInvitationRequestLogsDoNotContainUuid(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $uuid = Uuid::v4()->toRfc4122();
-        $handler = new \Monolog\Handler\TestHandler();
+        $handler = new TestHandler();
         foreach (['logger', 'monolog.logger.request', 'monolog.logger.security', 'monolog.logger.doctrine', 'monolog.logger.event', 'monolog.logger.router', 'monolog.logger.php'] as $channel) {
-            $logger = static::getContainer()->get($channel);
-            self::assertInstanceOf(\Monolog\Logger::class, $logger);
+            $logger = self::getContainer()->get($channel);
+            self::assertInstanceOf(Logger::class, $logger);
             $logger->pushHandler($handler);
         }
         $client->request(Request::METHOD_GET, '/api/invite/join/'.$uuid);
@@ -95,14 +98,14 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testRequestLogsShareIdAndRequestsHaveDifferentIds(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
-        $handler = new \Monolog\Handler\TestHandler();
+        $handler = new TestHandler();
         foreach (['logger', 'monolog.logger.request'] as $channel) {
-            $logger = static::getContainer()->get($channel);
-            self::assertInstanceOf(\Monolog\Logger::class, $logger);
+            $logger = self::getContainer()->get($channel);
+            self::assertInstanceOf(Logger::class, $logger);
             $logger->pushHandler($handler);
         }
         $client->request(Request::METHOD_GET, '/api/invite/join/'.$invitation->getUuid());
@@ -122,14 +125,14 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testInvitationLoginReturnsUserPayloadAndGameId(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'player', ['ROLE_PLAYER']);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus(GameStatus::Lobby);
         $entityManager->persist($game);
         $entityManager->flush();
@@ -145,14 +148,14 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->loginUser($player);
         $client->request(Request::METHOD_GET, '/api/login/success');
 
-        self::assertSame(self::loginBody($player, '/joined', ['gameId' => $gameId]), $this->decodeLoginSuccess($client));
-        self::assertInvitationCleared($client);
+        self::assertSame($this->loginBody($player, '/joined', ['gameId' => $gameId]), $this->decodeLoginSuccess($client));
+        $this->assertInvitationCleared($client);
     }
 
     public function testStaleInvitationAfterGameStartDoesNotBlockLoginSuccess(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'late', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
@@ -170,8 +173,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testStaleInvitationForFullRoomDoesNotBlockLoginSuccess(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'overflow', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
@@ -198,8 +201,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testStaleInvitationForDeletedGameDoesNotBlockLoginSuccess(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'orphan', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
@@ -217,8 +220,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testInvitationToStartedGameJoinedBeforeLoginReportsGameAlreadyStarted(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'scanner', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Started);
@@ -234,8 +237,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testInvitationToAbortedGameReportsJoinNotAllowed(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'late', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Aborted);
@@ -250,7 +253,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testUnknownInvitationUuidReturnsNotFound(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, sprintf('/api/invite/join/%s', Uuid::v4()));
 
@@ -259,9 +262,9 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testPostLoginWithStaleInvitationReturnsUserPayloadAndInvitationError(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'poster', ['ROLE_PLAYER']);
         $player->setPassword($hasher->hashPassword($player, 'correct-password'));
@@ -277,10 +280,10 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         SameOriginLogin::post($client, (string) $player->getEmail(), 'correct-password');
 
         self::assertSame(
-            self::loginBody($player, '/playerprofile', ['invitationError' => 'GAME_ALREADY_STARTED']),
+            $this->loginBody($player, '/playerprofile', ['invitationError' => 'GAME_ALREADY_STARTED']),
             $this->decodeLoginSuccess($client),
         );
-        self::assertInvitationCleared($client);
+        $this->assertInvitationCleared($client);
 
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -290,8 +293,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
 
     public function testAdminLoginIgnoresInvitationInSession(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $game = $this->createGame($entityManager, GameStatus::Started);
@@ -301,15 +304,15 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->loginUser($admin);
         $client->request(Request::METHOD_GET, '/api/login/success');
 
-        self::assertSame(self::loginBody($admin, '/start'), $this->decodeLoginSuccess($client));
+        self::assertSame($this->loginBody($admin, '/start'), $this->decodeLoginSuccess($client));
         // The admin does not join, but the login still spends the invitation.
-        self::assertInvitationCleared($client);
+        $this->assertInvitationCleared($client);
     }
 
     public function testInvitationUuidWithoutGameIdIsNoInvitation(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'halfway', ['ROLE_PLAYER']);
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
@@ -322,14 +325,14 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->loginUser($player);
         $client->request(Request::METHOD_GET, '/api/login/success');
 
-        self::assertSame(self::loginBody($player, '/playerprofile'), $this->decodeLoginSuccess($client));
-        self::assertInvitationCleared($client);
+        self::assertSame($this->loginBody($player, '/playerprofile'), $this->decodeLoginSuccess($client));
+        $this->assertInvitationCleared($client);
     }
 
     public function testGameIdWithoutInvitationUuidIsNoInvitation(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'leftover', ['ROLE_PLAYER']);
         $game = $this->createGame($entityManager, GameStatus::Lobby);
@@ -344,10 +347,10 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->loginUser($player);
         $client->request(Request::METHOD_GET, '/api/login/success');
 
-        self::assertSame(self::loginBody($player, '/playerprofile'), $this->decodeLoginSuccess($client));
-        self::assertInvitationCleared($client);
+        self::assertSame($this->loginBody($player, '/playerprofile'), $this->decodeLoginSuccess($client));
+        $this->assertInvitationCleared($client);
         self::assertFalse(
-            static::getContainer()->get(GamePlayersRepositoryInterface::class)->isPlayerInGame($gameId, (int) $player->getId()),
+            self::getContainer()->get(GamePlayersRepositoryInterface::class)->isPlayerInGame($gameId, (int) $player->getId()),
         );
     }
 
@@ -356,8 +359,8 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
      */
     public function testProcessInvitationRouteIsGone(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'proc', ['ROLE_PLAYER']);
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
@@ -374,7 +377,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
         $entityManager->flush();
@@ -395,10 +398,10 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
     {
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertSame(
-            self::loginBody($player, '/playerprofile', ['invitationError' => $errorCode]),
+            $this->loginBody($player, '/playerprofile', ['invitationError' => $errorCode]),
             $this->decodeLoginSuccess($client),
         );
-        self::assertInvitationCleared($client);
+        $this->assertInvitationCleared($client);
 
         // The failed join consumed the invitation: the next call is a plain login success.
         $client->request(Request::METHOD_GET, '/api/login/success');
@@ -430,7 +433,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
      *
      * @return array<string, mixed>
      */
-    private static function loginBody(User $user, string $frontendPath, array $extra = []): array
+    private function loginBody(User $user, string $frontendPath, array $extra = []): array
     {
         return [
             'success' => true,
@@ -443,7 +446,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         ];
     }
 
-    private static function assertInvitationCleared(KernelBrowser $client): void
+    private function assertInvitationCleared(KernelBrowser $client): void
     {
         self::assertNull($client->getRequest()->getSession()->get('invitation_uuid'));
         self::assertNull($client->getRequest()->getSession()->get('game_id'));

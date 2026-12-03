@@ -45,12 +45,6 @@ final class ImplementAnAppInterface implements Expression
      */
     public static function isMetBy(string $fqcn): bool
     {
-        foreach (new ReflectionClass($fqcn)->getInterfaceNames() as $interface) {
-            if (str_starts_with($interface, 'App\\')) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(new ReflectionClass($fqcn)->getInterfaceNames(), fn (string $interface): bool => str_starts_with($interface, 'App\\'));
     }
 }

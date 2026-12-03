@@ -13,9 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ConflictingOutRulesException extends ApiHttpException
 {
-    /**
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct(
@@ -27,11 +24,6 @@ final class ConflictingOutRulesException extends ApiHttpException
 
     /**
      * Rejects the out rule a game would end up with, before anything is changed.
-     *
-     * @param bool $doubleOut
-     * @param bool $tripleOut
-     *
-     * @return void
      */
     public static function assertCompatible(bool $doubleOut, bool $tripleOut): void
     {

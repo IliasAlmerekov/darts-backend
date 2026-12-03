@@ -10,10 +10,5 @@ use App\Entity\RoundThrows;
 /** Undoes the latest throw inside the caller's transaction. */
 interface UndoThrowServiceInterface
 {
-    /**
-     * @param Game $game
-     *
-     * @return RoundThrows|null
-     */
     public function undo(Game $game): ?RoundThrows;
 }

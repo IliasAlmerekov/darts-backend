@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use Override;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -20,7 +21,7 @@ final class DevFunctionalKernel extends BaseKernel
         registerContainerConfiguration as private registerApplicationConfiguration;
     }
 
-    #[\Override]
+    #[Override]
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $this->registerApplicationConfiguration($loader);
@@ -29,13 +30,13 @@ final class DevFunctionalKernel extends BaseKernel
         });
     }
 
-    #[\Override]
+    #[Override]
     public function getCacheDir(): string
     {
         return $this->getProjectDir().'/var/cache/'.$this->environment.'_functional';
     }
 
-    #[\Override]
+    #[Override]
     public function getBuildDir(): string
     {
         return $this->getCacheDir();

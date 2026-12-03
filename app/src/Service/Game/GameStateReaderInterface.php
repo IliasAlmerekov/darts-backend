@@ -9,6 +9,7 @@ use App\Dto\ThrowAckDto;
 use App\Dto\UndoAckDto;
 use App\Entity\Game;
 use App\Entity\RoundThrows;
+use App\Exception\Game\GameIdMissingException;
 
 /**
  * Builds the game state view: the game response DTO, the active player, and the state version.
@@ -25,7 +26,7 @@ interface GameStateReaderInterface
      *
      * @return GameResponseDto Complete game data transfer object
      *
-     * @throws \App\Exception\Game\GameIdMissingException If game ID is null
+     * @throws GameIdMissingException If game ID is null
      */
     public function createGameDto(Game $game): GameResponseDto;
 
@@ -40,17 +41,7 @@ interface GameStateReaderInterface
      */
     public function stateVersion(Game $game, ?int $latestThrowId = null): string;
 
-    /** @param Game             $game
-     * @param RoundThrows|null $throw
-     *
-     * @return ThrowAckDto
-     */
     public function buildThrowAck(Game $game, ?RoundThrows $throw): ThrowAckDto;
 
-    /** @param Game             $game
-     * @param RoundThrows|null $throw
-     *
-     * @return UndoAckDto
-     */
     public function buildUndoAck(Game $game, ?RoundThrows $throw): UndoAckDto;
 }

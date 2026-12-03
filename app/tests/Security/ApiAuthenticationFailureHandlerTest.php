@@ -18,12 +18,9 @@ use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 final class ApiAuthenticationFailureHandlerTest extends TestCase
 {
-    /**
-     * @return void
-     */
     public function testApiRequestReturnsOneInvalidCredentialsBodyForEveryCause(): void
     {
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $this->createStub(LoggerInterface::class));
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), self::createStub(LoggerInterface::class));
         $request = Request::create('/api/login', 'POST', ['_username' => 'alice@example.com']);
 
         $bodies = [];
@@ -40,15 +37,15 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
     public function testFailureLogsTheRealCauseButNotThePassword(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())
+        $logger->expects(self::once())
             ->method('warning')
             ->with(
-                $this->anything(),
-                $this->callback(static fn (array $context): bool => BadCredentialsException::class === $context['exception_class']
+                self::anything(),
+                self::callback(static fn (array $context): bool => BadCredentialsException::class === $context['exception_class']
                     && 'The presented password is invalid.' === $context['reason']
                     && !str_contains((string) json_encode($context), 'hunter2')),
             );
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $logger);
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), $logger);
         $request = Request::create('/api/login', 'POST', ['_username' => 'alice@example.com', '_password' => 'hunter2']);
 
         $handler->onAuthenticationFailure($request, new BadCredentialsException('The presented password is invalid.'));
@@ -57,17 +54,17 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
     public function testUnknownEmailLogsThePreviousExceptionClassAndNothingPersonal(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())
+        $logger->expects(self::once())
             ->method('warning')
             ->with(
-                $this->anything(),
-                $this->callback(static fn (array $context): bool => BadCredentialsException::class === $context['exception_class']
+                self::anything(),
+                self::callback(static fn (array $context): bool => BadCredentialsException::class === $context['exception_class']
                     && UserNotFoundException::class === $context['previous_class']
                     && ['exception_class', 'previous_class', 'reason'] === array_keys($context)
                     && !str_contains((string) json_encode($context), 'alice@example.com')
                     && !str_contains((string) json_encode($context), 'hunter2')),
             );
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $logger);
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), $logger);
         $request = Request::create('/api/login', 'POST', ['_username' => 'alice@example.com', '_password' => 'hunter2'], [], [], ['REMOTE_ADDR' => '203.0.113.9']);
 
         $handler->onAuthenticationFailure($request, new BadCredentialsException('Bad credentials.', 0, new UserNotFoundException()));
@@ -75,7 +72,7 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
 
     public function testInvalidCsrfTokenReturns403CrossOriginRequest(): void
     {
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $this->createStub(LoggerInterface::class));
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), self::createStub(LoggerInterface::class));
 
         $response = $handler->onAuthenticationFailure(Request::create('/api/login', 'POST'), new InvalidCsrfTokenException());
 
@@ -88,7 +85,7 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
 
     public function testTooManyLoginAttemptsReturns429WithRetryAfter(): void
     {
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $this->createStub(LoggerInterface::class));
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), self::createStub(LoggerInterface::class));
         $request = Request::create('/api/login', 'POST', ['_username' => 'alice@example.com']);
 
         $response = $handler->onAuthenticationFailure($request, new TooManyLoginAttemptsAuthenticationException(2));
@@ -104,21 +101,21 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
     public function testTooManyLoginAttemptsLogsTheRealCause(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())
+        $logger->expects(self::once())
             ->method('warning')
             ->with(
-                $this->anything(),
-                $this->callback(static fn (array $context): bool => TooManyLoginAttemptsAuthenticationException::class === $context['exception_class']
+                self::anything(),
+                self::callback(static fn (array $context): bool => TooManyLoginAttemptsAuthenticationException::class === $context['exception_class']
                     && 'Too many failed login attempts, please try again in %minutes% minutes.' === $context['reason']),
             );
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $logger);
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), $logger);
 
         $handler->onAuthenticationFailure(Request::create('/api/login', 'POST'), new TooManyLoginAttemptsAuthenticationException(2));
     }
 
     public function testTooManyLoginAttemptsWithoutThresholdHasNoRetryAfter(): void
     {
-        $handler = new ApiAuthenticationFailureHandler($this->createStub(UrlGeneratorInterface::class), $this->createStub(LoggerInterface::class));
+        $handler = new ApiAuthenticationFailureHandler(self::createStub(UrlGeneratorInterface::class), self::createStub(LoggerInterface::class));
 
         $response = $handler->onAuthenticationFailure(Request::create('/api/login', 'POST'), new TooManyLoginAttemptsAuthenticationException());
 
@@ -126,18 +123,15 @@ final class ApiAuthenticationFailureHandlerTest extends TestCase
         self::assertFalse($response->headers->has('Retry-After'));
     }
 
-    /**
-     * @return void
-     */
     public function testNonApiRequestRedirectsToLoginRoute(): void
     {
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
-        $handler = new ApiAuthenticationFailureHandler($urlGenerator, $this->createStub(LoggerInterface::class));
+        $handler = new ApiAuthenticationFailureHandler($urlGenerator, self::createStub(LoggerInterface::class));
 
         $request = Request::create('/login', 'POST');
 
         $urlGenerator
-            ->expects($this->once())
+            ->expects(self::once())
             ->method('generate')
             ->with('app_login')
             ->willReturn('/api/login');

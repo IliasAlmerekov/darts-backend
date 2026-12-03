@@ -18,21 +18,12 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 final readonly class RegistrationService implements RegistrationServiceInterface
 {
-    /**
-     * @param UserPasswordHasherInterface $passwordHasher
-     * @param EntityManagerInterface      $entityManager
-     */
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher,
         private EntityManagerInterface $entityManager,
     ) {
     }
 
-    /**
-     * @param RegistrationRequest $request
-     *
-     * @return User
-     */
     #[Override]
     public function register(RegistrationRequest $request): User
     {

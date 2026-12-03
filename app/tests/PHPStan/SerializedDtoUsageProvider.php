@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\PHPStan;
 
+use Override;
 use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Provider\ReflectionBasedMemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
@@ -17,7 +18,7 @@ final class SerializedDtoUsageProvider extends ReflectionBasedMemberUsageProvide
 {
     private const string TAG = '@serialized';
 
-    #[\Override]
+    #[Override]
     protected function shouldMarkPropertyAsRead(ReflectionProperty $property): ?VirtualUsageData
     {
         if (!$property->isPublic()) {

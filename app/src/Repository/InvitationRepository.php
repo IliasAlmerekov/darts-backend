@@ -8,6 +8,7 @@ use App\Entity\Invitation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
+use Override;
 
 /**
  * @extends ServiceEntityRepository<Invitation>
@@ -15,20 +16,12 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class InvitationRepository extends ServiceEntityRepository implements InvitationRepositoryInterface
 {
-    /**
-     * @param ManagerRegistry $registry
-     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Invitation::class);
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return Invitation|null
-     */
-    #[\Override]
+    #[Override]
     public function findOneByGameIdForShare(int $gameId): ?Invitation
     {
         /** @var Invitation|null $invitation */

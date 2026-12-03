@@ -8,8 +8,10 @@ use App\Dto\PlayerProfileDoubleDto;
 use App\Dto\PlayerProfileFieldHitsDto;
 use App\Exception\Persistence\ConcurrentChangeException;
 use App\Tests\Support\DevFunctionalKernel;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use ReflectionParameter;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -45,7 +47,7 @@ final class OpenApiDocumentTest extends WebTestCase
     /** @var array<string, mixed>|null */
     private ?array $document = null;
 
-    #[\Override]
+    #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
         return new DevFunctionalKernel('dev', true);
@@ -708,7 +710,7 @@ final class OpenApiDocumentTest extends WebTestCase
     private function document(): array
     {
         if (null === $this->document) {
-            $client = static::createClient(['environment' => 'dev', 'debug' => true]);
+            $client = self::createClient(['environment' => 'dev', 'debug' => true]);
             $client->request('GET', '/api/doc.json');
             self::assertResponseStatusCodeSame(Response::HTTP_OK);
             $this->document = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
@@ -739,14 +741,14 @@ final class OpenApiDocumentTest extends WebTestCase
      */
     private function routeFor(string $path, string $method): ?array
     {
-        $router = static::getContainer()->get('router');
+        $router = self::getContainer()->get('router');
         self::assertInstanceOf(RouterInterface::class, $router);
 
         foreach ($router->getRouteCollection() as $name => $route) {
             if (ltrim($route->getPath(), '/') !== ltrim($path, '/')) {
                 continue;
             }
-            $methods = array_map('strtolower', $route->getMethods());
+            $methods = array_map(strtolower(...), $route->getMethods());
             if ([] === $methods || in_array(strtolower($method), $methods, true)) {
                 return ['name' => $name, 'methods' => $methods, 'controller' => (string) $route->getDefault('_controller')];
             }
@@ -782,12 +784,7 @@ final class OpenApiDocumentTest extends WebTestCase
         }
 
         [$class, $action] = explode('::', $controller, 2);
-        foreach (new ReflectionMethod($class, $action)->getParameters() as $parameter) {
-            if ([] !== $parameter->getAttributes(MapQueryParameter::class)) {
-                return true;
-            }
-        }
 
-        return false;
+        return array_any(new ReflectionMethod($class, $action)->getParameters(), fn (ReflectionParameter $parameter): bool => [] !== $parameter->getAttributes(MapQueryParameter::class));
     }
 }

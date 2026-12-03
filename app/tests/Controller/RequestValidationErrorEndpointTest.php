@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Entity\User;
 use App\Tests\Support\TestUserFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -26,11 +27,11 @@ final class RequestValidationErrorEndpointTest extends WebTestCase
 
     private User $admin;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $entityManager->flush();
     }

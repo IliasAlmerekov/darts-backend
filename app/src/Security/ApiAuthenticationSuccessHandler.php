@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Exception\Security\UserNotAuthenticatedException;
 use App\Http\ApiRequest;
 use App\Service\Security\SecurityServiceInterface;
+use Override;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,11 +21,6 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationSuccessHandlerI
  */
 final readonly class ApiAuthenticationSuccessHandler implements AuthenticationSuccessHandlerInterface
 {
-    /**
-     * @param SecurityServiceInterface $securityService
-     * @param LoginSuccessResponder    $responder
-     * @param UrlGeneratorInterface    $urlGenerator
-     */
     public function __construct(
         private SecurityServiceInterface $securityService,
         private LoginSuccessResponder $responder,
@@ -32,13 +28,7 @@ final readonly class ApiAuthenticationSuccessHandler implements AuthenticationSu
     ) {
     }
 
-    /**
-     * @param Request        $request
-     * @param TokenInterface $token
-     *
-     * @return Response
-     */
-    #[\Override]
+    #[Override]
     public function onAuthenticationSuccess(Request $request, TokenInterface $token): Response
     {
         if (ApiRequest::matches($request)) {

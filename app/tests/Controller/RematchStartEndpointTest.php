@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Repository\GameRepository;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
@@ -25,8 +26,8 @@ final class RematchStartEndpointTest extends WebTestCase
 
     public function testRematchThenStartOfFinishedTwoPlayerGameStartsNewGameWithBothPlayers(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $first = TestUserFactory::create($entityManager, self::USER_PREFIX, 'first', ['ROLE_PLAYER']);
@@ -35,7 +36,7 @@ final class RematchStartEndpointTest extends WebTestCase
         $oldGame = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus(GameStatus::Finished)
             ->setFinishedAt(new DateTimeImmutable());
         $entityManager->persist($oldGame);
@@ -59,7 +60,7 @@ final class RematchStartEndpointTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_OK, (string) $client->getResponse()->getContent());
 
         $entityManager->clear();
-        $newGames = static::getContainer()->get(GameRepository::class)->createQueryBuilder('g')
+        $newGames = self::getContainer()->get(GameRepository::class)->createQueryBuilder('g')
             ->andWhere('g.gameId > :oldGameId')
             ->setParameter('oldGameId', $oldGameId)
             ->getQuery()

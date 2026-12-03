@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Dto\GameSummaryFinishedPlayerDto;
 use App\Dto\GameSummaryResponseDto;
 use App\Dto\ParticipantTotalsDto;
 use App\Entity\Game;
@@ -15,6 +16,7 @@ use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameFinishService;
 use App\Service\Security\GameAccessServiceInterface;
 use App\Tests\Support\LockedGameTransactionFake;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionException;
@@ -31,9 +33,9 @@ final class GameFinishServiceTest extends TestCase
         $second = new GamePlayers()->setPlayer(new User())->setPosition(2)->setScore(30);
         $third = new GamePlayers()->setPlayer(new User())->setPosition(3)->setScore(40);
         $game->addGamePlayer($winner)->addGamePlayer($second)->addGamePlayer($third);
-        $seats = $this->createMock(GamePlayersRepositoryInterface::class);
+        $seats = self::createStub(GamePlayersRepositoryInterface::class);
         $lockedGame = new LockedGameTransactionFake($game);
-        $service = $this->createService($seats, $this->createMock(PlayerStatisticsRepositoryInterface::class), $game, $lockedGame);
+        $service = $this->createService($seats, self::createStub(PlayerStatisticsRepositoryInterface::class), $game, $lockedGame);
 
         $service->recordCheckout($game, $winner);
         self::assertSame(1, $winner->getPlacement());
@@ -176,7 +178,7 @@ final class GameFinishServiceTest extends TestCase
         self::assertSame(5, $summary->winnerRoundsPlayed);
         self::assertSame(60.0, $summary->winnerRoundAverage);
         self::assertCount(3, $summary->finishedPlayers);
-        self::assertSame([5, 10, 0], array_map(static fn ($player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
+        self::assertSame([5, 10, 0], array_map(static fn (GameSummaryFinishedPlayerDto $player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
         self::assertSame(29.1, $summary->finishedPlayers[1]->roundAverage);
         // A participant who threw nothing averages 0.
         self::assertSame(0.0, $summary->finishedPlayers[2]->roundAverage);
@@ -216,7 +218,7 @@ final class GameFinishServiceTest extends TestCase
                 2 => new ParticipantTotalsDto(turns: 6, dartsThrown: 18, totalScore: 277.0),
             ]]);
         $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
-        $finishedAt = new \DateTimeImmutable('2026-03-10T12:00:00+00:00');
+        $finishedAt = new DateTimeImmutable('2026-03-10T12:00:00+00:00');
 
         $finishSummary = $service->finishGame($game, $finishedAt);
         $readOnlySummary = $service->getGameSummary($game);
@@ -244,7 +246,7 @@ final class GameFinishServiceTest extends TestCase
             ->setPosition(2)->setPlacement(1)->setIsWinner(true);
 
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $gamePlayersRepository->expects($this->once())
+        $gamePlayersRepository->expects(self::once())
             ->method('findByGameId')
             ->with(55)
             ->willReturn([$runnerUp, $champion]);
@@ -286,7 +288,7 @@ final class GameFinishServiceTest extends TestCase
             ->setPosition(2)->setPlacement(1);
 
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $gamePlayersRepository->expects($this->once())
+        $gamePlayersRepository->expects(self::once())
             ->method('findByGameId')
             ->with(56)
             ->willReturn([$runnerUp, $champion]);

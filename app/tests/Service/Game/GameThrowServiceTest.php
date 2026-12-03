@@ -15,7 +15,9 @@ use App\Entity\Round;
 use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Exception\Game\GameNotFoundException;
+use App\Exception\Game\GameNotNewestException;
 use App\Exception\Game\GamePlayerNotActiveException;
 use App\Exception\Game\GameThrowNotAllowedException;
 use App\Exception\Game\InvalidThrowException;
@@ -34,6 +36,7 @@ use App\Service\Game\LockedGameTransactionInterface;
 use App\Service\Game\UndoThrowService;
 use App\Service\Persistence\RetryingTransactionInterface;
 use App\Service\Security\GameAccessServiceInterface;
+use Closure;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -105,7 +108,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(function (\Closure $fn) use (&$isInsideTransaction): mixed {
+            ->willReturnCallback(function (Closure $fn) use (&$isInsideTransaction): mixed {
                 $isInsideTransaction = true;
                 try {
                     return $fn();
@@ -122,8 +125,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $gameRepository),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, 10, $dto);
@@ -145,11 +148,11 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
-        $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
+        $roundThrowsRepository = self::createStub(RoundThrowsRepositoryInterface::class);
 
         $service = new GameThrowService(
             $gamePlayersRepository,
@@ -157,8 +160,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $gameRepository),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GameNotFoundException::class);
@@ -198,7 +201,7 @@ final class GameThrowServiceTest extends TestCase
         $roundRepository = $this->createMock(RoundRepositoryInterface::class);
         $roundRepository->expects(self::never())->method('findOneBy');
 
-        $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
+        $roundThrowsRepository = self::createStub(RoundThrowsRepositoryInterface::class);
 
         // The admin check runs before the transaction, so the game is never locked.
         $gameRepository = $this->createMock(GameRepositoryInterface::class);
@@ -218,8 +221,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $gameRepository, $accessService),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GamePlayerNotActiveException::class);
@@ -281,7 +284,7 @@ final class GameThrowServiceTest extends TestCase
         $persistedThrow = null;
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())
             ->method('persist')
             ->with(self::callback(function (object $entity) use (&$persistedThrow): bool {
@@ -297,8 +300,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -365,7 +368,7 @@ final class GameThrowServiceTest extends TestCase
         $persistedThrow = null;
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())
             ->method('persist')
             ->with(self::callback(function (object $entity) use (&$persistedThrow): bool {
@@ -388,8 +391,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $result = $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -433,12 +436,12 @@ final class GameThrowServiceTest extends TestCase
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
         $gamePlayersRepository->expects(self::never())->method('findOneBy');
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
-        $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
+        $roundThrowsRepository = self::createStub(RoundThrowsRepositoryInterface::class);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('persist');
         $entityManager->expects(self::never())->method('flush');
 
@@ -448,8 +451,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GameThrowNotAllowedException::class);
@@ -472,12 +475,12 @@ final class GameThrowServiceTest extends TestCase
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
         $gamePlayersRepository->expects(self::never())->method('findOneBy');
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
-        $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
+        $roundThrowsRepository = self::createStub(RoundThrowsRepositoryInterface::class);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('flush');
         $entityManager->expects(self::never())->method('persist');
 
@@ -487,8 +490,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GameThrowNotAllowedException::class);
@@ -541,7 +544,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('persist');
         $entityManager->expects(self::never())->method('flush');
 
@@ -551,8 +554,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(InvalidThrowException::class);
@@ -625,7 +628,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('persist');
         $entityManager->expects(self::never())->method('flush');
 
@@ -635,8 +638,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(InvalidThrowException::class);
@@ -710,7 +713,7 @@ final class GameThrowServiceTest extends TestCase
         $persistedThrow = null;
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())
             ->method('persist')
             ->with(self::callback(function (object $entity) use (&$persistedThrow): bool {
@@ -726,8 +729,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -789,7 +792,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('persist');
         $entityManager->expects(self::never())->method('flush');
 
@@ -799,8 +802,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GamePlayerNotActiveException::class);
@@ -866,7 +869,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::never())->method('persist');
         $entityManager->expects(self::never())->method('flush');
 
@@ -876,8 +879,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->expectException(GamePlayerNotActiveException::class);
@@ -946,7 +949,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())->method('persist');
         $entityManager->expects(self::once())->method('flush');
 
@@ -956,8 +959,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -1019,7 +1022,7 @@ final class GameThrowServiceTest extends TestCase
         $persistedEntities = [];
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::exactly(2))
             ->method('persist')
             ->with(self::callback(function (object $entity) use (&$persistedEntities): bool {
@@ -1035,8 +1038,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $result = $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -1102,9 +1105,9 @@ final class GameThrowServiceTest extends TestCase
             ->setScore(40)
             ->setTimestamp(new DateTime());
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
@@ -1117,12 +1120,12 @@ final class GameThrowServiceTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())
             ->method('wrapInTransaction')
-            ->with(self::isInstanceOf(\Closure::class))
+            ->with(self::isInstanceOf(Closure::class))
             ->willReturnCallback(static fn (callable $callback): mixed => $callback());
         $entityManager->expects(self::once())->method('remove')->with($lastThrow);
         $entityManager->expects(self::once())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
 
         $service = new GameThrowService(
             $gamePlayersRepository,
@@ -1131,7 +1134,7 @@ final class GameThrowServiceTest extends TestCase
             $entityManager,
             $this->lockedGame($entityManager, $game),
             new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createReopenService($gameRepository, 10)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $undoneThrow = $this->undoThrow($service, $game);
@@ -1207,7 +1210,7 @@ final class GameThrowServiceTest extends TestCase
             ->setScore(40)
             ->setTimestamp(new DateTime());
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
@@ -1221,7 +1224,7 @@ final class GameThrowServiceTest extends TestCase
         $entityManager->expects(self::once())->method('remove')->with($lastThrow);
         $entityManager->expects(self::once())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
 
         $service = new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createReopenService($gameRepository, 10));
 
@@ -1304,9 +1307,9 @@ final class GameThrowServiceTest extends TestCase
             ->setScore(40)
             ->setTimestamp(new DateTime());
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
@@ -1319,12 +1322,12 @@ final class GameThrowServiceTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())
             ->method('wrapInTransaction')
-            ->with(self::isInstanceOf(\Closure::class))
+            ->with(self::isInstanceOf(Closure::class))
             ->willReturnCallback(static fn (callable $callback): mixed => $callback());
         $entityManager->expects(self::once())->method('remove')->with($lastThrow);
         $entityManager->expects(self::once())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
 
         $service = new GameThrowService(
             $gamePlayersRepository,
@@ -1333,7 +1336,7 @@ final class GameThrowServiceTest extends TestCase
             $entityManager,
             $this->lockedGame($entityManager, $game),
             new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createReopenService($gameRepository, 10)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $undoneThrow = $this->undoThrow($service, $game);
@@ -1411,9 +1414,9 @@ final class GameThrowServiceTest extends TestCase
             ->setScore(40)
             ->setTimestamp(new DateTime());
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
 
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
@@ -1426,12 +1429,12 @@ final class GameThrowServiceTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())
             ->method('wrapInTransaction')
-            ->with(self::isInstanceOf(\Closure::class))
+            ->with(self::isInstanceOf(Closure::class))
             ->willReturnCallback(static fn (callable $callback): mixed => $callback());
         $entityManager->expects(self::never())->method('remove');
         $entityManager->expects(self::never())->method('flush');
 
-        $gameRepository = $this->createMock(GameRepositoryInterface::class);
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
 
         $service = new GameThrowService(
             $gamePlayersRepository,
@@ -1440,13 +1443,13 @@ final class GameThrowServiceTest extends TestCase
             $entityManager,
             $this->lockedGame($entityManager, $game),
             new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createReopenService($gameRepository, 11)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         try {
             $this->undoThrow($service, $game);
             self::fail('Expected the newest game guard to reject undo.');
-        } catch (\App\Exception\Game\GameNotNewestException) {
+        } catch (GameNotNewestException) {
             self::assertSame(GameStatus::Finished, $game->getStatus());
             self::assertNotNull($game->getFinishedAt());
             self::assertSame(0, $winnerPlayer->getScore());
@@ -1466,8 +1469,8 @@ final class GameThrowServiceTest extends TestCase
         $game->setStatus(GameStatus::Finished);
         $finishedAt = new DateTimeImmutable();
         $game->setFinishedAt($finishedAt);
-        $seats = $this->createMock(GamePlayersRepositoryInterface::class);
-        $rounds = $this->createMock(RoundRepositoryInterface::class);
+        $seats = self::createStub(GamePlayersRepositoryInterface::class);
+        $rounds = self::createStub(RoundRepositoryInterface::class);
         $throws = $this->createMock(RoundThrowsRepositoryInterface::class);
         $throws->method('findEntityLatestForGame')->willReturn(null);
         $em = $this->createMock(EntityManagerInterface::class);
@@ -1476,7 +1479,7 @@ final class GameThrowServiceTest extends TestCase
         $em->expects(self::never())->method('flush');
         $repository = $this->createMock(GameRepositoryInterface::class);
         $repository->expects(self::never())->method('abortStartedGames');
-        $service = new GameThrowService($seats, $rounds, $throws, $em, $this->lockedGame($em, $game), new UndoThrowService($rounds, $throws, $em, $this->createReopenService($repository, 11)), new GameFinishService($seats, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)));
+        $service = new GameThrowService($seats, $rounds, $throws, $em, $this->lockedGame($em, $game), new UndoThrowService($rounds, $throws, $em, $this->createReopenService($repository, 11)), new GameFinishService($seats, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)));
 
         self::assertNull($this->undoThrow($service, $game));
         self::assertSame(GameStatus::Finished, $game->getStatus());
@@ -1534,8 +1537,8 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(60)
             ->setScore(181)
             ->setTimestamp(new DateTime());
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
             ->with(20)
@@ -1557,8 +1560,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $undoneThrow = $this->undoThrow($service, $game);
@@ -1637,8 +1640,8 @@ final class GameThrowServiceTest extends TestCase
             ->setValue(20)
             ->setScore(40)
             ->setTimestamp(new DateTime());
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
             ->with(30)
@@ -1660,8 +1663,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $undoneThrow = $this->undoThrow($service, $game);
@@ -1726,8 +1729,8 @@ final class GameThrowServiceTest extends TestCase
         // Previous player throw: player 1 has no previous throw in round 2
         $previousPlayerThrow = null;
 
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
-        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $roundRepository = self::createStub(RoundRepositoryInterface::class);
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')
             ->with(40)
@@ -1749,8 +1752,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->undoThrow($service, $game);
@@ -1838,7 +1841,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())->method('persist');
         $entityManager->expects(self::once())->method('flush');
 
@@ -1848,8 +1851,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -1929,7 +1932,7 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(static fn (\Closure $fn) => $fn());
+            ->willReturnCallback(static fn (Closure $fn): mixed => $fn());
         $entityManager->expects(self::once())->method('persist');
         $entityManager->expects(self::once())->method('flush');
 
@@ -1939,8 +1942,8 @@ final class GameThrowServiceTest extends TestCase
             $roundThrowsRepository,
             $entityManager,
             $this->lockedGame($entityManager, $game),
-            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, $this->createStub(FinishedGameTransitionInterface::class)),
-            new GameFinishService($gamePlayersRepository, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
         );
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
@@ -1979,7 +1982,7 @@ final class GameThrowServiceTest extends TestCase
             [$doubleOut, $tripleOut, $score, $value, $double, $triple, $expected, $bust] = $case;
             $earlierPoints = $case[8] ?? 0;
             $game = new Game()->setStartScore(301)->setRound(1)->setStatus(GameStatus::Started)
-                ->setOutRule($doubleOut ? \App\Enum\OutRule::Double : ($tripleOut ? \App\Enum\OutRule::Triple : \App\Enum\OutRule::Single));
+                ->setOutRule($doubleOut ? OutRule::Double : ($tripleOut ? OutRule::Triple : OutRule::Single));
             $this->setPrivateProperty($game, 'gameId', 10);
             $user = new User()->setUsername('Player');
             $this->setPrivateProperty($user, 'id', 1);
@@ -2004,9 +2007,9 @@ final class GameThrowServiceTest extends TestCase
             $throws->method('findCurrentRoundStateSnapshot')->willReturn($earlierPoints ? [1 => ['throwsCount' => 1, 'lastThrowNumber' => 1, 'lastThrowValue' => $earlierPoints, 'lastThrowBust' => false, 'nonBustPoints' => $earlierPoints]] : []);
             $persisted = null;
             $em = $this->createMock(EntityManagerInterface::class);
-            $em->method('wrapInTransaction')->willReturnCallback(static fn (\Closure $fn) => $fn());
+            $em->method('wrapInTransaction')->willReturnCallback(static fn (Closure $fn): mixed => $fn());
             $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void { $persisted = $entity; });
-            $service = new GameThrowService($seats, $rounds, $throws, $em, $this->lockedGame($em, $game), new UndoThrowService($rounds, $throws, $em, $this->createStub(FinishedGameTransitionInterface::class)), new GameFinishService($seats, $this->createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), $this->createStub(LockedGameTransactionInterface::class)));
+            $service = new GameThrowService($seats, $rounds, $throws, $em, $this->lockedGame($em, $game), new UndoThrowService($rounds, $throws, $em, self::createStub(FinishedGameTransitionInterface::class)), new GameFinishService($seats, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)));
             $this->recordThrow($service, (int) $game->getGameId(), $dto);
             self::assertSame($expected, $seat->getScore());
             self::assertInstanceOf(RoundThrows::class, $persisted);
@@ -2026,9 +2029,9 @@ final class GameThrowServiceTest extends TestCase
     private function recordThrow(GameThrowService $service, int $gameId, ThrowRequest $dto): ThrowRecordingResultDto
     {
         $captured = null;
-        $reader = $this->createStub(GameStateReaderInterface::class);
+        $reader = self::createStub(GameStateReaderInterface::class);
         $reader->method('buildThrowAck')->willReturnCallback(static function (Game $game, ?RoundThrows $throw) use (&$captured): ThrowAckDto {
-            $captured = null === $throw ? null : new ThrowRecordingResultDto($throw, $game);
+            $captured = $throw instanceof RoundThrows ? new ThrowRecordingResultDto($throw, $game) : null;
 
             return new ThrowAckDto(true, 0, '', null, new ScoreboardDeltaDto([], null, '', 0), '');
         });
@@ -2042,7 +2045,7 @@ final class GameThrowServiceTest extends TestCase
     private function undoThrow(GameThrowService $service, Game $game): ?RoundThrows
     {
         $captured = null;
-        $reader = $this->createStub(GameStateReaderInterface::class);
+        $reader = self::createStub(GameStateReaderInterface::class);
         $reader->method('buildUndoAck')->willReturnCallback(static function (Game $game, ?RoundThrows $throw) use (&$captured): UndoAckDto {
             $captured = $throw;
 
@@ -2070,11 +2073,11 @@ final class GameThrowServiceTest extends TestCase
     {
         $games = $game;
         if ($game instanceof Game) {
-            $games = $this->createStub(GameRepositoryInterface::class);
+            $games = self::createStub(GameRepositoryInterface::class);
             $games->method('findOneByGameIdWithSeatsForUpdate')->willReturn($game);
         }
 
-        return new LockedGameTransaction($access ?? $this->createAccessService(), $entityManager, $this->createStub(RetryingTransactionInterface::class), $games);
+        return new LockedGameTransaction($access ?? $this->createAccessService(), $entityManager, self::createStub(RetryingTransactionInterface::class), $games);
     }
 
     private function createAccessService(): GameAccessServiceInterface

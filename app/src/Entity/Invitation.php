@@ -25,19 +25,11 @@ class Invitation
     #[ORM\JoinColumn(name: 'game_id', referencedColumnName: 'game_id', nullable: false, onDelete: 'CASCADE')]
     private ?Game $game = null;
 
-    /**
-     * @return string|null
-     */
     public function getUuid(): ?string
     {
         return $this->uuid;
     }
 
-    /**
-     * @param UuidV4|string $uuid
-     *
-     * @return static
-     */
     public function setUuid(UuidV4|string $uuid): static
     {
         $this->uuid = (string) $uuid;
@@ -45,19 +37,11 @@ class Invitation
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getGameId(): ?int
     {
         return $this->game?->getGameId();
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return static
-     */
     public function setGame(Game $game): static
     {
         $this->game = $game;
@@ -65,9 +49,6 @@ class Invitation
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getId(): ?int
     {
         return $this->id;

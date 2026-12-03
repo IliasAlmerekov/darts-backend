@@ -10,6 +10,7 @@ use Closure;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
+use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -40,11 +41,7 @@ final class CreateAdminCommand extends Command
     private readonly Closure $stdinIsTerminal;
 
     /**
-     * @param UserRepositoryInterface     $users
-     * @param EntityManagerInterface      $entityManager
-     * @param UserPasswordHasherInterface $passwordHasher
-     * @param ValidatorInterface          $validator
-     * @param (Closure(): bool)|null      $stdinIsTerminal replaces the STDIN check in tests
+     * @param (Closure(): bool)|null $stdinIsTerminal replaces the STDIN check in tests
      */
     public function __construct(
         private readonly UserRepositoryInterface $users,
@@ -57,13 +54,7 @@ final class CreateAdminCommand extends Command
         $this->stdinIsTerminal = $stdinIsTerminal ?? static fn (): bool => stream_isatty(STDIN);
     }
 
-    /**
-     * @param InputInterface  $input
-     * @param OutputInterface $output
-     *
-     * @return int
-     */
-    #[\Override]
+    #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
@@ -89,7 +80,7 @@ final class CreateAdminCommand extends Command
         $username = $this->askValidated($io, 'Username', [new NotBlank(), new Length(min: 3, max: 30)]);
 
         if ([] !== $this->users->findBy(['email' => $email], null, 1)
-            || null !== $this->users->findOneByUsername($username)
+            || $this->users->findOneByUsername($username) instanceof User
         ) {
             $io->error('That email or username is already in use. No account was created.');
 
@@ -126,11 +117,7 @@ final class CreateAdminCommand extends Command
     }
 
     /**
-     * @param SymfonyStyle     $io
-     * @param string           $label
      * @param list<Constraint> $constraints
-     *
-     * @return string
      */
     private function askValidated(SymfonyStyle $io, string $label, array $constraints): string
     {
@@ -147,12 +134,6 @@ final class CreateAdminCommand extends Command
     /**
      * Asks without echoing. With the fallback disabled, Symfony refuses instead of showing the input
      * when the terminal cannot hide it.
-     *
-     * @param SymfonyStyle $io
-     * @param string       $label
-     * @param bool         $validateStrength
-     *
-     * @return string
      */
     private function askHidden(SymfonyStyle $io, string $label, bool $validateStrength): string
     {
@@ -180,10 +161,7 @@ final class CreateAdminCommand extends Command
     }
 
     /**
-     * @param string           $value
      * @param list<Constraint> $constraints
-     *
-     * @return void
      *
      * @throws InvalidArgumentException when the value breaks a constraint
      */

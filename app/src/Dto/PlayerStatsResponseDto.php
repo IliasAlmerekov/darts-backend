@@ -14,9 +14,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
 final class PlayerStatsResponseDto
 {
     /**
-     * @param int                  $limit
-     * @param int                  $offset
-     * @param int                  $total
      * @param list<PlayerStatsDto> $items
      */
     public function __construct(

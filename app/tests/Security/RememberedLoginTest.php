@@ -30,7 +30,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testPlayerStaysAuthenticatedAfterLosingTheSession(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -45,7 +45,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testVisitWithinSevenDaysReissuesTheCookieWithAFreshLifetime(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('reissue', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -62,7 +62,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testPlayerWhoseLastVisitWasOverSevenDaysAgoIsNotAuthenticated(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('expired', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -79,7 +79,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testParallelRequestsWithTheSameCookieStayAuthenticated(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('parallel', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -101,7 +101,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testRememberedPlayerReachesOnlyWhatASessionPlayerReaches(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('matrix', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -123,7 +123,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testVisitWithALiveSessionRefreshesTheTokenAndCookie(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('session', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -140,7 +140,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testAdminLoginWithRememberMeParameterStillGetsNoCookie(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('adminparam', ['ROLE_ADMIN']);
 
         SameOriginLogin::postFields($client, [
@@ -156,9 +156,9 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testPlayerLoginPurgesExpiredTokens(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('purge', ['ROLE_PLAYER']);
-        $connection = static::getContainer()->get(Connection::class);
+        $connection = self::getContainer()->get(Connection::class);
         $insert = 'INSERT INTO rememberme_token (series, value, lastUsed, class, username) VALUES (:series, :value, :lastUsed, :class, :username)';
         $connection->executeStatement($insert, [
             'series' => 'expired-series',
@@ -185,7 +185,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testAdminLoginGetsNoRememberCookie(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', ['ROLE_ADMIN']);
 
         $this->logIn($client, $admin);
@@ -196,7 +196,7 @@ final class RememberedLoginTest extends WebTestCase
 
     public function testLogoutDeletesTheTokenAndClearsTheCookie(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('logout', ['ROLE_PLAYER']);
 
         $this->logIn($client, $player);
@@ -216,7 +216,7 @@ final class RememberedLoginTest extends WebTestCase
      */
     private function createUser(string $label, array $roles): User
     {
-        $container = static::getContainer();
+        $container = self::getContainer();
         $entityManager = $container->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, $roles);
         $user->setPassword($container->get(UserPasswordHasherInterface::class)->hashPassword($user, self::LOGIN_PASSWORD));
@@ -255,7 +255,7 @@ final class RememberedLoginTest extends WebTestCase
 
     private function backdateTokens(int $seconds): void
     {
-        static::getContainer()->get(Connection::class)->executeStatement(
+        self::getContainer()->get(Connection::class)->executeStatement(
             'UPDATE rememberme_token SET lastUsed = :lastUsed',
             ['lastUsed' => gmdate('Y-m-d H:i:s', time() - $seconds)],
         );
@@ -263,13 +263,13 @@ final class RememberedLoginTest extends WebTestCase
 
     private function lastUsedTimestamp(): int
     {
-        $lastUsed = static::getContainer()->get(Connection::class)->fetchOne('SELECT lastUsed FROM rememberme_token');
+        $lastUsed = self::getContainer()->get(Connection::class)->fetchOne('SELECT lastUsed FROM rememberme_token');
 
         return (int) strtotime($lastUsed.' UTC');
     }
 
     private function tokenCount(): int
     {
-        return (int) static::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM rememberme_token');
+        return (int) self::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM rememberme_token');
     }
 }

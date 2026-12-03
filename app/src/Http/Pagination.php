@@ -11,10 +11,6 @@ namespace App\Http;
  */
 final readonly class Pagination
 {
-    /**
-     * @param int $limit
-     * @param int $offset
-     */
     public function __construct(
         public int $limit,
         public int $offset,
@@ -22,12 +18,7 @@ final readonly class Pagination
     }
 
     /**
-     * @param int $limit
-     * @param int $offset
      * @param int $defaultLimit Used when $limit <= 0
-     * @param int $maxLimit
-     *
-     * @return self
      */
     public static function from(int $limit, int $offset, int $defaultLimit = 20, int $maxLimit = 100): self
     {

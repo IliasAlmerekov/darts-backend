@@ -17,8 +17,6 @@ interface GameReopenServiceInterface
      * game (ADR 0004). Opens its own transaction through
      * LockedGameTransactionInterface::runWithRetry() and locks the game and its seats until it ends.
      *
-     * @param Game $game
-     *
      * @return Game the locked game; read the response from it, not from $game
      *
      * @throws ApiExceptionInterface

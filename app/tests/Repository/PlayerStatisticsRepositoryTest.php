@@ -11,8 +11,10 @@ use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Repository\PlayerStatisticsRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Traversable;
 
 final class PlayerStatisticsRepositoryTest extends KernelTestCase
 {
@@ -22,8 +24,8 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repo = static::getContainer()->get(PlayerStatisticsRepository::class);
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repo = self::getContainer()->get(PlayerStatisticsRepository::class);
     }
 
     protected function tearDown(): void
@@ -94,16 +96,14 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
         $this->em->flush();
 
         $rows = $this->repo->getPlayerStatistics(10, 0, 'average', 'DESC');
-        $normalizedRows = array_map(static function (array $row): array {
-            return [
-                'playerId' => (int) $row['playerId'],
-                'username' => (string) $row['username'],
-                'gamesPlayed' => (int) $row['gamesPlayed'],
-                'totalValue' => round((float) $row['totalValue'], 4),
-                'dartsThrown' => (int) $row['dartsThrown'],
-                'scoreAverage' => null !== $row['scoreAverage'] ? round((float) $row['scoreAverage'], 4) : null,
-            ];
-        }, $rows);
+        $normalizedRows = array_map(static fn (array $row): array => [
+            'playerId' => (int) $row['playerId'],
+            'username' => (string) $row['username'],
+            'gamesPlayed' => (int) $row['gamesPlayed'],
+            'totalValue' => round((float) $row['totalValue'], 4),
+            'dartsThrown' => (int) $row['dartsThrown'],
+            'scoreAverage' => null !== $row['scoreAverage'] ? round((float) $row['scoreAverage'], 4) : null,
+        ], $rows);
 
         // Alice: 30 + 0 (bust turn) + 60 + 30 points over 2 + 3 + 1 + 1 darts, so the open round
         // of the finished game counts and the started game does not.
@@ -221,7 +221,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $rows = $this->repo->findThrowsInCountedGamesForPlayer((int) $alice->getId());
 
-        self::assertInstanceOf(\Traversable::class, $rows);
+        self::assertInstanceOf(Traversable::class, $rows);
         $values = [];
         foreach ($rows as $row) {
             $values[] = $row['value'];
@@ -333,7 +333,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
     private function createGame(GameStatus $status): Game
     {
         $game = new Game()
-            ->setDate(new \DateTimeImmutable())
+            ->setDate(new DateTimeImmutable())
             ->setStatus($status);
 
         $this->em->persist($game);
@@ -346,10 +346,10 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
-            ->setStartedAt(new \DateTimeImmutable('-1 minute'));
+            ->setStartedAt(new DateTimeImmutable('-1 minute'));
 
         if ($finished) {
-            $round->setFinishedAt(new \DateTimeImmutable());
+            $round->setFinishedAt(new DateTimeImmutable());
         }
 
         $this->em->persist($round);
@@ -386,7 +386,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
             ->setValue($value)
             ->setIsBust($isBust)
             ->setScore($score)
-            ->setTimestamp(new \DateTimeImmutable());
+            ->setTimestamp(new DateTimeImmutable());
 
         $this->em->persist($throw);
 

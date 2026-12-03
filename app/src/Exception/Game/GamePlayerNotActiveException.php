@@ -13,12 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class GamePlayerNotActiveException extends ApiHttpException
 {
-    /**
-     * @param int      $requestedPlayerId
-     * @param int|null $activePlayerId
-     *
-     * @return void
-     */
     public function __construct(int $requestedPlayerId, ?int $activePlayerId)
     {
         $message = null === $activePlayerId

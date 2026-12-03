@@ -16,8 +16,6 @@ interface RegistrationServiceInterface
     /**
      * Registers a player from a validated request.
      *
-     * @param RegistrationRequest $request
-     *
      * @return User the persisted player
      *
      * @throws RegistrationAccountExistsException when the email or the username is taken

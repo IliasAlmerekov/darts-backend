@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameAbortNotAllowedException;
 use App\Exception\Game\GameNotFoundException;
+use Override;
 
 /**
  * Service to handle aborting games.
@@ -15,21 +16,14 @@ use App\Exception\Game\GameNotFoundException;
  */
 final readonly class GameAbortService implements GameAbortServiceInterface
 {
-    /**
-     * @param LockedGameTransactionInterface $lockedGameTransaction
-     */
     public function __construct(private LockedGameTransactionInterface $lockedGameTransaction)
     {
     }
 
     /**
      * Aborts a game by setting its status to aborted.
-     *
-     * @param Game $game
-     *
-     * @return void
      */
-    #[\Override]
+    #[Override]
     public function abortGame(Game $game): void
     {
         // Wait for a throw, undo or finish that holds the game lock, then abort the committed state.

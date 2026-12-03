@@ -83,28 +83,17 @@ class Game
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $finishedAt = null;
 
-    /**
-     * @return void
-     */
     public function __construct()
     {
         $this->gamePlayers = new ArrayCollection();
         $this->rounds = new ArrayCollection();
     }
 
-    /**
-     * @return User|null
-     */
     public function getWinner(): ?User
     {
         return $this->winner;
     }
 
-    /**
-     * @param User|null $winner
-     *
-     * @return static
-     */
     public function setWinner(?User $winner): static
     {
         $this->winner = $winner;
@@ -112,19 +101,11 @@ class Game
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable|null
-     */
     public function getDate(): ?DateTimeImmutable
     {
         return $this->date;
     }
 
-    /**
-     * @param DateTimeImmutable $date
-     *
-     * @return static
-     */
     public function setDate(DateTimeImmutable $date): static
     {
         $this->date = $date;
@@ -132,19 +113,11 @@ class Game
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getStartScore(): int
     {
         return $this->startScore;
     }
 
-    /**
-     * @param int $startScore
-     *
-     * @return static
-     */
     public function setStartScore(int $startScore): static
     {
         $this->startScore = $startScore;
@@ -152,17 +125,11 @@ class Game
         return $this;
     }
 
-    /** @return OutRule */
     public function outRule(): OutRule
     {
         return $this->outRule;
     }
 
-    /**
-     * @param OutRule $outRule
-     *
-     * @return static
-     */
     public function setOutRule(OutRule $outRule): static
     {
         $this->outRule = $outRule;
@@ -170,31 +137,21 @@ class Game
         return $this;
     }
 
-    /** @return bool */
     public function isDoubleOut(): bool
     {
         return OutRule::Double === $this->outRule;
     }
 
-    /** @return bool */
     public function isTripleOut(): bool
     {
         return OutRule::Triple === $this->outRule;
     }
 
-    /**
-     * @return GameStatus
-     */
     public function getStatus(): GameStatus
     {
         return $this->status;
     }
 
-    /**
-     * @param GameStatus $status
-     *
-     * @return static
-     */
     public function setStatus(GameStatus $status): static
     {
         $this->status = $status;
@@ -202,19 +159,11 @@ class Game
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getRound(): ?int
     {
         return $this->round;
     }
 
-    /**
-     * @param int|null $round
-     *
-     * @return static
-     */
     public function setRound(?int $round): static
     {
         $this->round = $round;
@@ -233,8 +182,6 @@ class Game
     /**
      * Undo and reopen use this rule: a seat with score left has no placement and cannot hold the win;
      * the seats without score left keep both.
-     *
-     * @return void
      */
     public function takeBackPlacementsFromSeatsWithScoreLeft(): void
     {
@@ -251,11 +198,6 @@ class Game
         }
     }
 
-    /**
-     * @param GamePlayers $gamePlayer
-     *
-     * @return static
-     */
     public function addGamePlayer(GamePlayers $gamePlayer): static
     {
         if (!$this->gamePlayers->contains($gamePlayer)) {
@@ -266,11 +208,6 @@ class Game
         return $this;
     }
 
-    /**
-     * @param GamePlayers $gamePlayer
-     *
-     * @return static
-     */
     public function removeGamePlayer(GamePlayers $gamePlayer): static
     {
         if ($this->gamePlayers->removeElement($gamePlayer)) {
@@ -291,11 +228,6 @@ class Game
         return $this->rounds;
     }
 
-    /**
-     * @param Round $round
-     *
-     * @return static
-     */
     public function addRound(Round $round): static
     {
         if (!$this->rounds->contains($round)) {
@@ -308,8 +240,6 @@ class Game
 
     /**
      * Opens the round after the current one and makes it the current round.
-     *
-     * @return Round
      */
     public function openNextRound(): Round
     {
@@ -320,11 +250,6 @@ class Game
         return $next;
     }
 
-    /**
-     * @param Round $round
-     *
-     * @return static
-     */
     public function removeRound(Round $round): static
     {
         if ($this->rounds->removeElement($round)) {
@@ -337,19 +262,11 @@ class Game
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getGameId(): ?int
     {
         return $this->gameId;
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return static
-     */
     public function setGameId(int $gameId): static
     {
         $this->gameId = $gameId;
@@ -357,19 +274,11 @@ class Game
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable|null
-     */
     public function getFinishedAt(): ?DateTimeImmutable
     {
         return $this->finishedAt;
     }
 
-    /**
-     * @param DateTimeImmutable|null $finishedAt
-     *
-     * @return static
-     */
     public function setFinishedAt(?DateTimeImmutable $finishedAt): static
     {
         $this->finishedAt = $finishedAt;

@@ -29,12 +29,6 @@ final class GameSettingsController extends AbstractController
 {
     /**
      * Updates settings for an existing game.
-     *
-     * @param Game                         $game
-     * @param GameSettingsServiceInterface $gameSettingsService
-     * @param GameSettingsRequest          $dto
-     *
-     * @return GameSettingsResponseDto
      */
     #[OA\Patch(
         summary: 'Kompakte Spieleinstellungen aktualisieren',
@@ -63,11 +57,6 @@ final class GameSettingsController extends AbstractController
 
     /**
      * Returns lightweight game settings payload.
-     *
-     * @param Game                       $game
-     * @param GameAccessServiceInterface $gameAccessService
-     *
-     * @return GameSettingsResponseDto
      */
     #[OA\Get(
         summary: 'Kompakte Spieleinstellungen lesen',
@@ -92,10 +81,6 @@ final class GameSettingsController extends AbstractController
 
     /**
      * Builds the compact settings payload for settings-related endpoints.
-     *
-     * @param Game $game
-     *
-     * @return GameSettingsResponseDto
      */
     private function createGameSettingsResponseDto(Game $game): GameSettingsResponseDto
     {

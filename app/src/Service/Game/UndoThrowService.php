@@ -16,12 +16,6 @@ use Override;
 
 final readonly class UndoThrowService implements UndoThrowServiceInterface
 {
-    /**
-     * @param RoundRepositoryInterface        $roundRepository
-     * @param RoundThrowsRepositoryInterface  $roundThrowsRepository
-     * @param EntityManagerInterface          $entityManager
-     * @param FinishedGameTransitionInterface $finishedGameTransition
-     */
     public function __construct(
         private RoundRepositoryInterface $roundRepository,
         private RoundThrowsRepositoryInterface $roundThrowsRepository,
@@ -30,11 +24,6 @@ final readonly class UndoThrowService implements UndoThrowServiceInterface
     ) {
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return RoundThrows|null
-     */
     #[Override]
     public function undo(Game $game): ?RoundThrows
     {
@@ -46,7 +35,7 @@ final readonly class UndoThrowService implements UndoThrowServiceInterface
         }
 
         $lastThrow = $this->roundThrowsRepository->findEntityLatestForGame($gameId);
-        if (!$lastThrow) {
+        if (!$lastThrow instanceof RoundThrows) {
             return null;
         }
 
@@ -71,12 +60,6 @@ final readonly class UndoThrowService implements UndoThrowServiceInterface
         return $undoneThrow;
     }
 
-    /**
-     * @param Game        $game
-     * @param RoundThrows $throw
-     *
-     * @return GamePlayers|null
-     */
     private function findSeat(Game $game, RoundThrows $throw): ?GamePlayers
     {
         $playerId = $throw->getPlayer()?->getId();
@@ -93,13 +76,6 @@ final readonly class UndoThrowService implements UndoThrowServiceInterface
         return $matchingSeat;
     }
 
-    /**
-     * @param Game             $game
-     * @param RoundThrows      $throw
-     * @param GamePlayers|null $seat
-     *
-     * @return void
-     */
     private function restoreScore(Game $game, RoundThrows $throw, ?GamePlayers $seat): void
     {
         $gameId = $game->getGameId();
@@ -111,23 +87,17 @@ final readonly class UndoThrowService implements UndoThrowServiceInterface
         $previous = null !== $throwId
             ? $this->roundThrowsRepository->findLatestForGameAndPlayerBeforeThrow($gameId, $playerId, $throwId)
             : $this->roundThrowsRepository->findLatestForGameAndPlayer($gameId, $playerId);
-        if (null !== $seat) {
+        if ($seat instanceof GamePlayers) {
             $seat->setScore($previous?->getScore() ?? $game->getStartScore());
         }
     }
 
-    /**
-     * @param Game        $game
-     * @param RoundThrows $throw
-     *
-     * @return void
-     */
     private function reopenRound(Game $game, RoundThrows $throw): void
     {
         $round = $throw->getRound();
         $game->setRound($round?->getRoundNumber() ?? $game->getRound());
         $number = $round?->getRoundNumber();
-        if (null === $round || null === $number) {
+        if (!$round instanceof Round || null === $number) {
             return;
         }
         // Taking back a dart leaves its round incomplete, also when the dart finished the game.

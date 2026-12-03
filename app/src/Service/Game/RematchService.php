@@ -22,24 +22,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final readonly class RematchService implements RematchServiceInterface
 {
-    /**
-     * @param PlayerManagementServiceInterface $playerManagementService
-     * @param InvitationServiceInterface       $invitationService
-     * @param EntityManagerInterface           $entityManager
-     * @param UrlGeneratorInterface            $urlGenerator
-     * @param OpenLobbyServiceInterface        $openLobbyService
-     * @param GameRepositoryInterface          $gameRepository
-     * @param LockedGameTransactionInterface   $lockedGameTransaction
-     */
     public function __construct(private PlayerManagementServiceInterface $playerManagementService, private InvitationServiceInterface $invitationService, private EntityManagerInterface $entityManager, private UrlGeneratorInterface $urlGenerator, private OpenLobbyServiceInterface $openLobbyService, private GameRepositoryInterface $gameRepository, private LockedGameTransactionInterface $lockedGameTransaction)
     {
     }
 
     /**
-     * @param int $oldGameId
-     *
-     * @return RematchResponseDto
-     *
      * @throws ORMException
      */
     #[Override]

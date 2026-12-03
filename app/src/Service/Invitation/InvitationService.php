@@ -30,14 +30,6 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class InvitationService implements InvitationServiceInterface
 {
-    /**
-     * @param InvitationRepositoryInterface    $invitationRepository
-     * @param GamePlayersRepositoryInterface   $gamePlayersRepository
-     * @param PlayerManagementServiceInterface $playerManagementService
-     * @param EntityManagerInterface           $entityManager
-     * @param RouterInterface                  $router
-     * @param GameAccessServiceInterface       $gameAccessService
-     */
     public function __construct(
         private InvitationRepositoryInterface $invitationRepository,
         private GamePlayersRepositoryInterface $gamePlayersRepository,
@@ -48,11 +40,6 @@ final readonly class InvitationService implements InvitationServiceInterface
     ) {
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return Invitation
-     */
     #[Override]
     public function createOrGetInvitation(Game $game): Invitation
     {
@@ -82,11 +69,6 @@ final readonly class InvitationService implements InvitationServiceInterface
         });
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return InvitationResponseDto
-     */
     #[Override]
     public function getInvitationPayload(Game $game): InvitationResponseDto
     {
@@ -100,8 +82,6 @@ final readonly class InvitationService implements InvitationServiceInterface
     }
 
     /**
-     * @param Game $game
-     *
      * @return array<int, array{id:int|null,username:string|null}>
      */
     #[Override]
@@ -135,12 +115,6 @@ final readonly class InvitationService implements InvitationServiceInterface
         return $users;
     }
 
-    /**
-     * @param int  $gameId
-     * @param User $user
-     *
-     * @return int
-     */
     #[Override]
     public function joinInvitedGame(int $gameId, User $user): int
     {

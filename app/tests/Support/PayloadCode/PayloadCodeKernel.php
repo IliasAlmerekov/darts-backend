@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\PayloadCode;
 
+use Override;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,7 +27,7 @@ final class PayloadCodeKernel extends BaseKernel
     public const string NEXT_TO_READY_PATH = '/api/ready/extra';
     public const string NEXT_TO_PUBLIC_PROFILE_PATH = '/api/player/1/profile/extra';
 
-    #[\Override]
+    #[Override]
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $this->registerApplicationConfiguration($loader);
@@ -42,13 +43,13 @@ final class PayloadCodeKernel extends BaseKernel
         });
     }
 
-    #[\Override]
+    #[Override]
     public function getCacheDir(): string
     {
         return $this->getProjectDir().'/var/cache/'.$this->environment.'_payload_code';
     }
 
-    #[\Override]
+    #[Override]
     public function getBuildDir(): string
     {
         return $this->getCacheDir();

@@ -16,10 +16,10 @@ final class EntityManagerResetTest extends KernelTestCase
     public function testResetManagerReopensTheInjectedEntityManager(): void
     {
         self::bootKernel();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $entityManager->close();
 
-        static::getContainer()->get(ManagerRegistry::class)->resetManager();
+        self::getContainer()->get(ManagerRegistry::class)->resetManager();
 
         self::assertTrue($entityManager->isOpen());
     }

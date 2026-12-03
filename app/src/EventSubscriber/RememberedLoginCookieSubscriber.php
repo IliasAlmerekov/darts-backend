@@ -17,15 +17,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * lifetime, while the token row in the database already slides. Without this the browser
  * drops the cookie earlier than the server would reject it.
  */
-final class RememberedLoginCookieSubscriber implements EventSubscriberInterface
+final readonly class RememberedLoginCookieSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @param string $cookieName
-     * @param int    $lifetime
-     */
     public function __construct(
-        private readonly string $cookieName,
-        private readonly int $lifetime,
+        private string $cookieName,
+        private int $lifetime,
     ) {
     }
 
@@ -39,11 +35,6 @@ final class RememberedLoginCookieSubscriber implements EventSubscriberInterface
         return [KernelEvents::RESPONSE => ['onKernelResponse', -10]];
     }
 
-    /**
-     * @param ResponseEvent $event
-     *
-     * @return void
-     */
     public function onKernelResponse(ResponseEvent $event): void
     {
         if (!$event->isMainRequest()) {
@@ -60,11 +51,6 @@ final class RememberedLoginCookieSubscriber implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @param Cookie $cookie
-     *
-     * @return Cookie
-     */
     private function withFreshLifetime(Cookie $cookie): Cookie
     {
         return $cookie->withExpires(time() + $this->lifetime);

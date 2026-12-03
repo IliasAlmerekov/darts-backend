@@ -20,8 +20,8 @@ final class UserRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repository = static::getContainer()->get(UserRepository::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repository = self::getContainer()->get(UserRepository::class);
     }
 
     protected function tearDown(): void

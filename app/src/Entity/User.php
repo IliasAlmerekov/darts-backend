@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Override;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -46,27 +47,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $registeredAt = null;
 
-    /**
-     * @return int|null
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @return string|null
-     */
     public function getUsername(): ?string
     {
         return $this->username;
     }
 
-    /**
-     * @param string $username
-     *
-     * @return static
-     */
     public function setUsername(string $username): static
     {
         $this->username = $username;
@@ -77,19 +67,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getDisplayNameRaw(): ?string
     {
         return $this->displayName;
     }
 
-    /**
-     * @param string $displayName
-     *
-     * @return static
-     */
     public function setDisplayName(string $displayName): static
     {
         $this->displayName = $displayName;
@@ -97,19 +79,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getEmail(): ?string
     {
         return $this->email;
     }
 
-    /**
-     * @param string $email
-     *
-     * @return static
-     */
     public function setEmail(string $email): static
     {
         $this->email = $email;
@@ -124,7 +98,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      *
      * @return non-empty-string
      */
-    #[\Override]
+    #[Override]
     public function getUserIdentifier(): string
     {
         return null !== $this->email && '' !== $this->email ? $this->email : 'unknown';
@@ -135,7 +109,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      *
      * @return string[]
      */
-    #[\Override]
+    #[Override]
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -155,8 +129,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * @param list<string> $roles
-     *
-     * @return static
      */
     public function setRoles(array $roles): static
     {
@@ -167,20 +139,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * @see PasswordAuthenticatedUserInterface
-     *
-     * @return string|null
      */
-    #[\Override]
+    #[Override]
     public function getPassword(): ?string
     {
         return $this->password;
     }
 
-    /**
-     * @param string $password
-     *
-     * @return static
-     */
     public function setPassword(string $password): static
     {
         $this->password = $password;
@@ -188,9 +153,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @return bool
-     */
     public function isGuest(): bool
     {
         return $this->isGuest;
@@ -198,8 +160,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * A registered player: has a Public profile, unlike a guest or the admin account.
-     *
-     * @return bool
      */
     public function isRegisteredPlayer(): bool
     {
@@ -210,11 +170,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             && !in_array('ROLE_ADMIN', $roles, true);
     }
 
-    /**
-     * @param bool $isGuest
-     *
-     * @return static
-     */
     public function setIsGuest(bool $isGuest): static
     {
         $this->isGuest = $isGuest;
@@ -224,19 +179,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * The Registration date. Only a player who registered has one; guests and the admin never do.
-     *
-     * @return DateTimeImmutable|null
      */
     public function getRegisteredAt(): ?DateTimeImmutable
     {
         return $this->registeredAt;
     }
 
-    /**
-     * @param DateTimeImmutable $registeredAt
-     *
-     * @return static
-     */
     public function setRegisteredAt(DateTimeImmutable $registeredAt): static
     {
         $this->registeredAt = $registeredAt;
@@ -244,9 +192,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getDisplayName(): ?string
     {
         return $this->displayName ?? $this->username;

@@ -28,12 +28,6 @@ final class GameStatsController extends AbstractController
 {
     /**
      * Returns overview of finished games.
-     *
-     * @param GameRepositoryInterface $gameRepository
-     * @param int                     $limit
-     * @param int                     $offset
-     *
-     * @return GameOverviewResponseDto
      */
     #[OA\Parameter(
         name: 'limit',
@@ -83,14 +77,6 @@ final class GameStatsController extends AbstractController
 
     /**
      * Returns aggregated player stats.
-     *
-     * @param GameStatisticsServiceInterface      $gameStatisticsService
-     * @param PlayerStatisticsRepositoryInterface $playerStatisticsRepository
-     * @param int                                 $limit
-     * @param int                                 $offset
-     * @param string                              $sort
-     *
-     * @return PlayerStatsResponseDto
      */
     #[OA\Parameter(
         name: 'limit',
@@ -135,8 +121,6 @@ final class GameStatsController extends AbstractController
     }
 
     /**
-     * @param string $sort
-     *
      * @return array{0:string,1:string}
      */
     private function parseSort(string $sort): array

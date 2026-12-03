@@ -14,8 +14,6 @@ interface OpenLobbyServiceInterface
      * other request's lobby when that request created one first. Either way it aborts every
      * started game first (ADR 0004). Must be called inside a transaction: the lobby row stays
      * locked until it ends.
-     *
-     * @return OpenLobby
      */
     public function findOrCreate(): OpenLobby;
 }

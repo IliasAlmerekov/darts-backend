@@ -13,6 +13,7 @@ use App\Service\Player\PlayerManagementServiceInterface;
 use Closure;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 final class GuestPlayerServiceTest extends TestCase
 {
@@ -98,10 +99,6 @@ final class GuestPlayerServiceTest extends TestCase
     /**
      * Lets the seat module run the closure, as it does once the seat rules pass, and seat
      * the player it builds at position 2. The flush gives the player id 55.
-     *
-     * @param int $gameId
-     *
-     * @return GamePlayers
      */
     private function seatTheCreatedPlayer(int $gameId): GamePlayers
     {
@@ -113,7 +110,7 @@ final class GuestPlayerServiceTest extends TestCase
             ->willReturnCallback(static function (int $gameId, Closure $createPlayer) use ($seat): GamePlayers {
                 $player = $createPlayer();
                 self::assertInstanceOf(User::class, $player);
-                new \ReflectionProperty(User::class, 'id')->setValue($player, 55);
+                new ReflectionProperty(User::class, 'id')->setValue($player, 55);
 
                 return $seat->setPlayer($player);
             });

@@ -13,7 +13,6 @@ use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameStatisticsServiceInterface;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -21,19 +20,17 @@ use Psr\Container\ContainerInterface;
 final class GameStatsControllerTest extends TestCase
 {
     private GameStatsController $controller;
-    private ContainerInterface&MockObject $container;
 
     protected function setUp(): void
     {
         $this->controller = new GameStatsController();
-        $this->container = $this->createMock(ContainerInterface::class);
-        $this->controller->setContainer($this->container);
+        $this->controller->setContainer(self::createStub(ContainerInterface::class));
     }
 
     public function testGamesOverviewReturnsList(): void
     {
         $gameRepo = $this->createMock(GameRepositoryInterface::class);
-        $gameRepo->expects($this->once())
+        $gameRepo->expects(self::once())
             ->method('findFinishedOverview')
             ->with(10, 0)
             ->willReturn([
@@ -51,13 +48,13 @@ final class GameStatsControllerTest extends TestCase
 
         $response = $this->controller->gamesOverview($gameRepo, 10, 0);
 
-        $this->assertInstanceOf(GameOverviewResponseDto::class, $response);
-        $this->assertCount(1, $response->items);
-        $this->assertSame(1, $response->items[0]->id);
-        $this->assertSame('2026-03-10T00:00:00+00:00', $response->items[0]->date);
-        $this->assertSame('2026-03-10T12:34:56+00:00', $response->items[0]->finishedAt);
-        $this->assertSame('winner', $response->items[0]->winnerName);
-        $this->assertSame(3, $response->items[0]->winnerRounds);
+        self::assertInstanceOf(GameOverviewResponseDto::class, $response);
+        self::assertCount(1, $response->items);
+        self::assertSame(1, $response->items[0]->id);
+        self::assertSame('2026-03-10T00:00:00+00:00', $response->items[0]->date);
+        self::assertSame('2026-03-10T12:34:56+00:00', $response->items[0]->finishedAt);
+        self::assertSame('winner', $response->items[0]->winnerName);
+        self::assertSame(3, $response->items[0]->winnerRounds);
     }
 
     public function testPlayerStatsReturnsData(): void
@@ -70,6 +67,6 @@ final class GameStatsControllerTest extends TestCase
 
         $response = $this->controller->playerStats($statsService, $playerStatisticsRepository, 20, 0, 'average:desc');
 
-        $this->assertInstanceOf(PlayerStatsResponseDto::class, $response);
+        self::assertInstanceOf(PlayerStatsResponseDto::class, $response);
     }
 }

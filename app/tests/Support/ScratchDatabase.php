@@ -23,10 +23,10 @@ final class ScratchDatabase
 {
     public readonly string $name;
 
-    private Connection $server;
+    private readonly Connection $server;
 
     /** @var array<string, mixed> */
-    private array $serverParams;
+    private readonly array $serverParams;
 
     /** @var list<Connection> */
     private array $connections = [];

@@ -11,16 +11,6 @@ namespace App\Dto;
  */
 final class ScoreboardPlayerDeltaDto
 {
-    /**
-     * @param int       $playerId
-     * @param string    $name
-     * @param int       $score
-     * @param int|null  $position
-     * @param int|null  $placement
-     * @param bool      $isActive
-     * @param bool      $isGuest
-     * @param bool|null $isBust
-     */
     public function __construct(
         public int $playerId,
         public string $name,

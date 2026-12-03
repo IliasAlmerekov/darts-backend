@@ -14,9 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RegistrationRateLimitedException extends ApiHttpException
 {
-    /**
-     * @param DateTimeImmutable $retryAfter
-     */
     public function __construct(DateTimeImmutable $retryAfter)
     {
         $seconds = max(1, $retryAfter->getTimestamp() - time());

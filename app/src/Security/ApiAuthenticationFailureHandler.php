@@ -10,6 +10,7 @@ use App\Exception\Security\LoginInvalidCredentialsException;
 use App\Exception\Security\LoginRateLimitedException;
 use App\Http\ApiRequest;
 use Monolog\Attribute\WithMonologChannel;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -20,6 +21,7 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
+use Throwable;
 
 /**
  * Returns JSON for API authentication failures instead of browser-style redirects.
@@ -27,26 +29,16 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerI
 #[WithMonologChannel('security')]
 final readonly class ApiAuthenticationFailureHandler implements AuthenticationFailureHandlerInterface
 {
-    /**
-     * @param UrlGeneratorInterface $urlGenerator
-     * @param LoggerInterface       $logger
-     */
     public function __construct(private UrlGeneratorInterface $urlGenerator, private LoggerInterface $logger)
     {
     }
 
-    /**
-     * @param Request                 $request
-     * @param AuthenticationException $exception
-     *
-     * @return Response
-     */
-    #[\Override]
+    #[Override]
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
         $this->logger->warning('Login failed.', [
             'exception_class' => $exception::class,
-            'previous_class' => null === $exception->getPrevious() ? null : $exception->getPrevious()::class,
+            'previous_class' => $exception->getPrevious() instanceof Throwable ? $exception->getPrevious()::class : null,
             'reason' => '' !== $exception->getMessage() ? $exception->getMessage() : $exception->getMessageKey(),
         ]);
 
@@ -67,11 +59,6 @@ final readonly class ApiAuthenticationFailureHandler implements AuthenticationFa
         return new RedirectResponse($this->urlGenerator->generate('app_login'));
     }
 
-    /**
-     * @param AuthenticationException $exception
-     *
-     * @return ApiHttpException
-     */
     private function toApiException(AuthenticationException $exception): ApiHttpException
     {
         if ($exception instanceof InvalidCsrfTokenException) {

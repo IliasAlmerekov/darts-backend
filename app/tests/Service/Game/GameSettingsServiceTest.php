@@ -31,7 +31,7 @@ final class GameSettingsServiceTest extends TestCase
         $entityManager->expects(self::once())->method('flush');
 
         $lockedGame = new LockedGameTransactionFake($game);
-        $service = new GameSettingsService($entityManager, $this->createStub(RoundThrowsRepositoryInterface::class), $lockedGame);
+        $service = new GameSettingsService($entityManager, self::createStub(RoundThrowsRepositoryInterface::class), $lockedGame);
         $service->updateSettings($game, $dto);
 
         self::assertSame(['run'], $lockedGame->calls);
@@ -118,7 +118,7 @@ final class GameSettingsServiceTest extends TestCase
         $lockedGameTransaction = $this->createMock(LockedGameTransactionInterface::class);
         $lockedGameTransaction->expects(self::never())->method('run');
 
-        $service = new GameSettingsService($entityManager, $this->createStub(RoundThrowsRepositoryInterface::class), $lockedGameTransaction);
+        $service = new GameSettingsService($entityManager, self::createStub(RoundThrowsRepositoryInterface::class), $lockedGameTransaction);
         $service->applySettings($game, $dto);
 
         self::assertSame(401, $game->getStartScore());
@@ -134,13 +134,13 @@ final class GameSettingsServiceTest extends TestCase
         $lockedGameTransaction = $this->createMock(LockedGameTransactionInterface::class);
         $lockedGameTransaction->expects(self::never())->method('run');
         $lockedGameTransaction->expects(self::never())->method('runWithRetry');
-        $service = new GameSettingsService($this->createStub(EntityManagerInterface::class), $this->createStub(RoundThrowsRepositoryInterface::class), $lockedGameTransaction);
+        $service = new GameSettingsService(self::createStub(EntityManagerInterface::class), self::createStub(RoundThrowsRepositoryInterface::class), $lockedGameTransaction);
 
         $service->applySettings(new Game(), $dto);
     }
 
     private function createService(EntityManagerInterface $entityManager, Game $game): GameSettingsService
     {
-        return new GameSettingsService($entityManager, $this->createStub(RoundThrowsRepositoryInterface::class), new LockedGameTransactionFake($game));
+        return new GameSettingsService($entityManager, self::createStub(RoundThrowsRepositoryInterface::class), new LockedGameTransactionFake($game));
     }
 }

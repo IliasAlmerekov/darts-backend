@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -30,8 +31,8 @@ final class PlacementApiContractEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'plcontract', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'plcontract', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'plcontract', 'second', ['ROLE_PLAYER']);
@@ -78,7 +79,7 @@ final class PlacementApiContractEndpointTest extends WebTestCase
 
     public function testApiDocsListPositionAndPlacementTogether(): void
     {
-        $application = new Application(static::bootKernel());
+        $application = new Application(self::bootKernel());
         $tester = new CommandTester($application->find('nelmio:apidoc:dump'));
         $tester->execute(['--format' => 'json']);
         $doc = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
@@ -97,7 +98,7 @@ final class PlacementApiContractEndpointTest extends WebTestCase
      */
     private function createGame(GameStatus $status, array $seats): int
     {
-        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(\App\Enum\OutRule::Single)->setStatus($status)->setRound(1);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status)->setRound(1);
         if (GameStatus::Finished === $status) {
             $game->setFinishedAt(new DateTimeImmutable());
         }

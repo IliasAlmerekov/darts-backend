@@ -10,6 +10,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -28,9 +29,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  */
 final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @param ValidatorInterface $validator
-     */
     public function __construct(private ValidatorInterface $validator)
     {
     }
@@ -46,11 +44,6 @@ final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements Eve
         ];
     }
 
-    /**
-     * @param ExceptionEvent $event
-     *
-     * @return void
-     */
     public function onKernelException(ExceptionEvent $event): void
     {
         $exception = $event->getThrowable();
@@ -61,7 +54,7 @@ final readonly class ValidatePayloadNextToUnknownFieldsSubscriber implements Eve
 
         foreach ($failure->getViolations() as $violation) {
             // A violation with a constraint comes from the validator, which already ran.
-            if (null !== $violation->getConstraint() || ViolationCode::UNKNOWN_FIELD !== ViolationCode::of($violation)) {
+            if ($violation->getConstraint() instanceof Constraint || ViolationCode::UNKNOWN_FIELD !== ViolationCode::of($violation)) {
                 return;
             }
         }

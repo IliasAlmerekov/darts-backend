@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -31,8 +32,8 @@ final class OutRuleEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($this->entityManager, 'outrule', 'admin', ['ROLE_ADMIN']);
         $this->first = TestUserFactory::create($this->entityManager, 'outrule', 'first', ['ROLE_PLAYER']);
         $this->second = TestUserFactory::create($this->entityManager, 'outrule', 'second', ['ROLE_PLAYER']);
@@ -224,7 +225,7 @@ final class OutRuleEndpointTest extends WebTestCase
             ->setDate(new DateTimeImmutable())
             ->setStatus($status)
             ->setStartScore(301)
-            ->setOutRule($doubleOut ? \App\Enum\OutRule::Double : \App\Enum\OutRule::Single);
+            ->setOutRule($doubleOut ? OutRule::Double : OutRule::Single);
         if (GameStatus::Started === $status) {
             $game->setRound(1);
         }

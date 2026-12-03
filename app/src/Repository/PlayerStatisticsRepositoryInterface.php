@@ -20,10 +20,7 @@ interface PlayerStatisticsRepositoryInterface
     public function getParticipantTotalsForGames(array $gameIds): array;
 
     /**
-     * @param int    $limit
-     * @param int    $offset
      * @param string $sortField `average`, `gamesPlayed` or `name` (the returned username); ties follow the player id
-     * @param string $direction
      *
      * @return array<int, array{
      *     playerId:int,
@@ -37,8 +34,6 @@ interface PlayerStatisticsRepositoryInterface
     public function getPlayerStatistics(int $limit, int $offset, string $sortField = 'average', string $direction = 'DESC'): array;
 
     /**
-     * @param int $playerId
-     *
      * @return array{
      *     playerId:int,
      *     username:string,
@@ -51,8 +46,6 @@ interface PlayerStatisticsRepositoryInterface
     public function getPlayerStatisticsForPlayer(int $playerId): ?array;
 
     /**
-     * @param int $playerId
-     *
      * @return iterable<int, array{
      *     gameId:int,
      *     roundId:int,
@@ -68,8 +61,5 @@ interface PlayerStatisticsRepositoryInterface
      */
     public function findThrowsInCountedGamesForPlayer(int $playerId): iterable;
 
-    /**
-     * @return int
-     */
     public function countPlayersWithStatistics(): int;
 }

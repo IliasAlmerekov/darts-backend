@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Entity\Round;
 use App\Enum\GameStatus;
 use App\Repository\RoundRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -20,8 +21,8 @@ final class RoundRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repository = static::getContainer()->get(RoundRepository::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repository = self::getContainer()->get(RoundRepository::class);
     }
 
     protected function tearDown(): void
@@ -46,7 +47,7 @@ final class RoundRepositoryTest extends KernelTestCase
     private function createGame(): Game
     {
         $game = new Game()
-            ->setDate(new \DateTimeImmutable())
+            ->setDate(new DateTimeImmutable())
             ->setStatus(GameStatus::Started);
 
         $this->entityManager->persist($game);
@@ -59,10 +60,10 @@ final class RoundRepositoryTest extends KernelTestCase
         $round = new Round()
             ->setGame($game)
             ->setRoundNumber($roundNumber)
-            ->setStartedAt(new \DateTimeImmutable('-5 minutes'));
+            ->setStartedAt(new DateTimeImmutable('-5 minutes'));
 
         if ($finished) {
-            $round->setFinishedAt(new \DateTimeImmutable());
+            $round->setFinishedAt(new DateTimeImmutable());
         }
 
         $this->entityManager->persist($round);

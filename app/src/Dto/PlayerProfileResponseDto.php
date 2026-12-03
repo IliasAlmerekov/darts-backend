@@ -15,7 +15,6 @@ use OpenApi\Attributes as OA;
 final class PlayerProfileResponseDto
 {
     /**
-     * @param PlayerProfileStatsDto      $stats
      * @param list<PlayerProfileGameDto> $recentGames  at most 10 finished games, newest first
      * @param string|null                $registeredAt the Registration date as an ATOM timestamp
      */

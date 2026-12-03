@@ -16,9 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class DatabaseUnavailableException extends ApiHttpException
 {
-    /**
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct(

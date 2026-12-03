@@ -45,16 +45,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Game Rooms')]
 final class GameRoomController extends AbstractController
 {
-    /**
-     * @param GameRoomServiceInterface         $gameRoomService
-     * @param PlayerManagementServiceInterface $playerManagementService
-     * @param RematchServiceInterface          $rematchService
-     * @param GuestPlayerServiceInterface      $guestPlayerService
-     * @param SseStreamServiceInterface        $sseStreamService
-     * @param GameRepositoryInterface          $gameRepository
-     *
-     * @return void
-     */
     public function __construct(
         private readonly GameRoomServiceInterface $gameRoomService,
         private readonly PlayerManagementServiceInterface $playerManagementService,
@@ -67,10 +57,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Returns the open lobby, or creates one with optional preselected players.
-     *
-     * @param RoomCreateRequest $dto
-     *
-     * @return RoomCreateResponseDto
      *
      * @throws ORMException
      */
@@ -103,12 +89,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Removes a player from the room.
-     *
-     * @param int                  $id
-     * @param int|null             $playerId
-     * @param PlayerIdPayload|null $payload
-     *
-     * @return SuccessMessageDto
      */
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Parameter(
@@ -151,11 +131,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Adds a guest player to the room.
-     *
-     * @param int                $id
-     * @param GuestPlayerRequest $dto
-     *
-     * @return GuestPlayerResponseDto
      */
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: GuestPlayerRequest::class)))]
@@ -203,11 +178,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Updates the positions of players in a room.
-     *
-     * @param int                      $id
-     * @param UpdatePlayerOrderRequest $dto
-     *
-     * @return SuccessResponseDto
      */
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: UpdatePlayerOrderRequest::class)))]
@@ -231,11 +201,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Streams the players of a room in the lobby; outside the lobby answers 204 (ADR 0001).
-     *
-     * @param int     $id
-     * @param Request $request
-     *
-     * @return Response
      */
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 123))]
     #[OA\Response(
@@ -262,10 +227,6 @@ final class GameRoomController extends AbstractController
 
     /**
      * Returns the open lobby, or a new one, with the players and settings of a finished game.
-     *
-     * @param int $id
-     *
-     * @return RematchResponseDto
      *
      * @throws ORMException
      */

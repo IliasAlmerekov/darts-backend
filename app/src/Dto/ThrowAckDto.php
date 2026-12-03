@@ -19,14 +19,6 @@ final class ThrowAckDto
     #[OA\Property(type: 'string', enum: ['ack'], example: 'ack')]
     public string $type = 'ack';
 
-    /**
-     * @param bool               $success
-     * @param int                $gameId
-     * @param string             $stateVersion
-     * @param ThrowDeltaDto|null $throw
-     * @param ScoreboardDeltaDto $scoreboardDelta
-     * @param string             $serverTs
-     */
     public function __construct(
         public bool $success,
         public int $gameId,

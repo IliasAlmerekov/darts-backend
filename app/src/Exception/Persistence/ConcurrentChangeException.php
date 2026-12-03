@@ -25,9 +25,6 @@ final class ConcurrentChangeException extends ApiHttpException
      */
     public const string OPENAPI_DESCRIPTION = self::OPENAPI_CAUSE.' Der Request kann wiederholt werden.';
 
-    /**
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct(

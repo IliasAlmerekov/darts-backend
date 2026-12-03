@@ -27,34 +27,34 @@ final class RegistrationControllerTest extends TestCase
         $payload = $this->payload();
         $user = new User();
         $service = $this->createMock(RegistrationServiceInterface::class);
-        $service->expects($this->once())
+        $service->expects(self::once())
             ->method('register')
-            ->with($this->identicalTo($payload))
+            ->with(self::identicalTo($payload))
             ->willReturn($user);
 
         $loginResponse = new JsonResponse(['success' => true]);
         $security = $this->createMock(Security::class);
-        $security->expects($this->once())
+        $security->expects(self::once())
             ->method('login')
             ->with(
-                $this->identicalTo($user),
+                self::identicalTo($user),
                 'form_login',
                 'main',
-                $this->callback(static fn (array $badges): bool => 1 === count($badges) && $badges[0] instanceof RememberMeBadge),
+                self::callback(static fn (array $badges): bool => 1 === count($badges) && $badges[0] instanceof RememberMeBadge),
             )
             ->willReturn($loginResponse);
 
         $response = new RegistrationController()->register($payload, $service, $security);
 
-        $this->assertSame($loginResponse, $response);
-        $this->assertSame(Response::HTTP_CREATED, $response->getStatusCode());
+        self::assertSame($loginResponse, $response);
+        self::assertSame(Response::HTTP_CREATED, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testRegisterFailsWhenTheLoginReturnsNoResponse(): void
     {
-        $service = $this->createStub(RegistrationServiceInterface::class);
+        $service = self::createStub(RegistrationServiceInterface::class);
         $service->method('register')->willReturn(new User());
-        $security = $this->createStub(Security::class);
+        $security = self::createStub(Security::class);
         $security->method('login')->willReturn(null);
 
         $this->expectException(LogicException::class);

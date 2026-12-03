@@ -14,12 +14,6 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 final class GameSettingsRequest
 {
-    /**
-     * @param int|null    $startScore
-     * @param string|null $outMode
-     * @param bool|null   $doubleOut
-     * @param bool|null   $tripleOut
-     */
     public function __construct(
         #[Assert\Choice(choices: Game::ALLOWED_START_SCORES)]
         #[SerializedName('startScore')]

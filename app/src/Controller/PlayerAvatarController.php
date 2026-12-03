@@ -26,14 +26,6 @@ final class PlayerAvatarController extends AbstractController
     #[OA\Response(response: 404, description: 'Avatar not found: unknown id, guest, no image, or for a player caller the admin account; all with the same body (`PLAYER_NOT_FOUND`).', content: new OA\JsonContent(ref: '#/components/schemas/ApiError'))]
     #[OA\Response(response: 503, description: 'Avatar directory unavailable.', content: new OA\JsonContent(ref: '#/components/schemas/ApiError'))]
     #[Route('/api/player/{id}/avatar', name: 'app_player_avatar', requirements: ['id' => '\d+'], methods: ['GET'])]
-    /**
-     * @param int                     $id
-     * @param Request                 $request
-     * @param UserRepositoryInterface $users
-     * @param AvatarStoreInterface    $avatars
-     *
-     * @return Response
-     */
     public function avatar(int $id, Request $request, UserRepositoryInterface $users, AvatarStoreInterface $avatars): Response
     {
         // Every player sees every registered player's avatar; the admin sees every non-guest's

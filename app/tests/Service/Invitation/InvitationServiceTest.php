@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -35,7 +36,6 @@ final class InvitationServiceTest extends TestCase
     private PlayerManagementServiceInterface&MockObject $playerManagementService;
     private EntityManagerInterface&MockObject $entityManager;
     private RouterInterface&MockObject $router;
-    private GameAccessServiceInterface&MockObject $gameAccessService;
     private InvitationService $service;
 
     protected function setUp(): void
@@ -46,11 +46,11 @@ final class InvitationServiceTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager
             ->method('wrapInTransaction')
-            ->willReturnCallback(static fn (callable $func) => $func());
+            ->willReturnCallback(static fn (callable $func): mixed => $func());
         $this->entityManager->method('contains')->willReturn(false);
         $this->router = $this->createMock(RouterInterface::class);
-        $this->gameAccessService = $this->createMock(GameAccessServiceInterface::class);
-        $this->gameAccessService->method('assertAdmin')->willReturn(new User());
+        $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
+        $gameAccessService->method('assertAdmin')->willReturn(new User());
 
         $this->service = new InvitationService(
             $this->invitationRepository,
@@ -58,7 +58,7 @@ final class InvitationServiceTest extends TestCase
             $this->playerManagementService,
             $this->entityManager,
             $this->router,
-            $this->gameAccessService,
+            $gameAccessService,
         );
     }
 
@@ -264,7 +264,7 @@ final class InvitationServiceTest extends TestCase
             ->setEmail($email)
             ->setPassword('secret');
 
-        $ref = new \ReflectionProperty(User::class, 'id');
+        $ref = new ReflectionProperty(User::class, 'id');
         $ref->setValue($user, $id);
 
         return $user;

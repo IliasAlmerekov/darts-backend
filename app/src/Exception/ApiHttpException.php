@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exception;
 
+use Override;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -15,12 +16,7 @@ class ApiHttpException extends HttpException implements ApiExceptionInterface
     private readonly string $errorCode;
 
     /**
-     * @param ErrorCode|string      $errorCode
-     * @param int                   $statusCode
-     * @param string                $message
-     * @param Throwable|null        $previous
      * @param array<string, string> $headers
-     * @param int                   $code
      * @param array<string, mixed>  $extraFields
      */
     public function __construct(
@@ -36,10 +32,7 @@ class ApiHttpException extends HttpException implements ApiExceptionInterface
         parent::__construct($statusCode, $message, $previous, $headers, $code);
     }
 
-    /**
-     * @return string
-     */
-    #[\Override]
+    #[Override]
     public function getErrorCode(): string
     {
         return $this->errorCode;
@@ -48,7 +41,7 @@ class ApiHttpException extends HttpException implements ApiExceptionInterface
     /**
      * @return array<string, mixed>
      */
-    #[\Override]
+    #[Override]
     public function getExtraFields(): array
     {
         return $this->extraFields;

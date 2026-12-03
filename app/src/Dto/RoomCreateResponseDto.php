@@ -18,9 +18,6 @@ final class RoomCreateResponseDto
     #[OA\Property(example: true)]
     public bool $success = true;
 
-    /**
-     * @param int $gameId
-     */
     public function __construct(
         #[OA\Property(example: 123)]
         public int $gameId,

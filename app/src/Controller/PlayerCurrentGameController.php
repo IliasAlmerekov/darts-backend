@@ -24,10 +24,6 @@ final class PlayerCurrentGameController extends AbstractController
 {
     /**
      * Returns the Lobby or Started game the player joined most recently and still sits in.
-     *
-     * @param GamePlayersRepositoryInterface $gamePlayersRepository
-     *
-     * @return CurrentGameResponseDto
      */
     #[OA\Response(
         response: 200,
@@ -59,12 +55,6 @@ final class PlayerCurrentGameController extends AbstractController
     /**
      * Returns a game's status and whether the player still holds a seat in it, so the Waiting
      * room can tell a removal from a finished or aborted game. Nothing about other players.
-     *
-     * @param int                            $gameId
-     * @param GameRepositoryInterface        $gameRepository
-     * @param GamePlayersRepositoryInterface $gamePlayersRepository
-     *
-     * @return GameSeatResponseDto
      */
     #[OA\Parameter(name: 'gameId', in: 'path', required: true, schema: new OA\Schema(type: 'integer', example: 12))]
     #[OA\Response(

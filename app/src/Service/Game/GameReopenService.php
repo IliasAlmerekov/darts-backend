@@ -18,21 +18,10 @@ use Override;
  */
 final readonly class GameReopenService implements GameReopenServiceInterface
 {
-    /**
-     * @param EntityManagerInterface          $entityManager
-     * @param FinishedGameTransitionInterface $finishedGameTransition
-     * @param LockedGameTransactionInterface  $lockedGameTransaction
-     * @param RoundThrowsRepositoryInterface  $roundThrowsRepository
-     */
     public function __construct(private EntityManagerInterface $entityManager, private FinishedGameTransitionInterface $finishedGameTransition, private LockedGameTransactionInterface $lockedGameTransaction, private RoundThrowsRepositoryInterface $roundThrowsRepository)
     {
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return Game
-     */
     #[Override]
     public function reopen(Game $game): Game
     {

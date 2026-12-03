@@ -17,7 +17,6 @@ use OpenApi\Attributes as OA;
 final class CurrentGameResponseDto
 {
     /**
-     * @param int|null    $gameId
      * @param string|null $status GameStatus value, `lobby` or `started`
      */
     public function __construct(

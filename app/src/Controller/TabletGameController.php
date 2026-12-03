@@ -21,10 +21,6 @@ final class TabletGameController extends AbstractController
 {
     /**
      * Returns the tablet game and the last finished game.
-     *
-     * @param GameRepositoryInterface $gameRepository
-     *
-     * @return TabletGameResponseDto
      */
     #[OA\Response(
         response: 200,

@@ -27,10 +27,6 @@ final class PlayerProfileController extends AbstractController
 {
     /**
      * Returns the logged-in player's statistics and their 10 most recent finished games.
-     *
-     * @param PlayerProfileServiceInterface $playerProfileService
-     *
-     * @return PlayerProfileResponseDto
      */
     #[OA\Response(
         response: 200,
@@ -53,12 +49,6 @@ final class PlayerProfileController extends AbstractController
 
     /**
      * Returns the Public profile of a registered player: name and Profile statistics.
-     *
-     * @param int                           $id
-     * @param UserRepositoryInterface       $users
-     * @param PlayerProfileServiceInterface $playerProfileService
-     *
-     * @return PlayerPublicProfileResponseDto
      */
     #[OA\Response(
         response: 200,

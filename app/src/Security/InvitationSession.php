@@ -26,10 +26,6 @@ final class InvitationSession
      * Whatever the join outcome, the invitation is spent: a stale one must not block later
      * logins. The session holds an invitation only with both `invitation_uuid` and a usable
      * `game_id`.
-     *
-     * @param SessionInterface $session
-     *
-     * @return int|null
      */
     public static function take(SessionInterface $session): ?int
     {

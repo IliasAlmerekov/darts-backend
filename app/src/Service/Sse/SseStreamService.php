@@ -16,15 +16,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final readonly class SseStreamService implements SseStreamServiceInterface
 {
-    private const PLAYERS_POLL_INTERVAL_SECONDS = 1.0;
-    private const HEARTBEAT_INTERVAL_SECONDS = 15.0;
-    private const LOOP_IDLE_MICROSECONDS = 50_000;
+    private const float PLAYERS_POLL_INTERVAL_SECONDS = 1.0;
+    private const float HEARTBEAT_INTERVAL_SECONDS = 15.0;
+    private const int LOOP_IDLE_MICROSECONDS = 50_000;
 
     /**
-     * @param GamePlayersRepositoryInterface $gamePlayersRepository
-     * @param GameRepositoryInterface        $gameRepository
-     * @param float                          $maxLifetimeSeconds    each open stream holds a php-fpm worker and a DB
-     *                                                              connection; EventSource reconnects after the cap
+     * @param float $maxLifetimeSeconds each open stream holds a php-fpm worker and a DB
+     *                                  connection; EventSource reconnects after the cap
      */
     public function __construct(
         private GamePlayersRepositoryInterface $gamePlayersRepository,
@@ -33,15 +31,10 @@ final readonly class SseStreamService implements SseStreamServiceInterface
     ) {
     }
 
-    /**
-     * @param int $gameId
-     *
-     * @return StreamedResponse
-     */
     #[Override]
     public function createPlayerStream(int $gameId): StreamedResponse
     {
-        $response = new StreamedResponse(function () use ($gameId) {
+        $response = new StreamedResponse(function () use ($gameId): void {
             set_time_limit(0);
             $eventId = 0;
             $lastPayload = null;

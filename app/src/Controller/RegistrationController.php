@@ -36,12 +36,6 @@ final class RegistrationController extends AbstractController
      * The new player is logged in on the main firewall, as a form login would: the form_login
      * success handler builds the body, including the invitation join or its `invitationError`.
      * The remember-me badge lets RememberedLoginSubscriber start a Remembered login.
-     *
-     * @param RegistrationRequest          $payload
-     * @param RegistrationServiceInterface $registrationService
-     * @param Security                     $security
-     *
-     * @return Response
      */
     #[OA\Response(
         response: Response::HTTP_CREATED,

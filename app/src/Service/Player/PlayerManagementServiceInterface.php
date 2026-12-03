@@ -40,8 +40,6 @@ interface PlayerManagementServiceInterface
      * @param int $gameId   The game ID
      * @param int $playerId The player ID to add
      *
-     * @return void
-     *
      * @throws GameNotFoundException     When the game does not exist
      * @throws SeatsNotEditableException When the player has no seat and the game is no longer in the lobby
      * @throws GameRoomFullException     When the player has no seat and the game has Game::MAX_PARTICIPANTS seats
@@ -71,8 +69,6 @@ interface PlayerManagementServiceInterface
      * @param int       $gameId    The game ID
      * @param list<int> $playerIds Distinct player IDs
      *
-     * @return void
-     *
      * @throws GameNotFoundException     When the game does not exist
      * @throws SeatsNotEditableException When the game is no longer in the lobby
      * @throws GameRoomFullException     When the game would have more than Game::MAX_PARTICIPANTS seats
@@ -87,8 +83,6 @@ interface PlayerManagementServiceInterface
      * @param int  $fromGameId         Source game ID
      * @param int  $toGameId           Target game ID
      * @param bool $reverseByPlacement Take the seats in reverse placement order (last placed first) and number them 1, 2, 3
-     *
-     * @return void
      *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
@@ -105,8 +99,6 @@ interface PlayerManagementServiceInterface
      * @param int  $toGameId           Target game ID
      * @param bool $reverseByPlacement Take the seats in reverse placement order (last placed first)
      *
-     * @return void
-     *
      * @throws GameNotFoundException     When the target game does not exist
      * @throws SeatsNotEditableException When the target game is no longer in the lobby
      * @throws ORMException
@@ -116,10 +108,7 @@ interface PlayerManagementServiceInterface
     /**
      * Update player positions for a game.
      *
-     * @param int                                           $gameId
      * @param list<array{playerId:int, position:int}>|array $positions
-     *
-     * @return void
      *
      * @throws GameNotFoundException       When no game has this ID
      * @throws SeatsNotEditableException   When the game is no longer in the lobby

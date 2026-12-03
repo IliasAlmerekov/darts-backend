@@ -23,7 +23,6 @@ final class PlayerProfileMostHitSegmentDto
 
     /**
      * @param string $segment 1 to 20, BULL or BULLSEYE
-     * @param int    $hits
      * @param float  $share   hits per 100 darts thrown, misses included, rounded to one decimal
      */
     public function __construct(

@@ -19,16 +19,13 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 final class ApiAuthenticationSuccessHandlerTest extends TestCase
 {
-    /**
-     * @return void
-     */
     public function testApiRequestTakesTheInvitationAndAnswersWithTheLoginBody(): void
     {
         $securityService = $this->createMock(SecurityServiceInterface::class);
         $handler = new ApiAuthenticationSuccessHandler(
             $securityService,
             new LoginSuccessResponder('http://frontend.test/'),
-            $this->createStub(UrlGeneratorInterface::class),
+            self::createStub(UrlGeneratorInterface::class),
         );
 
         $request = Request::create('/api/login', 'POST');
@@ -38,11 +35,11 @@ final class ApiAuthenticationSuccessHandlerTest extends TestCase
         $request->setSession($session);
 
         $user = new User()->setUsername('alice')->setEmail('alice@test.dev')->setRoles(['ROLE_PLAYER']);
-        $token = $this->createStub(TokenInterface::class);
+        $token = self::createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
 
         $securityService
-            ->expects($this->once())
+            ->expects(self::once())
             ->method('resolveLoginSuccess')
             ->with($user, 42)
             ->willReturn(new LoginSuccessDto($user, '/joined', gameId: 42));
@@ -59,20 +56,17 @@ final class ApiAuthenticationSuccessHandlerTest extends TestCase
         self::assertFalse($session->has('game_id'));
     }
 
-    /**
-     * @return void
-     */
     public function testNonApiRequestRedirectsToLoginSuccess(): void
     {
-        $securityService = $this->createStub(SecurityServiceInterface::class);
+        $securityService = self::createStub(SecurityServiceInterface::class);
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $handler = new ApiAuthenticationSuccessHandler($securityService, new LoginSuccessResponder('http://frontend.test'), $urlGenerator);
 
         $request = Request::create('/login', 'POST');
-        $token = $this->createStub(TokenInterface::class);
+        $token = self::createStub(TokenInterface::class);
 
         $urlGenerator
-            ->expects($this->once())
+            ->expects(self::once())
             ->method('generate')
             ->with('login_success')
             ->willReturn('/api/login/success');
@@ -82,17 +76,14 @@ final class ApiAuthenticationSuccessHandlerTest extends TestCase
         self::assertSame('/api/login/success', $response->headers->get('Location'));
     }
 
-    /**
-     * @return void
-     */
     public function testApiRequestWithoutAUserTokenThrowsAuthenticationRequired(): void
     {
         $handler = new ApiAuthenticationSuccessHandler(
-            $this->createStub(SecurityServiceInterface::class),
+            self::createStub(SecurityServiceInterface::class),
             new LoginSuccessResponder('http://frontend.test'),
-            $this->createStub(UrlGeneratorInterface::class),
+            self::createStub(UrlGeneratorInterface::class),
         );
-        $token = $this->createStub(TokenInterface::class);
+        $token = self::createStub(TokenInterface::class);
         $token->method('getUser')->willReturn(null);
 
         try {

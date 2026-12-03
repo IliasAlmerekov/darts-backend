@@ -29,13 +29,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
 {
     private const int RECENT_GAMES_LIMIT = 10;
 
-    /**
-     * @param GameStatisticsServiceInterface      $gameStatisticsService
-     * @param GameRepositoryInterface             $gameRepository
-     * @param GamePlayersRepositoryInterface      $gamePlayersRepository
-     * @param PlayerStatisticsRepositoryInterface $playerStatisticsRepository
-     * @param EntityManagerInterface              $entityManager
-     */
     public function __construct(
         private GameStatisticsServiceInterface $gameStatisticsService,
         private GameRepositoryInterface $gameRepository,
@@ -45,11 +38,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
     ) {
     }
 
-    /**
-     * @param User $player
-     *
-     * @return PlayerProfileResponseDto
-     */
     #[Override]
     public function getProfile(User $player): PlayerProfileResponseDto
     {
@@ -64,11 +52,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
         ));
     }
 
-    /**
-     * @param User $player
-     *
-     * @return PlayerPublicProfileResponseDto
-     */
     #[Override]
     public function getPublicProfile(User $player): PlayerPublicProfileResponseDto
     {
@@ -82,11 +65,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
         );
     }
 
-    /**
-     * @param int $playerId
-     *
-     * @return PlayerProfileStatsDto
-     */
     private function buildStats(int $playerId): PlayerProfileStatsDto
     {
         $stats = $this->gameStatisticsService->getPlayerStatsForPlayer($playerId);
@@ -99,8 +77,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
     }
 
     /**
-     * @param int $playerId
-     *
      * @return list<PlayerProfileGameDto>
      */
     private function buildRecentGames(int $playerId): array

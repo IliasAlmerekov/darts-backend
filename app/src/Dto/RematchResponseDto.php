@@ -18,10 +18,6 @@ final class RematchResponseDto
     #[OA\Property(example: true)]
     public bool $success = true;
 
-    /**
-     * @param int    $gameId
-     * @param string $invitationLink
-     */
     public function __construct(
         #[OA\Property(example: 456)]
         public int $gameId,

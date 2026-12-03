@@ -20,7 +20,6 @@ interface LockedGameTransactionInterface
      *
      * @template T
      *
-     * @param int             $gameId
      * @param Closure(Game):T $operation
      *
      * @return T
@@ -35,7 +34,6 @@ interface LockedGameTransactionInterface
      *
      * @template T
      *
-     * @param int             $gameId
      * @param Closure(Game):T $operation
      *
      * @return T

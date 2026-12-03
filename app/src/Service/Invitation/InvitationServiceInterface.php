@@ -20,19 +20,11 @@ interface InvitationServiceInterface
 {
     /**
      * Finds existing or creates a new invitation for the given game.
-     *
-     * @param Game $game
-     *
-     * @return Invitation
      */
     public function createOrGetInvitation(Game $game): Invitation;
 
     /**
      * Builds full invitation payload for API responses (link, users, ids).
-     *
-     * @param Game $game
-     *
-     * @return InvitationResponseDto
      *
      * @throws GameNotFoundException when the game has no id
      */
@@ -40,9 +32,6 @@ interface InvitationServiceInterface
 
     /**
      * Seats the player in the invited game, unless they already have a seat there.
-     *
-     * @param int  $gameId
-     * @param User $user
      *
      * @return int the joined game's id
      *
@@ -55,8 +44,6 @@ interface InvitationServiceInterface
 
     /**
      * Returns users participating in the given game.
-     *
-     * @param Game $game
      *
      * @return array<int, array{id:int|null,username:string|null}>
      */

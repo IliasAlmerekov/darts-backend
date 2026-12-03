@@ -11,11 +11,5 @@ use App\Entity\Game;
  */
 interface GameStateVersionServiceInterface
 {
-    /**
-     * @param Game     $game
-     * @param int|null $latestThrowId
-     *
-     * @return string
-     */
     public function buildStateVersion(Game $game, ?int $latestThrowId = null): string;
 }

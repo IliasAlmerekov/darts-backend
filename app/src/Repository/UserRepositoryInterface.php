@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\User;
+use Override;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 
@@ -13,11 +14,6 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
  */
 interface UserRepositoryInterface extends PasswordUpgraderInterface
 {
-    /**
-     * @param mixed $id
-     *
-     * @return User|object|null
-     */
     public function find(mixed $id): ?object;
 
     /**
@@ -27,38 +23,21 @@ interface UserRepositoryInterface extends PasswordUpgraderInterface
      */
     public function findByIds(array $ids): array;
 
-    /**
-     * @param string $username
-     *
-     * @return User|null
-     */
     public function findOneByUsername(string $username): ?User;
 
     /**
      * Tells whether at least one stored user holds the given role.
-     *
-     * @param string $role
-     *
-     * @return bool
      */
     public function hasUserWithRole(string $role): bool;
 
     /**
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
-     * @param int|null                   $limit
-     * @param int|null                   $offset
      *
      * @return User[]|array<object>
      */
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array;
 
-    /**
-     * @param PasswordAuthenticatedUserInterface $user
-     * @param string                             $newHashedPassword
-     *
-     * @return void
-     */
-    #[\Override]
+    #[Override]
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void;
 }

@@ -13,7 +13,6 @@ use Attribute;
 final class ApiResponse
 {
     /**
-     * @param int                   $status
      * @param list<string>          $groups
      * @param array<string, string> $headers
      */

@@ -10,6 +10,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Override;
 
 /**
  * @extends ServiceEntityRepository<GamePlayers>
@@ -17,9 +18,6 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class GamePlayersRepository extends ServiceEntityRepository implements GamePlayersRepositoryInterface
 {
-    /**
-     * @param ManagerRegistry $registry
-     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, GamePlayers::class);
@@ -28,11 +26,9 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     /**
      * Find players with user information for a specific game.
      *
-     * @param int $gameId
-     *
      * @return array<int, array{id:int|null,name:string|null,position:int|null,placement:int|null,isGuest:bool}>
      */
-    #[\Override]
+    #[Override]
     public function findPlayersWithUserInfo(int $gameId): array
     {
         $players = $this->createSeatsQueryBuilder($gameId)
@@ -47,26 +43,19 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(static function (array $player): array {
-            return [
-                'id' => isset($player['id']) ? (int) $player['id'] : null,
-                'name' => $player['name'] ?? null,
-                'position' => isset($player['position']) ? (int) $player['position'] : null,
-                'placement' => isset($player['placement']) ? (int) $player['placement'] : null,
-                'isGuest' => isset($player['isGuest']) ? (bool) $player['isGuest'] : false,
-            ];
-        }, $players);
+        return array_map(static fn (array $player): array => [
+            'id' => isset($player['id']) ? (int) $player['id'] : null,
+            'name' => $player['name'] ?? null,
+            'position' => isset($player['position']) ? (int) $player['position'] : null,
+            'placement' => isset($player['placement']) ? (int) $player['placement'] : null,
+            'isGuest' => isset($player['isGuest']) && (bool) $player['isGuest'],
+        ], $players);
     }
 
     /**
      * Check if a player already joined the game.
-     *
-     * @param int $gameId
-     * @param int $playerId
-     *
-     * @return bool
      */
-    #[\Override]
+    #[Override]
     public function isPlayerInGame(int $gameId, int $playerId): bool
     {
         $count = $this->count([
@@ -78,11 +67,9 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     }
 
     /**
-     * @param int $gameId
-     *
      * @return GamePlayers[]
      */
-    #[\Override]
+    #[Override]
     public function findByGameId(int $gameId): array
     {
         return $this->createSeatsQueryBuilder($gameId)
@@ -97,7 +84,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
      *
      * @return array<int, list<GamePlayers>> seats per game id, in seat order
      */
-    #[\Override]
+    #[Override]
     public function findByGameIds(array $gameIds): array
     {
         if ([] === $gameIds) {
@@ -122,13 +109,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
         return $seatsByGameId;
     }
 
-    /**
-     * @param int    $gameId
-     * @param string $name
-     *
-     * @return bool
-     */
-    #[\Override]
+    #[Override]
     public function existsNameInGame(int $gameId, string $name): bool
     {
         $normalizedName = trim($name, ' ');
@@ -170,11 +151,9 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     }
 
     /**
-     * @param int $gameId
-     *
      * @return array<int, array{playerId:int,name:string,position:int|null,placement:int|null,score:int|null,isGuest:bool}>
      */
-    #[\Override]
+    #[Override]
     public function findGameStatePlayersByGameId(int $gameId): array
     {
         $rows = $this->createSeatsQueryBuilder($gameId)
@@ -190,24 +169,20 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(static function (array $row): array {
-            return [
-                'playerId' => (int) $row['playerId'],
-                'name' => (string) $row['name'],
-                'position' => isset($row['position']) ? (int) $row['position'] : null,
-                'placement' => isset($row['placement']) ? (int) $row['placement'] : null,
-                'score' => isset($row['score']) ? (int) $row['score'] : null,
-                'isGuest' => isset($row['isGuest']) ? (bool) $row['isGuest'] : false,
-            ];
-        }, $rows);
+        return array_map(static fn (array $row): array => [
+            'playerId' => (int) $row['playerId'],
+            'name' => (string) $row['name'],
+            'position' => isset($row['position']) ? (int) $row['position'] : null,
+            'placement' => isset($row['placement']) ? (int) $row['placement'] : null,
+            'score' => isset($row['score']) ? (int) $row['score'] : null,
+            'isGuest' => isset($row['isGuest']) && (bool) $row['isGuest'],
+        ], $rows);
     }
 
     /**
-     * @param int $playerId
-     *
      * @return array{gameId:int,status:GameStatus}|null
      */
-    #[\Override]
+    #[Override]
     public function findCurrentGameForPlayer(int $playerId): ?array
     {
         /** @var array{gameId:int|string,status:GameStatus}|null $row */
@@ -232,10 +207,6 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
 
     /**
      * The game's seats in seat order.
-     *
-     * @param int $gameId
-     *
-     * @return QueryBuilder
      */
     private function createSeatsQueryBuilder(int $gameId): QueryBuilder
     {
@@ -246,8 +217,6 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
 
     /**
      * Seats in turn order, the same order as TurnOrder::compare().
-     *
-     * @return QueryBuilder
      */
     private function createSeatOrderQueryBuilder(): QueryBuilder
     {

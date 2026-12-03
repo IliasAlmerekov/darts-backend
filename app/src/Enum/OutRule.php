@@ -13,22 +13,12 @@ enum OutRule: string
 
     /**
      * Double out wins over triple out; callers reject a conflicting pair first.
-     *
-     * @param bool $doubleOut
-     * @param bool $tripleOut
-     *
-     * @return self
      */
     public static function fromFlags(bool $doubleOut, bool $tripleOut): self
     {
         return $doubleOut ? self::Double : ($tripleOut ? self::Triple : self::Single);
     }
 
-    /**
-     * @param int $remaining
-     *
-     * @return bool
-     */
     public function isDeadScore(int $remaining): bool
     {
         return match ($this) {
@@ -38,12 +28,6 @@ enum OutRule: string
         };
     }
 
-    /**
-     * @param bool $isDouble
-     * @param bool $isTriple
-     *
-     * @return bool
-     */
     public function allowsCheckoutWith(bool $isDouble, bool $isTriple): bool
     {
         return match ($this) {
@@ -53,11 +37,6 @@ enum OutRule: string
         };
     }
 
-    /**
-     * @param int $remaining
-     *
-     * @return bool
-     */
     public function canCheckOutInOneDart(int $remaining): bool
     {
         $double = 50 === $remaining || ($remaining >= 2 && $remaining <= 40 && 0 === $remaining % 2);

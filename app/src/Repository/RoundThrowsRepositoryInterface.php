@@ -14,62 +14,32 @@ interface RoundThrowsRepositoryInterface
     /**
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
-     *
-     * @return object|null
      */
     public function findOneBy(array $criteria, ?array $orderBy = null): ?object;
 
     /**
      * @param array<string, mixed> $criteria
-     *
-     * @return int
      */
     public function count(array $criteria): int;
 
-    /**
-     * @param int $gameId
-     *
-     * @return RoundThrows|null
-     */
     public function findEntityLatestForGame(int $gameId): ?RoundThrows;
 
-    /**
-     * @param int $gameId
-     * @param int $playerId
-     *
-     * @return RoundThrows|null
-     */
     public function findLatestForGameAndPlayer(int $gameId, int $playerId): ?RoundThrows;
 
-    /**
-     * @param int $gameId
-     * @param int $playerId
-     * @param int $throwId
-     *
-     * @return RoundThrows|null
-     */
     public function findLatestForGameAndPlayerBeforeThrow(int $gameId, int $playerId, int $throwId): ?RoundThrows;
 
     /**
-     * @param int $gameId
-     * @param int $roundNumber
-     *
      * @return array<int, array{throwsCount:int,lastThrowNumber:int|null,lastThrowValue:int|null,lastThrowBust:bool,nonBustPoints:int}>
      */
     public function findCurrentRoundStateSnapshot(int $gameId, int $roundNumber): array;
 
     /**
-     * @param int $gameId
-     *
      * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
      */
     public function findRoundHistoryForGame(int $gameId): array;
 
     /**
      * The throws of the given round plus each player's latest throw, in round-history order.
-     *
-     * @param int $gameId
-     * @param int $roundNumber
      *
      * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
      */

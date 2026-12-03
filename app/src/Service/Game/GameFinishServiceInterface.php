@@ -14,37 +14,20 @@ use DateTimeInterface;
  */
 interface GameFinishServiceInterface
 {
-    /**
-     * @param Game        $game
-     * @param GamePlayers $seat
-     *
-     * @return void
-     */
     public function recordCheckout(Game $game, GamePlayers $seat): void;
 
     /**
      * Finish a game and return the normalized summary.
-     *
-     * @param Game                   $game
-     * @param DateTimeInterface|null $finishedAt
-     *
-     * @return GameSummaryResponseDto
      */
     public function finishGame(Game $game, ?DateTimeInterface $finishedAt = null): GameSummaryResponseDto;
 
     /**
      * Get the finished game summary without mutating state.
-     *
-     * @param Game $game
-     *
-     * @return GameSummaryResponseDto
      */
     public function getGameSummary(Game $game): GameSummaryResponseDto;
 
     /**
      * Build the list of finished players for a game.
-     *
-     * @param int $gameId
      *
      * @return list<array{
      *     playerId:int|null,

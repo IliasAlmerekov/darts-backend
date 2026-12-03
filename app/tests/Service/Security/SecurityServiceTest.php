@@ -14,6 +14,7 @@ use App\Service\Security\SecurityService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 #[AllowMockObjectsWithoutExpectations]
 final class SecurityServiceTest extends TestCase
@@ -85,6 +86,9 @@ final class SecurityServiceTest extends TestCase
         self::assertEquals(new LoginSuccessDto($user, '/playerprofile'), $this->service->resolveLoginSuccess($user, null));
     }
 
+    /**
+     * @param list<string> $roles
+     */
     private function userWithIdAndRoles(int $id, array $roles): User
     {
         $user = new User()
@@ -93,7 +97,7 @@ final class SecurityServiceTest extends TestCase
             ->setPassword('pw')
             ->setRoles($roles);
 
-        $ref = new \ReflectionProperty(User::class, 'id');
+        $ref = new ReflectionProperty(User::class, 'id');
         $ref->setValue($user, $id);
 
         return $user;

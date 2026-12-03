@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Repository\GamePlayersRepository;
 use App\Tests\Support\TestSeatFactory;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -22,8 +23,8 @@ final class GamePlayersRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $this->repository = static::getContainer()->get(GamePlayersRepository::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->repository = self::getContainer()->get(GamePlayersRepository::class);
     }
 
     protected function tearDown(): void
@@ -195,7 +196,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
     private function createGame(): Game
     {
         $game = new Game()
-            ->setDate(new \DateTimeImmutable())
+            ->setDate(new DateTimeImmutable())
             ->setStatus(GameStatus::Started);
 
         $this->entityManager->persist($game);

@@ -17,8 +17,6 @@ final class PlayerDisplayNameExpression
      *
      * @param string|null $seatAlias alias of the GamePlayers seat, or null for the user-level rule
      * @param string      $userAlias alias of the User
-     *
-     * @return string
      */
     public static function dql(?string $seatAlias, string $userAlias): string
     {
@@ -30,22 +28,12 @@ final class PlayerDisplayNameExpression
      *
      * @param string|null $seatAlias alias of the game_players row, or null for the user-level rule
      * @param string      $userAlias alias of the user row
-     *
-     * @return string
      */
     public static function sql(?string $seatAlias, string $userAlias): string
     {
         return self::build($seatAlias, $userAlias, 'display_name_snapshot', 'display_name');
     }
 
-    /**
-     * @param string|null $seatAlias
-     * @param string      $userAlias
-     * @param string      $snapshotField
-     * @param string      $displayNameField
-     *
-     * @return string
-     */
     private static function build(?string $seatAlias, string $userAlias, string $snapshotField, string $displayNameField): string
     {
         $parts = [];

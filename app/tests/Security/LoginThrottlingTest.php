@@ -73,7 +73,7 @@ final class LoginThrottlingTest extends WebTestCase
 
     private function throttledClient(): KernelBrowser
     {
-        $client = static::createClient();
+        $client = self::createClient();
         // Limiter state lives in the kernel's in-memory pool, so keep one kernel per test.
         $client->disableReboot();
 
@@ -87,7 +87,7 @@ final class LoginThrottlingTest extends WebTestCase
 
     private function createUser(string $label): User
     {
-        $container = static::getContainer();
+        $container = self::getContainer();
         $suffix = bin2hex(random_bytes(4));
         $user = new User()
             ->setEmail(sprintf('throttle-%s-%s@test.dev', $label, $suffix))

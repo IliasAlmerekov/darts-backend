@@ -72,7 +72,7 @@ final class GameNotFoundEndpointTest extends WebTestCase
 
     public function testUnknownInvitationKeepsTheGenericNotFound(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->request(Request::METHOD_GET, '/api/invite/join/00000000-0000-4000-8000-000000000000');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND, (string) $client->getResponse()->getContent());
@@ -98,8 +98,8 @@ final class GameNotFoundEndpointTest extends WebTestCase
      */
     private function signedInClient(array $roles): KernelBrowser
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, 'gamenotfound', 'user', $roles);
         $entityManager->flush();
         $client->loginUser($user);

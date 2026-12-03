@@ -26,12 +26,6 @@ use Override;
  */
 final readonly class GameStartService implements GameStartServiceInterface
 {
-    /**
-     * @param EntityManagerInterface         $entityManager
-     * @param RoundRepositoryInterface       $roundRepository
-     * @param GameRepositoryInterface        $gameRepository
-     * @param LockedGameTransactionInterface $lockedGameTransaction
-     */
     public function __construct(
         private EntityManagerInterface $entityManager,
         private RoundRepositoryInterface $roundRepository,
@@ -40,12 +34,6 @@ final readonly class GameStartService implements GameStartServiceInterface
     ) {
     }
 
-    /**
-     * @param Game             $game
-     * @param StartGameRequest $dto
-     *
-     * @return Game
-     */
     #[Override]
     public function start(Game $game, StartGameRequest $dto): Game
     {
@@ -85,23 +73,12 @@ final readonly class GameStartService implements GameStartServiceInterface
         });
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return bool
-     */
     private function hasExistingRounds(Game $game): bool
     {
         // The game was loaded by id, so it has one.
         return $this->roundRepository->existsForGame((int) $game->getGameId());
     }
 
-    /**
-     * @param Game             $game
-     * @param StartGameRequest $dto
-     *
-     * @return void
-     */
     private function guardPlayerCount(Game $game, StartGameRequest $dto): void
     {
         $count = $game->getGamePlayers()->count();

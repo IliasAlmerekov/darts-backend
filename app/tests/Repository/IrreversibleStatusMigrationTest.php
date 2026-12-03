@@ -11,6 +11,7 @@ use Doctrine\Migrations\Exception\IrreversibleMigration;
 use DoctrineMigrations\Version20251121130030;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Throwable;
 
 /**
  * Rolls back the migration that turned `game.status` into a string column.
@@ -31,8 +32,8 @@ final class IrreversibleStatusMigrationTest extends KernelTestCase
         self::bootKernel();
 
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $this->testConnection = $testConnection;
         $this->projectDir = $projectDir;
@@ -67,7 +68,7 @@ final class IrreversibleStatusMigrationTest extends KernelTestCase
             $thrown = null;
             try {
                 $database->migrate(self::PREVIOUS_VERSION);
-            } catch (\Throwable $exception) {
+            } catch (Throwable $exception) {
                 $thrown = $exception;
             }
 

@@ -12,6 +12,7 @@ use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -27,7 +28,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     public function testPlayerSeatedInLobbyGetsSeatedTrue(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, $player);
         $client->loginUser($player);
@@ -37,7 +38,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     public function testPlayerSeatedInStartedGameGetsSeatedTrue(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Started, $player);
         $client->loginUser($player);
@@ -47,7 +48,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     public function testPlayerRemovedFromLobbyGetsSeatedFalse(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $admin = $this->createUser('admin', 'ROLE_ADMIN');
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, $player);
@@ -64,7 +65,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
     #[DataProvider('closedGames')]
     public function testClosedGameReportsItsStatusWhetherOrNotThePlayerSat(GameStatus $status, bool $seated): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame($status, $seated ? $player : $this->createUser('other', 'ROLE_PLAYER'));
         $client->loginUser($player);
@@ -73,21 +74,19 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{GameStatus, bool}>
+     * @return Iterator<string, array{GameStatus, bool}>
      */
-    public static function closedGames(): array
+    public static function closedGames(): Iterator
     {
-        return [
-            'finished, seated' => [GameStatus::Finished, true],
-            'finished, not seated' => [GameStatus::Finished, false],
-            'aborted, seated' => [GameStatus::Aborted, true],
-            'aborted, not seated' => [GameStatus::Aborted, false],
-        ];
+        yield 'finished, seated' => [GameStatus::Finished, true];
+        yield 'finished, not seated' => [GameStatus::Finished, false];
+        yield 'aborted, seated' => [GameStatus::Aborted, true];
+        yield 'aborted, not seated' => [GameStatus::Aborted, false];
     }
 
     public function testUnknownGameGets404WithApiError(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $gameId = $this->createGame(GameStatus::Lobby, null);
         $client->loginUser($player);
@@ -103,7 +102,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     public function testAnonymousGets401(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $gameId = $this->createGame(GameStatus::Lobby, null);
 
         $client->request(Request::METHOD_GET, $this->uri($gameId));
@@ -113,7 +112,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     public function testAdminGets403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $gameId = $this->createGame(GameStatus::Lobby, null);
         $client->loginUser($this->createUser('admin', 'ROLE_ADMIN'));
 
@@ -146,7 +145,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     private function createUser(string $label, string $role): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, self::USER_PREFIX, $label, [$role]);
         $entityManager->flush();
 
@@ -155,7 +154,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
 
     private function createGame(GameStatus $status, ?User $player): int
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
@@ -163,7 +162,7 @@ final class PlayerGameSeatEndpointTest extends WebTestCase
             ->setStatus($status);
         $entityManager->persist($game);
 
-        if (null !== $player) {
+        if ($player instanceof User) {
             $seat = TestSeatFactory::create($player)
                 ->setGame($game)
                 ->setPosition(1)

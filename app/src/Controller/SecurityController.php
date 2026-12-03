@@ -15,9 +15,11 @@ use LogicException;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Controller to handle user login and logout.
@@ -83,7 +85,7 @@ final class SecurityController extends AbstractController
     public function login(): array
     {
         $user = $this->getUser();
-        if ($user) {
+        if ($user instanceof UserInterface) {
             $id = method_exists($user, 'getId') ? $user->getId() : null;
             $email = $user instanceof User ? $user->getEmail() : $user->getUserIdentifier();
             $username = $user instanceof User ? $user->getUsername() : null;
@@ -103,12 +105,6 @@ final class SecurityController extends AbstractController
 
     /**
      * Handles post-login redirection logic for API clients.
-     *
-     * @param Request                  $request
-     * @param SecurityServiceInterface $securityService
-     * @param LoginSuccessResponder    $responder
-     *
-     * @return Response
      */
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -131,7 +127,7 @@ final class SecurityController extends AbstractController
     #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'Keine Session (`AUTHENTICATION_REQUIRED`).', content: new OA\JsonContent(ref: '#/components/schemas/ApiError'))]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'Vor allem mit gespeicherter Einladung: '.ConcurrentChangeException::OPENAPI_DESCRIPTION.' '.InvitationSession::OPENAPI_SPENT_ON_CONFLICT, content: new OA\JsonContent(ref: '#/components/schemas/ApiError'))]
     #[Route('/api/login/success', name: 'login_success', methods: ['GET'], format: 'json')]
-    public function loginSuccess(Request $request, SecurityServiceInterface $securityService, LoginSuccessResponder $responder): Response
+    public function loginSuccess(Request $request, SecurityServiceInterface $securityService, LoginSuccessResponder $responder): JsonResponse
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -145,12 +141,10 @@ final class SecurityController extends AbstractController
 
     /**
      * Logs out the current user.
-     *
-     * @return void
      */
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Abgemeldet, die Session ist beendet. Die Antwort hat keinen Body.')]
     #[Route(path: '/api/logout', name: 'app_logout', methods: ['POST'])]
-    public function logout(): void
+    public function logout(): never
     {
         throw new LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }

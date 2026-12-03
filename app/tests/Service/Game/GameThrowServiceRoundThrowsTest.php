@@ -35,7 +35,7 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
 
         $admin = TestUserFactory::create($this->entityManager, 'round-throws', 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($this->entityManager, 'round-throws', 'player', ['ROLE_PLAYER']);
@@ -50,7 +50,7 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
 
         $this->gameId = (int) $game->getGameId();
         $this->playerId = (int) $player->getId();
-        static::getContainer()->get(TokenStorageInterface::class)
+        self::getContainer()->get(TokenStorageInterface::class)
             ->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
         $this->startNewRequest();
     }
@@ -135,10 +135,10 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
         $request->playerId = $this->playerId;
         $request->value = $value;
 
-        return static::getContainer()->get(GameThrowServiceInterface::class)->recordThrowAck(
+        return self::getContainer()->get(GameThrowServiceInterface::class)->recordThrowAck(
             $this->gameId,
             $request,
-            static::getContainer()->get(GameStateReaderInterface::class),
+            self::getContainer()->get(GameStateReaderInterface::class),
         );
     }
 

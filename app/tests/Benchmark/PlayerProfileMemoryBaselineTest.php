@@ -298,7 +298,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
 
     private function emptyWorkDir(): void
     {
-        array_map('unlink', glob($this->workDir.'/*') ?: []);
+        array_map(unlink(...), glob($this->workDir.'/*') ?: []);
     }
 
     private function serverLog(): string
@@ -351,7 +351,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
      */
     private function lastPeak(): int
     {
-        $file = (string) $this->workDir.'/peak.log';
+        $file = $this->workDir.'/peak.log';
         for ($attempt = 0; $attempt < 100; ++$attempt) {
             clearstatcache();
             $lines = is_file($file) ? (array) file($file, FILE_IGNORE_NEW_LINES) : [];

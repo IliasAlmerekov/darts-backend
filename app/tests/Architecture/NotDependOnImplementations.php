@@ -17,7 +17,7 @@ use Arkitect\Rules\Violations;
  */
 final class NotDependOnImplementations implements Expression
 {
-    private const NAMESPACES = ['App\\Service\\', 'App\\Repository\\'];
+    private const array NAMESPACES = ['App\\Service\\', 'App\\Repository\\'];
 
     public function describe(ClassDescription $theClass, string $because): Description
     {
@@ -31,7 +31,7 @@ final class NotDependOnImplementations implements Expression
     {
         foreach ($theClass->getDependencies() as $dependency) {
             $target = $dependency->getFQCN()->toString();
-            if ($target === $theClass->getFQCN() || !self::isImplementation($target)) {
+            if ($target === $theClass->getFQCN() || !$this->isImplementation($target)) {
                 continue;
             }
 
@@ -44,7 +44,7 @@ final class NotDependOnImplementations implements Expression
         }
     }
 
-    private static function isImplementation(string $fqcn): bool
+    private function isImplementation(string $fqcn): bool
     {
         $inScope = false;
         foreach (self::NAMESPACES as $namespace) {

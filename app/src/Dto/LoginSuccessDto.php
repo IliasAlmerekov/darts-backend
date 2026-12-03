@@ -14,7 +14,6 @@ use App\Entity\User;
 final readonly class LoginSuccessDto
 {
     /**
-     * @param User        $user
      * @param string      $frontendPath    path on the frontend the client should open next
      * @param int|null    $gameId          the joined or current game, with `/joined`
      * @param string|null $invitationError why the invitation join failed, with `/playerprofile`

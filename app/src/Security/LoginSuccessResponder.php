@@ -13,19 +13,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class LoginSuccessResponder
 {
-    /**
-     * @param string $frontendUrl
-     */
     public function __construct(
         private string $frontendUrl,
     ) {
     }
 
-    /**
-     * @param LoginSuccessDto $loginSuccess
-     *
-     * @return JsonResponse
-     */
     public function respond(LoginSuccessDto $loginSuccess): JsonResponse
     {
         $user = $loginSuccess->user;

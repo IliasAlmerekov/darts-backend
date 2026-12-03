@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -41,7 +42,7 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
 
     public function testSettingsAreApplied(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $gameId = (int) $this->createLobby()->getGameId();
 
         $this->post($client, $gameId, ['startScore' => 501, 'doubleOut' => true, 'tripleOut' => false]);
@@ -60,12 +61,12 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
     #[DataProvider('lowercaseBodies')]
     public function testLowercaseKeysAreUnknownFields(string $name, array $body): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $gameId = (int) $this->createLobby()->getGameId();
 
         $this->post($client, $gameId, $body);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, $name.': '.(string) $client->getResponse()->getContent());
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, $name.': '.$client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($payload);
         self::assertSame('REQUEST_VALIDATION_FAILED', $payload['error'] ?? null);
@@ -89,7 +90,6 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
     }
 
     /**
-     * @param KernelBrowser        $client
      * @param array<string, mixed> $body
      */
     private function post(KernelBrowser $client, int $gameId, array $body): void
@@ -100,7 +100,7 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
 
     private function createLobby(): Game
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $first = TestUserFactory::create($entityManager, self::USER_PREFIX, 'first', ['ROLE_PLAYER']);
         $second = TestUserFactory::create($entityManager, self::USER_PREFIX, 'second', ['ROLE_PLAYER']);
@@ -108,7 +108,7 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus(GameStatus::Lobby);
         $entityManager->persist($game);
         foreach ([1 => $first, 2 => $second] as $position => $player) {
@@ -123,7 +123,7 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
 
     private function reload(int $gameId): Game
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $entityManager->clear();
         $game = $entityManager->find(Game::class, $gameId);
         self::assertInstanceOf(Game::class, $game);

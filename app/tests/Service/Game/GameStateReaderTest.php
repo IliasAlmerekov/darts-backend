@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Dto\PlayerResponseDto;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
 use App\Entity\Round;
@@ -335,9 +336,9 @@ final class GameStateReaderTest extends TestCase
         $service = $this->createGameStateReader($gamePlayersRepository, $roundThrowsRepository);
         $dto = $service->createGameDto($game);
 
-        self::assertSame([31, 32, 33], array_map(static fn ($player) => $player->id, $dto->players));
-        self::assertSame([1, 2, 3], array_map(static fn ($player) => $player->position, $dto->players));
-        self::assertSame([1, null, null], array_map(static fn ($player) => $player->placement, $dto->players));
+        self::assertSame([31, 32, 33], array_map(static fn (PlayerResponseDto $player): int => $player->id, $dto->players));
+        self::assertSame([1, 2, 3], array_map(static fn (PlayerResponseDto $player): ?int => $player->position, $dto->players));
+        self::assertSame([1, null, null], array_map(static fn (PlayerResponseDto $player): ?int => $player->placement, $dto->players));
         self::assertSame(32, $dto->activePlayerId);
 
         $finishedPlayer = $dto->players[0];
@@ -433,7 +434,7 @@ final class GameStateReaderTest extends TestCase
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
         $roundThrowsRepository->method('findEntityLatestForGame')->willReturn(null);
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
 
         $service = new GameStateReader(
             $gamePlayersRepository,
@@ -467,7 +468,7 @@ final class GameStateReaderTest extends TestCase
         $game->addGamePlayer($gamePlayer);
 
         $roundThrowsRepository = $this->createMock(RoundThrowsRepositoryInterface::class);
-        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
 
         $firstThrow = new RoundThrows()->setThrowId(10);
         $secondThrow = new RoundThrows()->setThrowId(11);
@@ -580,8 +581,6 @@ final class GameStateReaderTest extends TestCase
     /**
      * @param MockObject&GamePlayersRepositoryInterface $gamePlayersRepository
      * @param MockObject&RoundThrowsRepositoryInterface $roundThrowsRepository
-     *
-     * @return GameStateReader
      */
     private function createGameStateReader(MockObject $gamePlayersRepository, MockObject $roundThrowsRepository): GameStateReader
     {
@@ -592,17 +591,6 @@ final class GameStateReaderTest extends TestCase
         );
     }
 
-    /**
-     * @param Round $round
-     * @param User  $player
-     * @param int   $throwNumber
-     * @param int   $value
-     * @param bool  $isBust
-     * @param bool  $isDouble
-     * @param bool  $isTriple
-     *
-     * @return RoundThrows
-     */
     private function createThrow(Round $round, User $player, int $throwNumber, int $value, bool $isBust = false, bool $isDouble = false, bool $isTriple = false): RoundThrows
     {
         return new RoundThrows()
@@ -618,8 +606,6 @@ final class GameStateReaderTest extends TestCase
     /**
      * @param MockObject&RoundThrowsRepositoryInterface $repository
      * @param list<RoundThrows>                         $throws
-     *
-     * @return void
      */
     private function stubBatchedThrowQueries(MockObject $repository, int $gameId, int $currentRoundNumber, array $throws): void
     {

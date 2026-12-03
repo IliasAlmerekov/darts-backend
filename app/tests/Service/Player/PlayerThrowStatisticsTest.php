@@ -11,6 +11,7 @@ use App\Dto\PlayerProfileMostHitSegmentDto;
 use App\Dto\PlayerProfileStatsDto;
 use App\Enum\OutRule;
 use App\Service\Player\PlayerThrowStatistics;
+use Generator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -80,7 +81,7 @@ final class PlayerThrowStatisticsTest extends TestCase
      */
     public function testThrowsArrivingOneAtATimeStillCountMissesInTheShare(): void
     {
-        $throws = (function (): \Generator {
+        $throws = (function (): Generator {
             yield from $this->turn(301, 'single', [[25, 'S', 276], [20, 'S', 256], [0, 'S', 256]]);
         })();
 

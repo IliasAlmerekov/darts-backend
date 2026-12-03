@@ -14,8 +14,8 @@ final class RematchUnknownGameEndpointTest extends WebTestCase
 {
     public function testRematchOfUnknownGameAnswers404GameNotFound(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'rematchmissing', 'admin', ['ROLE_ADMIN']);
         $entityManager->flush();
 

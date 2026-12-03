@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
 final class UsernameAlreadyTakenException extends ApiHttpException
 {
     /**
-     * @param string       $username
      * @param list<string> $suggestions
      */
     public function __construct(private readonly string $username, array $suggestions)
@@ -27,9 +26,6 @@ final class UsernameAlreadyTakenException extends ApiHttpException
         );
     }
 
-    /**
-     * @return string
-     */
     public function getUsername(): string
     {
         return $this->username;

@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -29,8 +30,8 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($this->entityManager, 'seatorder', 'admin', ['ROLE_ADMIN']);
         $this->a = TestUserFactory::create($this->entityManager, 'seatorder', 'a', ['ROLE_PLAYER']);
         $this->b = TestUserFactory::create($this->entityManager, 'seatorder', 'b', ['ROLE_PLAYER']);
@@ -98,7 +99,7 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
      */
     private function createGame(GameStatus $status, array $seats): int
     {
-        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(\App\Enum\OutRule::Single)->setStatus($status);
+        $game = new Game()->setDate(new DateTimeImmutable())->setStartScore(301)->setOutRule(OutRule::Single)->setStatus($status);
         if (GameStatus::Finished === $status) {
             $game->setFinishedAt(new DateTimeImmutable());
         }
@@ -146,6 +147,6 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
      */
     private function seatPositions(int $gameId): array
     {
-        return array_map('intval', $this->entityManager->getConnection()->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY position', [$gameId]));
+        return array_map(intval(...), $this->entityManager->getConnection()->fetchFirstColumn('SELECT position FROM game_players WHERE game_id = ? ORDER BY position', [$gameId]));
     }
 }

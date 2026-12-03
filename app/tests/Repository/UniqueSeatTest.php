@@ -30,7 +30,7 @@ final class UniqueSeatTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
     }
 
     public function testSecondSeatForTheSamePlayerInTheSameGameFailsAtTheDatabase(): void
@@ -50,8 +50,8 @@ final class UniqueSeatTest extends KernelTestCase
     public function testMigrationKeepsTheFirstOfDuplicateSeatsAndThenAllowsOnlyOne(): void
     {
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $database = new ScratchDatabase($testConnection, 'unique_seat_migration', $projectDir);
 

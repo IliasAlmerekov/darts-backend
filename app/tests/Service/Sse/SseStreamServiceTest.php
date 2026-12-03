@@ -74,8 +74,8 @@ final class SseStreamServiceTest extends TestCase
         $GLOBALS['__sse_microtime_step'] = 0.5;
         $GLOBALS['__sse_usleep_calls'] = [];
 
-        $this->gamePlayersRepository = $this->createStub(GamePlayersRepositoryInterface::class);
-        $this->gameRepository = $this->createStub(GameRepositoryInterface::class);
+        $this->gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $this->gameRepository = self::createStub(GameRepositoryInterface::class);
         $this->service = new SseStreamService($this->gamePlayersRepository, $this->gameRepository);
     }
 

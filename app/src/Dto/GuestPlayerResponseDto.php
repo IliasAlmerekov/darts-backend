@@ -18,9 +18,6 @@ final class GuestPlayerResponseDto
     #[OA\Property(example: true)]
     public bool $success = true;
 
-    /**
-     * @param GuestPlayerDto $player
-     */
     public function __construct(public GuestPlayerDto $player)
     {
     }

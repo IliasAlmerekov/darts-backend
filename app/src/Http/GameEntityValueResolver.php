@@ -21,9 +21,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[AsDecorator('doctrine.orm.entity_value_resolver')]
 final readonly class GameEntityValueResolver implements ValueResolverInterface
 {
-    /**
-     * @param ValueResolverInterface $inner
-     */
     public function __construct(
         #[AutowireDecorated]
         private ValueResolverInterface $inner,
@@ -31,9 +28,6 @@ final readonly class GameEntityValueResolver implements ValueResolverInterface
     }
 
     /**
-     * @param Request          $request
-     * @param ArgumentMetadata $argument
-     *
      * @return iterable<mixed>
      *
      * @throws GameNotFoundException When the argument is a Game and no game has the id

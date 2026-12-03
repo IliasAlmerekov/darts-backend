@@ -19,10 +19,14 @@ use App\Repository\UserRepositoryInterface;
 use App\Service\Player\PlayerManagementService;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
+use LogicException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Throwable;
 
 #[AllowMockObjectsWithoutExpectations]
 final class PlayerManagementServiceTest extends TestCase
@@ -46,7 +50,7 @@ final class PlayerManagementServiceTest extends TestCase
 
             return $func();
         });
-        $connection = $this->createStub(Connection::class);
+        $connection = self::createStub(Connection::class);
         $connection->method('isTransactionActive')->willReturnCallback(fn (): bool => $this->callerTransaction);
         $this->entityManager->method('getConnection')->willReturn($connection);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
@@ -54,8 +58,8 @@ final class PlayerManagementServiceTest extends TestCase
         });
         $this->entityManager->method('getReference')->willReturnCallback(fn (string $class, int $id): User => User::class === $class
             ? $this->userWithId($id, 'user'.$id)
-            : throw new \LogicException('Unexpected getReference call'));
-        $gameRepository = $this->createStub(GameRepositoryInterface::class);
+            : throw new LogicException('Unexpected getReference call'));
+        $gameRepository = self::createStub(GameRepositoryInterface::class);
         $gameRepository->method('findOneByGameIdWithSeatsForUpdate')->willReturnCallback(fn (int $gameId): ?Game => $this->lockedGame);
         $this->userRepository = $this->createMock(UserRepositoryInterface::class);
         $this->service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, $this->userRepository);
@@ -88,7 +92,6 @@ final class PlayerManagementServiceTest extends TestCase
 
     /**
      * @param array<int, int|null> $seats
-     * @param int                  $expected
      */
     #[DataProvider('nextPositionCases')]
     public function testANewSeatTakesThePositionAfterTheHighestOne(array $seats, int $expected): void
@@ -182,7 +185,7 @@ final class PlayerManagementServiceTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{GameStatus, int, class-string<\Throwable>}>
+     * @return iterable<string, array{GameStatus, int, class-string<Throwable>}>
      */
     public static function rejectedNewPlayerCases(): iterable
     {
@@ -191,9 +194,7 @@ final class PlayerManagementServiceTest extends TestCase
     }
 
     /**
-     * @param GameStatus               $status
-     * @param int                      $seats
-     * @param class-string<\Throwable> $exception
+     * @param class-string<Throwable> $exception
      */
     #[DataProvider('rejectedNewPlayerCases')]
     public function testAddNewPlayerRejectsTheGameBeforeItCreatesThePlayer(GameStatus $status, int $seats, string $exception): void
@@ -208,7 +209,7 @@ final class PlayerManagementServiceTest extends TestCase
                 return new User();
             });
             self::fail('The new player was seated.');
-        } catch (\Throwable $thrown) {
+        } catch (Throwable $thrown) {
             self::assertInstanceOf($exception, $thrown);
         }
 
@@ -221,9 +222,9 @@ final class PlayerManagementServiceTest extends TestCase
         $this->lockGame(GameStatus::Lobby, []);
 
         try {
-            $this->service->addNewPlayer(302, static fn (): User => throw new \DomainException('name taken'));
+            $this->service->addNewPlayer(302, static fn (): User => throw new DomainException('name taken'));
             self::fail('The closure did not reject the player.');
-        } catch (\DomainException) {
+        } catch (DomainException) {
         }
 
         self::assertSame([], $this->persisted);
@@ -570,10 +571,7 @@ final class PlayerManagementServiceTest extends TestCase
     /**
      * The game the locking read returns, with one seat per entry.
      *
-     * @param GameStatus           $status
-     * @param array<int, int|null> $seats  player id => position
-     *
-     * @return Game
+     * @param array<int, int|null> $seats player id => position
      */
     private function lockGame(GameStatus $status, array $seats): Game
     {
@@ -591,10 +589,6 @@ final class PlayerManagementServiceTest extends TestCase
 
     /**
      * The old game of a rematch, with players 1 to $count at positions 1 to $count.
-     *
-     * @param int $count
-     *
-     * @return void
      */
     private function oldSeats(int $count): void
     {
@@ -607,8 +601,6 @@ final class PlayerManagementServiceTest extends TestCase
 
     /**
      * @param list<User> $users
-     *
-     * @return void
      */
     private function usersFound(array $users): void
     {
@@ -636,7 +628,7 @@ final class PlayerManagementServiceTest extends TestCase
     private function userWithId(int $id, ?string $username = null, ?string $displayName = null): User
     {
         $user = new User();
-        $ref = new \ReflectionProperty(User::class, 'id');
+        $ref = new ReflectionProperty(User::class, 'id');
         $ref->setValue($user, $id);
         if (null !== $username) {
             $user->setUsername($username);

@@ -7,10 +7,18 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
+use App\Exception\ApiHttpException;
+use App\Service\Invitation\InvitationServiceInterface;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Iterator;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
+use Monolog\Logger;
+use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -29,27 +37,27 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testServerApiExceptionKeepsErrorLogLevel(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
-        $service = $this->createStub(\App\Service\Invitation\InvitationServiceInterface::class);
-        $service->method('getInvitationPayload')->willThrowException(new \App\Exception\ApiHttpException('TEST_ERROR', 500, 'Test failure'));
-        static::getContainer()->set(\App\Service\Invitation\InvitationServiceInterface::class, $service);
-        $handler = new \Monolog\Handler\TestHandler();
-        $logger = static::getContainer()->get('monolog.logger.request');
-        self::assertInstanceOf(\Monolog\Logger::class, $logger);
+        $service = self::createStub(InvitationServiceInterface::class);
+        $service->method('getInvitationPayload')->willThrowException(new ApiHttpException('TEST_ERROR', 500, 'Test failure'));
+        self::getContainer()->set(InvitationServiceInterface::class, $service);
+        $handler = new TestHandler();
+        $logger = self::getContainer()->get('monolog.logger.request');
+        self::assertInstanceOf(Logger::class, $logger);
         $logger->pushHandler($handler);
         $client->request(Request::METHOD_POST, sprintf('/api/invite/create/%d', $gameId));
         self::assertResponseStatusCodeSame(500);
-        $records = array_values(array_filter($handler->getRecords(), static fn ($record): bool => ($record->context['exception'] ?? null) instanceof \App\Exception\ApiHttpException));
+        $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => ($record->context['exception'] ?? null) instanceof ApiHttpException));
         self::assertCount(1, $records);
-        self::assertGreaterThanOrEqual(\Monolog\Level::Error->value, $records[0]->level->value);
+        self::assertGreaterThanOrEqual(Level::Error->value, $records[0]->level->value);
     }
 
     public function testFullStateResponseAndAcksCarryTypeDiscriminator(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Started);
         $client->loginUser($admin);
@@ -71,7 +79,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testRematchBodyListsSuccessGameIdAndInvitationLinkInThatOrder(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Finished);
         $client->loginUser($admin);
@@ -86,7 +94,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testGuestBodyKeepsItsKeysOrderAndNullPlacement(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
@@ -109,7 +117,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testGuestNameWithApostropheParsesToTheSameValue(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
@@ -122,7 +130,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testPositionsBodyIsOnlySuccess(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
@@ -136,7 +144,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testInvitationBodyKeepsItsKeysOrderAndValues(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
@@ -155,7 +163,7 @@ final class ApiContractEndpointTest extends WebTestCase
 
     public function testGuestPositionsAndInvitationDocsReferenceTheirResponseDtos(): void
     {
-        $application = new Application(static::bootKernel());
+        $application = new Application(self::bootKernel());
         $tester = new CommandTester($application->find('nelmio:apidoc:dump'));
         $tester->execute(['--format' => 'json']);
         $doc = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
@@ -187,7 +195,7 @@ final class ApiContractEndpointTest extends WebTestCase
     #[DataProvider('finishedRoutes')]
     public function testFinishedReturns409ForUnfinishedGame(string $routePattern): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Started);
         $client->loginUser($admin);
@@ -200,7 +208,7 @@ final class ApiContractEndpointTest extends WebTestCase
     #[DataProvider('finishedRoutes')]
     public function testFinishedReturns200ForFinishedGame(string $routePattern): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Finished);
         $client->loginUser($admin);
@@ -209,19 +217,17 @@ final class ApiContractEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return Iterator<string, array{string}>
      */
-    public static function finishedRoutes(): array
+    public static function finishedRoutes(): Iterator
     {
-        return [
-            'singular route' => ['/api/game/%d/finished'],
-        ];
+        yield 'singular route' => ['/api/game/%d/finished'];
     }
 
     #[DataProvider('badPagination')]
     public function testStatsEndpointsReturn400ForNonIntegerPagination(string $uri): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin] = $this->users();
         $client->loginUser($admin);
 
@@ -231,34 +237,30 @@ final class ApiContractEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return Iterator<string, array{string}>
      */
-    public static function badPagination(): array
+    public static function badPagination(): Iterator
     {
-        return [
-            'overview offset NaN' => ['/api/games/overview?offset=NaN'],
-            'overview limit abc' => ['/api/games/overview?limit=abc'],
-            'player stats offset NaN' => ['/api/players/stats?offset=NaN'],
-            'player stats limit abc' => ['/api/players/stats?limit=abc'],
-        ];
+        yield 'overview offset NaN' => ['/api/games/overview?offset=NaN'];
+        yield 'overview limit abc' => ['/api/games/overview?limit=abc'];
+        yield 'player stats offset NaN' => ['/api/players/stats?offset=NaN'];
+        yield 'player stats limit abc' => ['/api/players/stats?limit=abc'];
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return Iterator<string, array{string, string}>
      */
-    public static function badQueryParameters(): array
+    public static function badQueryParameters(): Iterator
     {
-        return [
-            'player leave playerId abc' => [Request::METHOD_DELETE, '/api/room/%d?playerId=abc'],
-            'game state since array' => [Request::METHOD_GET, '/api/game/%d?since[]=x'],
-            'player stats sort array' => [Request::METHOD_GET, '/api/players/stats?sort[]=x'],
-        ];
+        yield 'player leave playerId abc' => [Request::METHOD_DELETE, '/api/room/%d?playerId=abc'];
+        yield 'game state since array' => [Request::METHOD_GET, '/api/game/%d?since[]=x'];
+        yield 'player stats sort array' => [Request::METHOD_GET, '/api/players/stats?sort[]=x'];
     }
 
     #[DataProvider('badQueryParameters')]
     public function testUnmappableQueryParameterAnswers400(string $method, string $uri): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         [$admin, $player] = $this->users();
         $gameId = $this->createGame($player, GameStatus::Lobby);
         $client->loginUser($admin);
@@ -277,7 +279,7 @@ final class ApiContractEndpointTest extends WebTestCase
      */
     private function users(): array
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, self::USER_PREFIX, 'admin', ['ROLE_ADMIN']);
         $player = TestUserFactory::create($entityManager, self::USER_PREFIX, 'player', ['ROLE_PLAYER']);
         $entityManager->flush();
@@ -287,11 +289,11 @@ final class ApiContractEndpointTest extends WebTestCase
 
     private function createGame(User $player, GameStatus $status): int
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $game = new Game()
             ->setDate(new DateTimeImmutable())
             ->setStartScore(301)
-            ->setOutRule(\App\Enum\OutRule::Single)
+            ->setOutRule(OutRule::Single)
             ->setStatus($status);
         $entityManager->persist($game);
         $seat = TestSeatFactory::create($player)->setPosition(1)->setScore(301)->setIsWinner(false);

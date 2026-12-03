@@ -14,7 +14,7 @@ final class LegacyThrowRoutesEndpointTest extends WebTestCase
 {
     public function testOpenApiOmitsLegacyThrowOperations(): void
     {
-        $client = static::createClient(['environment' => 'dev', 'debug' => true]);
+        $client = self::createClient(['environment' => 'dev', 'debug' => true]);
         $client->request(Request::METHOD_GET, '/api/doc.json');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
@@ -31,8 +31,6 @@ final class LegacyThrowRoutesEndpointTest extends WebTestCase
      * Dev boots the functional kernel variant; every other environment boots the app kernel.
      *
      * @param array<string, mixed> $options
-     *
-     * @return KernelInterface
      */
     protected static function createKernel(array $options = []): KernelInterface
     {

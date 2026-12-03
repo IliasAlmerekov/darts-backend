@@ -42,7 +42,7 @@ final class CrossOriginRequestTest extends WebTestCase
     #[DataProvider('foreignOrigins')]
     public function testLoginFromAnotherOriginAnswers403(array $server): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         SameOriginLogin::post($client, $user->getEmail() ?? '', 'secret', $server);
@@ -53,7 +53,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testLoginFromTheOwnOriginWithTheTokenSucceeds(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         SameOriginLogin::post($client, $user->getEmail() ?? '', 'secret');
@@ -63,7 +63,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testLoginWithSecFetchSiteSameOriginSucceeds(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         $client->request(Request::METHOD_POST, '/api/login', ['_username' => $user->getEmail(), '_password' => 'secret', '_csrf_token' => 'csrf-token'], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
@@ -73,7 +73,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testLoginWithoutTheTokenFieldAnswers403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         $client->request(Request::METHOD_POST, '/api/login', ['_username' => $user->getEmail(), '_password' => 'secret'], [], SameOriginLogin::SERVER);
@@ -84,7 +84,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testLoginWithAWrongTokenValueAnswers403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         $client->request(Request::METHOD_POST, '/api/login', ['_username' => $user->getEmail(), '_password' => 'secret', '_csrf_token' => 'x'], [], SameOriginLogin::SERVER);
@@ -95,7 +95,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testLoginWithoutAnyOriginHeaderAnswers403(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $user = $this->createUser();
 
         $client->request(Request::METHOD_POST, '/api/login', ['_username' => $user->getEmail(), '_password' => 'secret', '_csrf_token' => 'csrf-token']);
@@ -110,7 +110,7 @@ final class CrossOriginRequestTest extends WebTestCase
     #[DataProvider('foreignOrigins')]
     public function testWriteRouteFromAnotherOriginAnswers403BeforeTheFirewall(array $server): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, self::WRITE_ROUTE, [], [], $server);
 
@@ -135,7 +135,7 @@ final class CrossOriginRequestTest extends WebTestCase
     #[DataProvider('acceptedOrigins')]
     public function testWriteRouteFromTheOwnOriginOrWithNoHeaderBehavesAsBefore(array $server): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, self::WRITE_ROUTE, [], [], $server);
 
@@ -144,8 +144,8 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testAdminWriteFromTheOwnOriginReachesTheController(): void
     {
-        $client = static::createClient();
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $client = self::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $admin = TestUserFactory::create($entityManager, 'crossorigin', 'admin', ['ROLE_ADMIN']);
         $entityManager->flush();
         $client->loginUser($admin);
@@ -158,7 +158,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testGetRouteIsNotCheckedForTheOrigin(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, '/api/health', [], [], ['HTTP_ORIGIN' => 'https://evil.example', 'HTTP_SEC_FETCH_SITE' => 'cross-site']);
 
@@ -167,7 +167,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testRoutesOutsideTheApiAreNotChecked(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, '/not-the-api', [], [], ['HTTP_ORIGIN' => 'https://evil.example']);
 
@@ -176,7 +176,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testPathsThatOnlyStartWithApiAreNotChecked(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_POST, '/apix', [], [], ['HTTP_ORIGIN' => 'https://evil.example']);
 
@@ -185,7 +185,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testCrossOriginLoginsDoNotUseUpTheLoginThrottle(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->disableReboot();
         $user = $this->createUser();
 
@@ -200,7 +200,7 @@ final class CrossOriginRequestTest extends WebTestCase
 
     public function testCsrfTokenEndpointIsGone(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
 
         $client->request(Request::METHOD_GET, '/api/csrf');
 
@@ -209,9 +209,9 @@ final class CrossOriginRequestTest extends WebTestCase
 
     private function createUser(): User
     {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $user = TestUserFactory::create($entityManager, 'crossorigin', 'player', ['ROLE_PLAYER']);
-        $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, 'secret'));
+        $user->setPassword(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, 'secret'));
         $entityManager->flush();
 
         return $user;

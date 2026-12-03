@@ -9,6 +9,7 @@ use App\Dto\GameSummaryResponseDto;
 use App\Dto\GameSummaryWinnerDto;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
+use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameFinishNotAllowedException;
 use App\Exception\Game\GameNotFinishedException;
@@ -16,8 +17,10 @@ use App\Exception\Game\GameNotFoundException;
 use App\Repository\GamePlayersRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Security\GameAccessServiceInterface;
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Override;
 
 /**
  * Service to handle finishing games.
@@ -25,23 +28,11 @@ use DateTimeInterface;
  */
 final readonly class GameFinishService implements GameFinishServiceInterface
 {
-    /**
-     * @param GamePlayersRepositoryInterface      $gamePlayersRepository
-     * @param PlayerStatisticsRepositoryInterface $playerStatisticsRepository
-     * @param GameAccessServiceInterface          $gameAccessService
-     * @param LockedGameTransactionInterface      $lockedGameTransaction
-     */
     public function __construct(private GamePlayersRepositoryInterface $gamePlayersRepository, private PlayerStatisticsRepositoryInterface $playerStatisticsRepository, private GameAccessServiceInterface $gameAccessService, private LockedGameTransactionInterface $lockedGameTransaction)
     {
     }
 
-    /**
-     * @param Game        $game
-     * @param GamePlayers $seat
-     *
-     * @return void
-     */
-    #[\Override]
+    #[Override]
     public function recordCheckout(Game $game, GamePlayers $seat): void
     {
         if (ParticipantResult::recordCheckout($game, $seat)) {
@@ -51,18 +42,12 @@ final readonly class GameFinishService implements GameFinishServiceInterface
         }
     }
 
-    /**
-     * @param Game                   $game
-     * @param DateTimeInterface|null $finishedAt
-     *
-     * @return GameSummaryResponseDto
-     */
-    #[\Override]
+    #[Override]
     public function finishGame(Game $game, ?DateTimeInterface $finishedAt = null): GameSummaryResponseDto
     {
         $timestamp = $finishedAt instanceof DateTimeImmutable
             ? $finishedAt
-            : (null !== $finishedAt ? DateTimeImmutable::createFromInterface($finishedAt) : new DateTimeImmutable());
+            : ($finishedAt instanceof DateTime ? DateTimeImmutable::createFromInterface($finishedAt) : new DateTimeImmutable());
         // The route loaded the game before this transaction: rank the committed scores, not that snapshot.
         $gameId = $game->getGameId() ?? throw new GameNotFoundException();
 
@@ -86,12 +71,7 @@ final readonly class GameFinishService implements GameFinishServiceInterface
         });
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return GameSummaryResponseDto
-     */
-    #[\Override]
+    #[Override]
     public function getGameSummary(Game $game): GameSummaryResponseDto
     {
         $this->gameAccessService->assertAdmin();
@@ -103,8 +83,6 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     }
 
     /**
-     * @param int $gameId
-     *
      * @return list<array{
      *     playerId:int|null,
      *     username:string|null,
@@ -114,14 +92,13 @@ final readonly class GameFinishService implements GameFinishServiceInterface
      *     roundAverage:float
      * }>
      */
-    #[\Override]
+    #[Override]
     public function buildFinishedPlayersList(int $gameId): array
     {
         return $this->finishedPlayersOf($gameId, $this->gamePlayersRepository->findByGameId($gameId));
     }
 
     /**
-     * @param int                $gameId
      * @param array<GamePlayers> $players
      *
      * @return list<array{
@@ -155,11 +132,6 @@ final readonly class GameFinishService implements GameFinishServiceInterface
         return $result;
     }
 
-    /**
-     * @param Game $game
-     *
-     * @return GameSummaryResponseDto
-     */
     private function buildGameSummary(Game $game): GameSummaryResponseDto
     {
         $gameId = (int) $game->getGameId();
@@ -194,15 +166,12 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     }
 
     /**
-     * @param Game               $game
      * @param array<GamePlayers> $players
-     *
-     * @return \App\Entity\User|null
      */
-    private function resolveWinner(Game $game, array $players): ?\App\Entity\User
+    private function resolveWinner(Game $game, array $players): ?User
     {
         $winner = $game->getWinner();
-        if (null !== $winner) {
+        if ($winner instanceof User) {
             return $winner;
         }
 
@@ -216,7 +185,14 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     }
 
     /**
-     * @param array $finishedPlayers
+     * @param list<array{
+     *     playerId:int|null,
+     *     username:string|null,
+     *     position:int|null,
+     *     placement:int|null,
+     *     roundsPlayed:int,
+     *     roundAverage:float
+     * }> $finishedPlayers
      *
      * @return list<GameSummaryFinishedPlayerDto>
      */

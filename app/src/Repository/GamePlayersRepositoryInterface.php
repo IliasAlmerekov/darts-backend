@@ -15,16 +15,12 @@ interface GamePlayersRepositoryInterface
     /**
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
-     *
-     * @return object|null
      */
     public function findOneBy(array $criteria, ?array $orderBy = null): ?object;
 
     /**
      * @param array<string, mixed>       $criteria
      * @param array<string, string>|null $orderBy
-     * @param int|null                   $limit
-     * @param int|null                   $offset
      *
      * @return GamePlayers[]|array<object>
      */
@@ -32,53 +28,31 @@ interface GamePlayersRepositoryInterface
 
     /**
      * @param array<string, mixed> $criteria
-     *
-     * @return int
      */
     public function count(array $criteria): int;
 
-    /**
-     * @param int    $gameId
-     * @param string $name
-     *
-     * @return bool
-     */
     public function existsNameInGame(int $gameId, string $name): bool;
 
     /**
-     * @param int $gameId
-     *
      * @return array<int, array{id:int|null,name:string|null,position:int|null,placement:int|null,isGuest:bool}>
      */
     public function findPlayersWithUserInfo(int $gameId): array;
 
     /**
-     * @param int $gameId
-     *
      * @return GamePlayers[]
      */
     public function findByGameId(int $gameId): array;
 
     /**
-     * @param int $gameId
-     *
      * @return array<int, array{playerId:int,name:string,position:int|null,placement:int|null,score:int|null,isGuest:bool}>
      */
     public function findGameStatePlayersByGameId(int $gameId): array;
 
-    /**
-     * @param int $gameId
-     * @param int $playerId
-     *
-     * @return bool
-     */
     public function isPlayerInGame(int $gameId, int $playerId): bool;
 
     /**
      * The game the player joined most recently (highest GamePlayers id) among the games
      * they still sit in whose status is Lobby or Started, or null when there is none.
-     *
-     * @param int $playerId
      *
      * @return array{gameId:int,status:GameStatus}|null
      */

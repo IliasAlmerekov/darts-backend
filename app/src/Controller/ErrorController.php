@@ -24,13 +24,7 @@ use Throwable;
  */
 final class ErrorController extends AbstractController
 {
-    /**
-     * @param Throwable    $exception
-     * @param Request|null $request
-     *
-     * @return Response
-     */
-    public function show(Throwable $exception, ?Request $request = null): Response
+    public function show(Throwable $exception, ?Request $request = null): JsonResponse
     {
         $previous = $exception->getPrevious();
         if ($exception instanceof HttpExceptionInterface && $previous instanceof ValidationFailedException) {
@@ -82,12 +76,6 @@ final class ErrorController extends AbstractController
         );
     }
 
-    /**
-     * @param HttpExceptionInterface    $exception
-     * @param ValidationFailedException $failure
-     *
-     * @return JsonResponse
-     */
     private function validationFailed(HttpExceptionInterface $exception, ValidationFailedException $failure): JsonResponse
     {
         $violations = [];

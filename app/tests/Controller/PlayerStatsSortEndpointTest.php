@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use App\Tests\Support\TestUserFactory;
 use DateTimeImmutable;
@@ -27,8 +28,8 @@ final class PlayerStatsSortEndpointTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->client = self::createClient();
+        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->admin = TestUserFactory::create($this->entityManager, 'statssort', 'admin', ['ROLE_ADMIN']);
         $this->entityManager->flush();
     }
@@ -81,7 +82,7 @@ final class PlayerStatsSortEndpointTest extends WebTestCase
             ->setStatus(GameStatus::Started)
             ->setRound(1)
             ->setStartScore(101)
-            ->setOutRule(\App\Enum\OutRule::Single);
+            ->setOutRule(OutRule::Single);
         $this->entityManager->persist($game);
         $players = [];
         $position = 0;

@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Override;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
@@ -16,9 +17,6 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
  */
 final class UserRepository extends ServiceEntityRepository implements UserRepositoryInterface
 {
-    /**
-     * @param ManagerRegistry $registry
-     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, User::class);
@@ -26,13 +24,8 @@ final class UserRepository extends ServiceEntityRepository implements UserReposi
 
     /**
      * Used to upgrade (rehash) the user's password automatically over time.
-     *
-     * @param PasswordAuthenticatedUserInterface $user
-     * @param string                             $newHashedPassword
-     *
-     * @return void
      */
-    #[\Override]
+    #[Override]
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if (!$user instanceof User) {
@@ -47,14 +40,12 @@ final class UserRepository extends ServiceEntityRepository implements UserReposi
     /**
      * Find users by array of IDs.
      *
-     * @param array $ids
-     *
      * @return User[]
      */
-    #[\Override]
+    #[Override]
     public function findByIds(array $ids): array
     {
-        if (empty($ids)) {
+        if ([] === $ids) {
             return [];
         }
 
@@ -65,12 +56,7 @@ final class UserRepository extends ServiceEntityRepository implements UserReposi
             ->getResult();
     }
 
-    /**
-     * @param string $username
-     *
-     * @return User|null
-     */
-    #[\Override]
+    #[Override]
     public function findOneByUsername(string $username): ?User
     {
         $result = $this->createQueryBuilder('u')
@@ -85,12 +71,8 @@ final class UserRepository extends ServiceEntityRepository implements UserReposi
 
     /**
      * Roles live in a JSON column, so the match runs against its text form.
-     *
-     * @param string $role
-     *
-     * @return bool
      */
-    #[\Override]
+    #[Override]
     public function hasUserWithRole(string $role): bool
     {
         $result = $this->createQueryBuilder('u')

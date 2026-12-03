@@ -20,6 +20,7 @@ use Doctrine\DBAL\Exception\RetryableException;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -40,7 +41,7 @@ final class ErrorControllerTest extends TestCase
 
         $data = json_decode((string) $response->getContent(), true);
         self::assertIsArray($data);
-        self::assertSame(false, $data['success'] ?? null);
+        self::assertFalse($data['success'] ?? null);
         self::assertSame('GAME_PLAYER_THROWS_LIMIT_REACHED', $data['error'] ?? null);
     }
 
@@ -128,7 +129,7 @@ final class ErrorControllerTest extends TestCase
     public function testRendersGenericExceptionAsInternalServerError(): void
     {
         $controller = new ErrorController();
-        $response = $controller->show(new \RuntimeException('boom'));
+        $response = $controller->show(new RuntimeException('boom'));
 
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode());
 

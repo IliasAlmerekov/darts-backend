@@ -15,7 +15,6 @@ use OpenApi\Attributes as OA;
 final class PlayerProfileGameDto
 {
     /**
-     * @param int                               $gameId
      * @param string|null                       $finishedAt        ATOM timestamp, null when the game has none
      * @param int|null                          $placement         the player's own placement
      * @param float                             $roundAverage      the player's own three-dart average, as in the game summary

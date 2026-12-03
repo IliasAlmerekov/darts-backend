@@ -78,8 +78,8 @@ final class ConcurrentSeatingTest extends KernelTestCase
         self::bootKernel();
 
         /** @var Connection $testConnection */
-        $testConnection = static::getContainer()->get('doctrine.dbal.default_connection');
-        $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+        $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'concurrent_seating', $projectDir);
         $this->database->migrate();
@@ -87,7 +87,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $this->other = $this->database->connect();
 
         /** @var EntityManagerInterface $testEntityManager */
-        $testEntityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $testEntityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->entityManager = new EntityManager($this->request, $testEntityManager->getConfiguration());
         $this->gamePlayersRepository = new GamePlayersRepository($this->registry());
     }
@@ -107,7 +107,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $lobby = $this->insertGame('lobby');
         $this->insertSeat($finished, $bob, 1);
         $this->insertSeat($finished, $vanya, 2);
-        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class));
+        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class));
 
         $this->request->beginTransaction();
         $this->takeSnapshot();
@@ -127,7 +127,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $bob = $this->insertUser('bob');
         $anna = $this->insertUser('anna');
         $lobby = $this->insertGame('lobby');
-        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class));
+        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class));
 
         // The join's query order: the route's find() takes the snapshot, then addPlayer's locking reload.
         $this->request->beginTransaction();
@@ -151,7 +151,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
     {
         $anna = $this->insertUser('anna');
         $lobby = $this->insertGame('lobby');
-        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class));
+        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class));
 
         $this->request->beginTransaction();
         $this->takeSnapshot();
@@ -225,7 +225,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $lobby = $this->insertGame('lobby');
         $finished = $this->insertGame('finished');
         $gameRepository = new GameRepository($this->registry());
-        $players = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, $this->createStub(UserRepositoryInterface::class));
+        $players = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, self::createStub(UserRepositoryInterface::class));
         $access = $this->createMock(GameAccessServiceInterface::class);
         $access->method('assertAdmin')->willReturn(new User());
         $invitations = new InvitationService(
@@ -233,7 +233,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
             $this->gamePlayersRepository,
             $players,
             $this->entityManager,
-            $this->createMock(RouterInterface::class),
+            self::createStub(RouterInterface::class),
             $access,
         );
         $urls = $this->createMock(UrlGeneratorInterface::class);
@@ -278,15 +278,15 @@ final class ConcurrentSeatingTest extends KernelTestCase
     {
         $finished = $this->insertGame('finished');
         $gameRepository = new GameRepository($this->registry());
-        $playerManagementService = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class));
+        $playerManagementService = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class));
         $access = $this->createMock(GameAccessServiceInterface::class);
         $access->method('assertAdmin')->willReturn(new User());
         $openLobbyService = new OpenLobbyService($gameRepository, $this->entityManager);
         $service = new RematchService(
             $playerManagementService,
-            $this->createMock(InvitationServiceInterface::class),
+            self::createStub(InvitationServiceInterface::class),
             $this->entityManager,
-            $this->createMock(UrlGeneratorInterface::class),
+            self::createStub(UrlGeneratorInterface::class),
             $openLobbyService,
             $gameRepository,
             $this->lockedGameTransaction($access),
@@ -630,7 +630,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $gameRepository = new GameRepository($this->registry());
         $service = new GuestPlayerService(
             $this->gamePlayersRepository,
-            new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, $this->createStub(UserRepositoryInterface::class)),
+            new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, self::createStub(UserRepositoryInterface::class)),
         );
 
         try {
@@ -653,7 +653,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         self::assertInstanceOf(Game::class, $this->entityManager->find(Game::class, $game));
         // The game starts after the reorder request loaded it.
         $this->other->update('game', ['status' => 'started'], ['game_id' => $game]);
-        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class));
+        $service = new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class));
 
         try {
             $service->updatePlayerPositions($game, [['playerId' => $bob, 'position' => 2], ['playerId' => $vanya, 'position' => 1]]);
@@ -747,12 +747,12 @@ final class ConcurrentSeatingTest extends KernelTestCase
     private function addGuest(int $gameId, string $name): array
     {
         /** @var EntityManagerInterface $testEntityManager */
-        $testEntityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $testEntityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->entityManager = new EntityManager($this->request, $testEntityManager->getConfiguration());
         $gamePlayersRepository = new GamePlayersRepository($this->registry());
         $service = new GuestPlayerService(
             $gamePlayersRepository,
-            new PlayerManagementService($gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), $this->createStub(UserRepositoryInterface::class)),
+            new PlayerManagementService($gamePlayersRepository, $this->entityManager, new GameRepository($this->registry()), self::createStub(UserRepositoryInterface::class)),
         );
 
         return $service->createGuestPlayer($gameId, $name);
