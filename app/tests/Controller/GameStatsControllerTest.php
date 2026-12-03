@@ -47,7 +47,6 @@ final class GameStatsControllerTest extends TestCase
                     'winnerRounds' => 3,
                 ],
             ]);
-        $gameRepo->expects($this->never())->method('findFinished');
         $gameRepo->method('countFinishedGames')->willReturn(1);
 
         $response = $this->controller->gamesOverview($gameRepo, 10, 0);

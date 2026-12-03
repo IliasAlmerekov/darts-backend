@@ -117,14 +117,6 @@ interface GameRepositoryInterface
     public function countFinishedGames(): int;
 
     /**
-     * @param int $limit
-     * @param int $offset
-     *
-     * @return Game[]
-     */
-    public function findFinished(int $limit, int $offset): array;
-
-    /**
      * The player's finished games, newest first by finishedAt, or by date when a game has no
      * finishedAt.
      *

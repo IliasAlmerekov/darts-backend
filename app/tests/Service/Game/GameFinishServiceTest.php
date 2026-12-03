@@ -227,6 +227,87 @@ final class GameFinishServiceTest extends TestCase
     /**
      * @throws ReflectionException
      */
+    public function testSummaryLoadsParticipantsOnceAndTakesTheWinnerFromThemWhenTheGameHasNone(): void
+    {
+        $game = new Game()->setStatus(GameStatus::Finished);
+        $this->setPrivateProperty($game, 'gameId', 55);
+        self::assertNull($game->getWinner());
+
+        $runnerUpUser = new User()->setUsername('runner-up');
+        $this->setPrivateProperty($runnerUpUser, 'id', 1);
+        $runnerUp = new GamePlayers()->setPlayer($runnerUpUser)->setDisplayNameSnapshot('Runner up')
+            ->setPosition(1)->setPlacement(2)->setIsWinner(false);
+
+        $championUser = new User()->setUsername('champion');
+        $this->setPrivateProperty($championUser, 'id', 2);
+        $champion = new GamePlayers()->setPlayer($championUser)->setDisplayNameSnapshot('Champion')
+            ->setPosition(2)->setPlacement(1)->setIsWinner(true);
+
+        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository->expects($this->once())
+            ->method('findByGameId')
+            ->with(55)
+            ->willReturn([$runnerUp, $champion]);
+
+        $playerStatisticsRepository = $this->createMock(PlayerStatisticsRepositoryInterface::class);
+        $playerStatisticsRepository->method('getParticipantTotalsForGames')
+            ->with([55])
+            ->willReturn([55 => [
+                1 => new ParticipantTotalsDto(turns: 7, dartsThrown: 21, totalScore: 280.0),
+                2 => new ParticipantTotalsDto(turns: 5, dartsThrown: 15, totalScore: 300.0),
+            ]]);
+        $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
+
+        $summary = $service->getGameSummary($game);
+
+        self::assertNotNull($summary->winner);
+        self::assertSame(2, $summary->winner->id);
+        self::assertSame('Champion', $summary->winner->username);
+        self::assertSame(5, $summary->winnerRoundsPlayed);
+        self::assertSame(60.0, $summary->winnerRoundAverage);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    public function testBuildFinishedPlayersListOrdersByPlacementWithEachPlayersTotals(): void
+    {
+        $game = new Game()->setStatus(GameStatus::Finished);
+        $this->setPrivateProperty($game, 'gameId', 56);
+
+        $runnerUpUser = new User()->setUsername('runner-up');
+        $this->setPrivateProperty($runnerUpUser, 'id', 1);
+        $runnerUp = new GamePlayers()->setPlayer($runnerUpUser)->setDisplayNameSnapshot('Runner up')
+            ->setPosition(1)->setPlacement(2);
+
+        $championUser = new User()->setUsername('champion');
+        $this->setPrivateProperty($championUser, 'id', 2);
+        $champion = new GamePlayers()->setPlayer($championUser)->setDisplayNameSnapshot('Champion')
+            ->setPosition(2)->setPlacement(1);
+
+        $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
+        $gamePlayersRepository->expects($this->once())
+            ->method('findByGameId')
+            ->with(56)
+            ->willReturn([$runnerUp, $champion]);
+
+        $playerStatisticsRepository = $this->createMock(PlayerStatisticsRepositoryInterface::class);
+        $playerStatisticsRepository->method('getParticipantTotalsForGames')
+            ->with([56])
+            ->willReturn([56 => [
+                2 => new ParticipantTotalsDto(turns: 4, dartsThrown: 12, totalScore: 240.0),
+            ]]);
+        $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
+
+        self::assertSame([
+            ['playerId' => 2, 'username' => 'Champion', 'position' => 2, 'placement' => 1, 'roundsPlayed' => 4, 'roundAverage' => 60.0],
+            ['playerId' => 1, 'username' => 'Runner up', 'position' => 1, 'placement' => 2, 'roundsPlayed' => 0, 'roundAverage' => 0.0],
+        ], $service->buildFinishedPlayersList(56));
+    }
+
+    /**
+     * @throws ReflectionException
+     */
     private function setPrivateProperty(object $object, string $property, mixed $value): void
     {
         $ref = new ReflectionProperty($object, $property);

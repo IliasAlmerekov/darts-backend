@@ -80,22 +80,6 @@ final class GameRepositoryTest extends KernelTestCase
         self::assertSame(2, $count);
     }
 
-    public function testFindFinishedRespectsLimitOffsetAndOrder(): void
-    {
-        $finishedOne = $this->createGame(GameStatus::Finished);
-        $finishedTwo = $this->createGame(GameStatus::Finished);
-        $this->createGame(GameStatus::Started);
-        $this->entityManager->flush();
-
-        $result = $this->repository->findFinished(limit: 1, offset: 0);
-        self::assertCount(1, $result);
-        self::assertSame($finishedTwo->getGameId(), $result[0]->getGameId());
-
-        $secondPage = $this->repository->findFinished(limit: 1, offset: 1);
-        self::assertCount(1, $secondPage);
-        self::assertSame($finishedOne->getGameId(), $secondPage[0]->getGameId());
-    }
-
     public function testFindFinishedOverviewReturnsAggregatedOverviewRows(): void
     {
         $finishedGame = $this->createGame(GameStatus::Finished, new \DateTimeImmutable('2026-03-09 00:00:00'));

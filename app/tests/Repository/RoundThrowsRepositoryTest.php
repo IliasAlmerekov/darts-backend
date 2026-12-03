@@ -50,31 +50,6 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         self::assertSame($latestA->getThrowId(), $foundForPlayer?->getThrowId());
     }
 
-    public function testFindByGameIdOrderedReturnsThrowsAcrossWholeGameInStableOrder(): void
-    {
-        $game = $this->createGame(GameStatus::Started);
-        $round1 = $this->createRound($game, 1, finished: true);
-        $round2 = $this->createRound($game, 2);
-
-        $playerA = $this->createUser('orderedA');
-        $playerB = $this->createUser('orderedB');
-
-        $throwA1 = $this->createThrow($game, $round1, $playerA, 1, 10, 10);
-        $throwB1 = $this->createThrow($game, $round1, $playerB, 1, 20, 20);
-        $throwA2 = $this->createThrow($game, $round2, $playerA, 1, 30, 40);
-        $throwB2 = $this->createThrow($game, $round2, $playerB, 2, 40, 60);
-        $this->em->flush();
-
-        $orderedThrows = $this->repo->findByGameIdOrdered($game->getGameId());
-
-        self::assertSame([
-            $throwA1->getThrowId(),
-            $throwB1->getThrowId(),
-            $throwA2->getThrowId(),
-            $throwB2->getThrowId(),
-        ], array_map(static fn (RoundThrows $throw): ?int => $throw->getThrowId(), $orderedThrows));
-    }
-
     public function testFindCurrentRoundStateSnapshotReturnsAggregatedPerPlayerState(): void
     {
         $game = $this->createGame(GameStatus::Started);
@@ -273,47 +248,6 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
             static fn (array $row): array => [$row['playerId'], $row['roundNumber'], $row['throwNumber'], $row['isBust']],
             $rows,
         ));
-    }
-
-    public function testGetRoundAveragesForGameAveragesEachPlayersThrowsPerRound(): void
-    {
-        $game = $this->createGame(GameStatus::Started);
-        $round1 = $this->createRound($game, 1, finished: true);
-        $round2 = $this->createRound($game, 2, finished: true);
-
-        $player1 = $this->createUser('u1');
-        $player2 = $this->createUser('u2');
-
-        // Player 1: round 1 -> 10, 20 (two darts); round 2 -> a bust dart, then 5
-        $this->createThrow($game, $round1, $player1, 1, 10, 10);
-        $this->createThrow($game, $round1, $player1, 2, 20, 30);
-        $this->createThrow($game, $round2, $player1, 1, 50, 30, isBust: true);
-        $this->createThrow($game, $round2, $player1, 2, 5, 35);
-
-        // Player 2: round 1 -> 30; round 2 -> 40
-        $this->createThrow($game, $round1, $player2, 1, 30, 30);
-        $this->createThrow($game, $round2, $player2, 1, 40, 70);
-        $this->em->flush();
-
-        $averages = $this->repo->getRoundAveragesForGame($game->getGameId());
-
-        $averages = array_map(
-            static fn (array $row): array => [
-                'playerId' => (int) $row['playerId'],
-                'roundNumber' => (int) $row['roundNumber'],
-                'average' => (float) $row['average'],
-            ],
-            $averages
-        );
-
-        usort($averages, static fn (array $a, array $b): int => [$a['roundNumber'], $a['playerId']] <=> [$b['roundNumber'], $b['playerId']]);
-
-        self::assertSame([
-            ['playerId' => $player1->getId(), 'roundNumber' => 1, 'average' => 15.0],
-            ['playerId' => $player2->getId(), 'roundNumber' => 1, 'average' => 30.0],
-            ['playerId' => $player1->getId(), 'roundNumber' => 2, 'average' => 27.5],
-            ['playerId' => $player2->getId(), 'roundNumber' => 2, 'average' => 40.0],
-        ], $averages);
     }
 
     private function createGame(GameStatus $status): Game

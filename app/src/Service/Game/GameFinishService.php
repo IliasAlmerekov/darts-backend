@@ -117,8 +117,25 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     #[\Override]
     public function buildFinishedPlayersList(int $gameId): array
     {
+        return $this->finishedPlayersOf($gameId, $this->gamePlayersRepository->findByGameId($gameId));
+    }
+
+    /**
+     * @param int                $gameId
+     * @param array<GamePlayers> $players
+     *
+     * @return list<array{
+     *     playerId:int|null,
+     *     username:string|null,
+     *     position:int|null,
+     *     placement:int|null,
+     *     roundsPlayed:int,
+     *     roundAverage:float
+     * }>
+     */
+    private function finishedPlayersOf(int $gameId, array $players): array
+    {
         $totals = $this->playerStatisticsRepository->getParticipantTotalsForGames([$gameId])[$gameId] ?? [];
-        $players = $this->gamePlayersRepository->findByGameId($gameId);
         usort($players, ParticipantResult::compareByPlacement(...));
         $result = [];
         foreach ($players as $player) {
@@ -146,8 +163,9 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     private function buildGameSummary(Game $game): GameSummaryResponseDto
     {
         $gameId = (int) $game->getGameId();
-        $finishedPlayers = $this->buildFinishedPlayersList($gameId);
-        $winner = $this->resolveWinner($game, $gameId);
+        $players = $this->gamePlayersRepository->findByGameId($gameId);
+        $finishedPlayers = $this->finishedPlayersOf($gameId, $players);
+        $winner = $this->resolveWinner($game, $players);
         $winnerId = $winner?->getId();
         $winnerRounds = 0;
         $winnerAverage = 0.0;
@@ -176,19 +194,18 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     }
 
     /**
-     * @param Game $game
-     * @param int  $gameId
+     * @param Game               $game
+     * @param array<GamePlayers> $players
      *
      * @return \App\Entity\User|null
      */
-    private function resolveWinner(Game $game, int $gameId): ?\App\Entity\User
+    private function resolveWinner(Game $game, array $players): ?\App\Entity\User
     {
         $winner = $game->getWinner();
         if (null !== $winner) {
             return $winner;
         }
 
-        $players = $this->gamePlayersRepository->findByGameId($gameId);
         foreach ($players as $player) {
             if (true === $player->isWinner()) {
                 return $player->getPlayer();

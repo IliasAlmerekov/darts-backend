@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\Round;
 use App\Entity\RoundThrows;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ParameterType;
@@ -76,31 +75,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->setParameter('playerId', $playerId)
             ->getQuery()
             ->getOneOrNullResult();
-    }
-
-    /**
-     * @param int $gameId
-     *
-     * @return list<RoundThrows>
-     */
-    #[\Override]
-    public function findByGameIdOrdered(int $gameId): array
-    {
-        /** @var list<RoundThrows> $throws */
-        $throws = $this->createQueryBuilder('rt')
-            ->addSelect('r', 'u')
-            ->innerJoin('rt.round', 'r')
-            ->innerJoin('rt.player', 'u')
-            ->andWhere('rt.game = :gameId')
-            ->setParameter('gameId', $gameId)
-            ->orderBy('r.roundNumber', 'ASC')
-            ->addOrderBy('u.id', 'ASC')
-            ->addOrderBy('rt.throwNumber', 'ASC')
-            ->addOrderBy('rt.throwId', 'ASC')
-            ->getQuery()
-            ->getResult();
-
-        return $throws;
     }
 
     /**
@@ -207,31 +181,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->getArrayResult();
 
         return $this->normalizeGameStateThrowRows($rows);
-    }
-
-    /**
-     * Returns average throw value per round for each player in a game.
-     *
-     * @param int $gameId
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    #[\Override]
-    public function getRoundAveragesForGame(int $gameId): array
-    {
-        return $this->createQueryBuilder('rt')
-            ->select(
-                'IDENTITY(rt.player) AS playerId',
-                'r.roundNumber AS roundNumber',
-                'AVG(rt.value) AS average'
-            )
-            ->innerJoin('rt.round', 'r')
-            ->andWhere('IDENTITY(rt.game) = :gameId')
-            ->setParameter('gameId', $gameId)
-            ->groupBy('playerId', 'r.roundNumber')
-            ->orderBy('r.roundNumber', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
     }
 
     /**

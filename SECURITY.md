@@ -33,8 +33,8 @@ rule below gives the severity of a break. P0 is Critical, P1 is High, and P2 is 
   such an action and stays reportable.
 - Values in `app/.env.local` and other `*.local` env files. Git ignores them, and they
   never ship.
-- Local development defaults in `app/.env`, such as the empty `APP_SECRET` and the SQLite
-  `DATABASE_URL`.
+- Local development defaults in `app/.env`, such as the empty `APP_SECRET` and the MySQL
+  `DATABASE_URL` with the placeholder credentials `app_user:CHANGE_ME`.
 - The two `GET` routes that write, listed under `### CSRF and CORS`, unless a diff widens
   what they write.
 - Swagger UI and `/api/doc.json` in the dev environment.
