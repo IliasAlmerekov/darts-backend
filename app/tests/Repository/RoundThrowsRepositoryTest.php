@@ -213,6 +213,50 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         ], $rows);
     }
 
+    public function testFindRoundHistoryForGameHydratesTheThrowFlagsAsBooleans(): void
+    {
+        $game = $this->createGame(GameStatus::Started);
+        $round = $this->createRound($game, 1);
+        $player = $this->createUser('history-flags');
+
+        $this->createThrow($game, $round, $player, 1, 20, 261)->setIsDouble(true);
+        $this->createThrow($game, $round, $player, 2, 19, 204)->setIsTriple(true);
+        $this->createThrow($game, $round, $player, 3, 60, 204, isBust: true);
+        $this->em->flush();
+
+        $rows = $this->repo->findRoundHistoryForGame((int) $game->getGameId());
+
+        self::assertSame([
+            [
+                'playerId' => $player->getId(),
+                'roundNumber' => 1,
+                'throwNumber' => 1,
+                'value' => 20,
+                'isDouble' => true,
+                'isTriple' => false,
+                'isBust' => false,
+            ],
+            [
+                'playerId' => $player->getId(),
+                'roundNumber' => 1,
+                'throwNumber' => 2,
+                'value' => 19,
+                'isDouble' => false,
+                'isTriple' => true,
+                'isBust' => false,
+            ],
+            [
+                'playerId' => $player->getId(),
+                'roundNumber' => 1,
+                'throwNumber' => 3,
+                'value' => 60,
+                'isDouble' => false,
+                'isTriple' => false,
+                'isBust' => true,
+            ],
+        ], $rows);
+    }
+
     public function testFindRoundAndLatestThrowsForGameSkipsEarlierRoundsButKeepsEachPlayersLatestThrow(): void
     {
         $game = $this->createGame(GameStatus::Started);

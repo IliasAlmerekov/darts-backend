@@ -156,6 +156,9 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     #[Override]
     public function findGameStatePlayersByGameId(int $gameId): array
     {
+        // Array hydration converts the seat and user fields through their DBAL types (int and
+        // bool); MySQL returns the COALESCE name as a string.
+        /** @var array<int, array{playerId:int,name:string,position:int|null,placement:int|null,score:int|null,isGuest:bool}> $rows */
         $rows = $this->createSeatsQueryBuilder($gameId)
             ->select(
                 'player.id AS playerId',
@@ -169,14 +172,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
             ->getQuery()
             ->getArrayResult();
 
-        return array_map(static fn (array $row): array => [
-            'playerId' => (int) $row['playerId'],
-            'name' => (string) $row['name'],
-            'position' => isset($row['position']) ? (int) $row['position'] : null,
-            'placement' => isset($row['placement']) ? (int) $row['placement'] : null,
-            'score' => isset($row['score']) ? (int) $row['score'] : null,
-            'isGuest' => isset($row['isGuest']) && (bool) $row['isGuest'],
-        ], $rows);
+        return $rows;
     }
 
     /**
