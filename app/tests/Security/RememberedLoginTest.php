@@ -12,11 +12,13 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\SecurityBundle\DataCollector\SecurityDataCollector;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\VarDumper\Cloner\Data;
 
 /**
  * A player stays logged in for 7 days after the last visit through a remember-me cookie
@@ -154,6 +156,7 @@ final class RememberedLoginTest extends WebTestCase
         $client->enableProfiler();
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertTrue($this->isAuthenticated($client));
+        self::assertSame(1, $this->authenticatorLogins($client));
         self::assertSame(1, $this->tokenLookups($client));
         self::assertEqualsWithDelta(time(), $this->lastUsedTimestamp(), 60);
 
@@ -162,6 +165,7 @@ final class RememberedLoginTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/login/success');
 
         self::assertTrue($this->isAuthenticated($client));
+        self::assertSame(0, $this->authenticatorLogins($client));
         self::assertEqualsWithDelta(time(), $this->lastUsedTimestamp(), 60);
         $cookie = $this->rememberCookie($client);
         self::assertNotNull($cookie);
@@ -296,6 +300,32 @@ final class RememberedLoginTest extends WebTestCase
         $lastUsed = self::getContainer()->get(Connection::class)->fetchOne('SELECT lastUsed FROM rememberme_token');
 
         return (int) strtotime($lastUsed.' UTC');
+    }
+
+    /**
+     * Counts the firewall authenticators that logged the user in during the last request. A
+     * request that the session authenticates runs none; a remember-me restore runs one.
+     */
+    private function authenticatorLogins(KernelBrowser $client): int
+    {
+        $profile = $client->getProfile();
+        self::assertInstanceOf(Profile::class, $profile);
+        $securityCollector = $profile->getCollector('security');
+        self::assertInstanceOf(SecurityDataCollector::class, $securityCollector);
+        $authenticators = $securityCollector->getAuthenticators();
+        if ($authenticators instanceof Data) {
+            $authenticators = $authenticators->getValue(true);
+        }
+        self::assertIsArray($authenticators);
+        $logins = 0;
+        foreach ($authenticators as $authenticator) {
+            self::assertIsArray($authenticator);
+            if (true === ($authenticator['authenticated'] ?? null)) {
+                ++$logins;
+            }
+        }
+
+        return $logins;
     }
 
     /**
