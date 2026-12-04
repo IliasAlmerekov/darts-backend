@@ -68,7 +68,9 @@ final readonly class RememberedLoginRefreshSubscriber implements EventSubscriber
                 $this->rememberMeHandler->consumeRememberMeCookie($details);
             }
         } catch (AuthenticationException $exception) {
-            // A stale or foreign cookie must not fail a request the session already authenticated.
+            // A stale or malformed cookie must not fail a request the session already authenticated;
+            // clearing it stops subsequent requests from repeating the rejection and warning.
+            $this->rememberMeHandler->clearRememberMeCookie();
             $this->logger->warning('Skipped remember-me refresh for rejected cookie.', [
                 'exception' => $exception::class,
             ]);

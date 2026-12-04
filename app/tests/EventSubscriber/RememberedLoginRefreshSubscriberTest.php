@@ -58,13 +58,14 @@ final class RememberedLoginRefreshSubscriberTest extends TestCase
         $this->dispatch(new NullToken(), $handler, 'player@test.dev');
     }
 
-    public function testRejectedCookieIsLoggedAtWarningWithoutFailing(): void
+    public function testRejectedCookieIsClearedAndLoggedAtWarningWithoutFailing(): void
     {
         $player = $this->user('player', ['ROLE_PLAYER']);
         $handler = $this->createMock(RememberMeHandlerInterface::class);
         $handler->expects(self::once())
             ->method('consumeRememberMeCookie')
             ->willThrowException(new AuthenticationException('stale'));
+        $handler->expects(self::once())->method('clearRememberMeCookie');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())
             ->method('warning')
