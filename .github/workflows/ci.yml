@@ -50,6 +50,8 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -75,6 +77,11 @@ jobs:
       - run: composer dead-code
       # Complexity and mess-detection rules over app/src, see app/phpmd.xml.
       - run: composer phpmd
+      # AI-debt, duplication, and swallowed-exception checks over app/src, see app/sloppy.php.
+      - run: composer sloppy
+      # Diff-only rules (SL502 PHPStan baseline growth, SL503 weakened tests) against the PR base.
+      - if: github.event_name == 'pull_request'
+        run: php vendor/bin/sloppy diff "origin/${{ github.base_ref }}" --merge-base --no-interaction
 
   architecture:
     name: Deptrac and PHPArkitect

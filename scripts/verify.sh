@@ -43,6 +43,9 @@ x composer dead-code
 step phpmd
 x composer phpmd
 
+step sloppy
+x composer sloppy
+
 step architecture
 x php vendor/bin/deptrac analyse --no-progress
 x php vendor/bin/phparkitect check

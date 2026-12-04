@@ -177,6 +177,8 @@ test:coding-standard:
 test:static-analysis:
   image: ${HARBOR_REGISTRY}/library/php:${PHP_VERSION}-dev
   stage: test
+  variables:
+    GIT_DEPTH: 0
   #  allow_failure: true
   script:
     - cd app
@@ -187,6 +189,8 @@ test:static-analysis:
     - composer rector
     - composer dead-code
     - composer phpmd
+    - composer sloppy
+    - if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then php vendor/bin/sloppy diff "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --no-interaction; fi
   needs:
     - job: build:php
       artifacts: true
