@@ -17,6 +17,12 @@ framework:
             policy: fixed_window
             limit: 20
             interval: '1 hour'
+        # Every POST /api/client-logs that reaches the controller counts, before its body is
+        # read. Above the limit the entry is dropped and the answer is still 204 (#346).
+        client_log:
+            policy: sliding_window
+            limit: !php/const App\Controller\ClientLogController::RATE_LIMIT_PER_MINUTE
+            interval: '1 minute'
 
     # A request body with a key its DTO does not declare answers 422 UNKNOWN_FIELD (#90).
     # Both keys are needed: without collect_extra_attributes_errors the serializer throws a

@@ -15,7 +15,8 @@ the `main` part through an advisory.
 
 Review every diff as an attacker would. Three attackers matter:
 
-- an anonymous client on the internet, who reaches only the public routes;
+- an anonymous client on the internet, who reaches only the public routes, including
+  `POST /api/client-logs`, which writes log lines but never the database (ADR 0011);
 - a logged-in player (`ROLE_PLAYER`), who must see only their own profile and current game
   and must never reach a game, room, or statistics endpoint (ADR 0001). The one exception
   is another registered player's Public profile, read-only through

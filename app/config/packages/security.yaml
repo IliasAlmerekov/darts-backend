@@ -63,6 +63,8 @@ security:
         - { path: ^/api/health$, roles: PUBLIC_ACCESS }
         - { path: ^/api/ready$, roles: PUBLIC_ACCESS }
         - { path: ^/api/logout$, roles: PUBLIC_ACCESS }
+        # Frontend warn and error logs, also before login and from player phones (docs/adr/0011).
+        - { path: ^/api/client-logs$, roles: PUBLIC_ACCESS }
         - { path: ^/api/invite/join/[^/]+$, roles: PUBLIC_ACCESS }
         - { path: ^/api/player/current-game$, roles: ROLE_PLAYER }
         - { path: ^/api/player/games/\d+/seat$, roles: ROLE_PLAYER }

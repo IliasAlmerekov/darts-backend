@@ -77,6 +77,24 @@ final class OpenApiDocumentTest extends WebTestCase
         }
     }
 
+    public function testClientLogsDocumentsPlainTextBodyAndOnlyTheNoContentAnswer(): void
+    {
+        $operation = $this->valueAt($this->document(), 'paths', '/api/client-logs', 'post');
+        foreach (['application/json', 'text/plain'] as $mediaType) {
+            self::assertSame('#/components/schemas/ClientLogEntryRequest', $this->valueAt($operation, 'requestBody', 'content', $mediaType, 'schema', '$ref'));
+        }
+        $responses = $this->valueAt($operation, 'responses');
+        self::assertIsArray($responses);
+        self::assertSame([204], array_keys($responses));
+        $noContent = $this->valueAt($responses, '204');
+        self::assertIsArray($noContent);
+        self::assertArrayNotHasKey('content', $noContent);
+        self::assertIsString($noContent['description'] ?? null);
+        self::assertStringContainsString('`CROSS_ORIGIN_REQUEST`', $noContent['description']);
+        self::assertSame([], $this->valueAt($operation, 'security'));
+        self::assertSame(['level', 'event', 'occurredAt'], $this->valueAt($this->document(), 'components', 'schemas', 'ClientLogEntryRequest', 'required'));
+    }
+
     public function testRematchAndInvitationDocumentTheSharedNotFoundBody(): void
     {
         $paths = $this->document()['paths'];
@@ -702,6 +720,20 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertCount(2, $branches);
         self::assertTrue($branches[1]['nullable'] ?? null);
         self::assertSame([null], $branches[1]['enum'] ?? null);
+    }
+
+    /**
+     * Follows $keys into nested arrays, failing when a level is missing or not an array.
+     */
+    private function valueAt(mixed $data, string ...$keys): mixed
+    {
+        foreach ($keys as $key) {
+            self::assertIsArray($data);
+            self::assertArrayHasKey($key, $data);
+            $data = $data[$key];
+        }
+
+        return $data;
     }
 
     /**
