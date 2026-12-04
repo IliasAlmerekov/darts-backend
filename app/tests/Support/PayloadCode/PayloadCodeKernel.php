@@ -76,5 +76,10 @@ final class PayloadCodeKernel extends BaseKernel
             ->controller(FirewallOnlyController::class)
             ->methods(['POST'])
             ->format('json');
+        $routes->add('test_access_control_anchor_probe', '/api/{anchorPath}/extra')
+            ->controller(FirewallOnlyController::class)
+            ->requirements(['anchorPath' => '.+'])
+            ->methods(['GET'])
+            ->format('json');
     }
 }

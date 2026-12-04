@@ -7,7 +7,6 @@ namespace App\EventSubscriber;
 use App\Http\ApiRequest;
 use App\Http\Attribute\ApiResponse;
 use Override;
-use ReflectionException;
 use ReflectionMethod;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -93,11 +92,7 @@ final readonly class ApiViewSubscriber implements EventSubscriberInterface
             return null;
         }
 
-        try {
-            $reflection = new ReflectionMethod($class, $method);
-        } catch (ReflectionException) {
-            return null;
-        }
+        $reflection = new ReflectionMethod($class, $method);
 
         $attributes = $reflection->getAttributes(ApiResponse::class);
         if ([] === $attributes) {

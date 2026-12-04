@@ -30,7 +30,7 @@ services:
         arguments:
             $cookieName: REMEMBERME
             $lifetime: "%app.remembered_login.lifetime%"
-    App\Security\RememberedLoginTokenPurger:
+    App\Service\Security\RememberedLoginTokenPurger:
         arguments:
             $lifetime: "%app.remembered_login.lifetime%"
     App\EventSubscriber\RememberedLoginRefreshSubscriber:

@@ -6,9 +6,9 @@ namespace App\Command;
 
 use App\Entity\User;
 use App\Repository\UserRepositoryInterface;
+use App\Service\Security\AdminAccountCreatorInterface;
 use Closure;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -17,7 +17,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
@@ -33,7 +32,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[AsCommand(name: 'app:create-admin', description: 'Create the first administrator interactively.')]
 final class CreateAdminCommand extends Command
 {
-    private const string ADMIN_ROLE = 'ROLE_ADMIN';
     private const int MIN_PASSWORD_LENGTH = 12;
     private const int MAX_PASSWORD_LENGTH = 4096;
 
@@ -45,8 +43,7 @@ final class CreateAdminCommand extends Command
      */
     public function __construct(
         private readonly UserRepositoryInterface $users,
-        private readonly EntityManagerInterface $entityManager,
-        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly AdminAccountCreatorInterface $adminCreator,
         private readonly ValidatorInterface $validator,
         ?Closure $stdinIsTerminal = null,
     ) {
@@ -70,7 +67,7 @@ final class CreateAdminCommand extends Command
             return Command::INVALID;
         }
 
-        if ($this->users->hasUserWithRole(self::ADMIN_ROLE)) {
+        if ($this->users->hasUserWithRole(AdminAccountCreatorInterface::ADMIN_ROLE)) {
             $io->error('An administrator already exists. No account was created.');
 
             return Command::FAILURE;
@@ -96,15 +93,8 @@ final class CreateAdminCommand extends Command
             return Command::FAILURE;
         }
 
-        $user = new User()
-            ->setEmail($email)
-            ->setUsername($username)
-            ->setRoles([self::ADMIN_ROLE]);
-        $user->setPassword($this->passwordHasher->hashPassword($user, $password));
-
         try {
-            $this->entityManager->persist($user);
-            $this->entityManager->flush();
+            $this->adminCreator->create($email, $username, $password);
         } catch (UniqueConstraintViolationException) {
             $io->error('That email or username is already in use. No account was created.');
 

@@ -10,6 +10,7 @@ use App\Dto\InvitationResponseDto;
 use App\Entity\Game;
 use App\Entity\Invitation;
 use App\Exception\Game\GameNotFoundException;
+use App\Service\Health\DatabaseReadinessProbeInterface;
 use App\Service\Invitation\InvitationServiceInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
@@ -40,7 +41,7 @@ final class InvitationControllerTest extends TestCase
 
     public function testHealthReturnsReadyPayload(): void
     {
-        $controller = new HealthController($this->logger);
+        $controller = new HealthController($this->logger, self::createStub(DatabaseReadinessProbeInterface::class));
         $controller->setContainer($this->container);
         $response = $controller->health();
 

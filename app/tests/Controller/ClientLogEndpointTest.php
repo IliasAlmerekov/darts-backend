@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use JsonException;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -228,6 +229,23 @@ final class ClientLogEndpointTest extends WebTestCase
         $records = $this->records();
         self::assertCount(1, $records);
         self::assertSame(['request' => ['Authorization' => '[REDACTED]', 'url' => '/api/games']], $records[0]->context['context']);
+    }
+
+    public function testMalformedBodyLeavesOnlyADebugLineOnTheAppChannel(): void
+    {
+        $appHandler = new TestHandler();
+        self::getContainer()->get('monolog.logger')->pushHandler($appHandler);
+
+        $this->post('{"level":', self::SAME_ORIGIN);
+
+        self::assertSame([], $this->records());
+        $dropped = array_values(array_filter(
+            $appHandler->getRecords(),
+            static fn (LogRecord $record): bool => 'Dropped a malformed client log entry.' === $record->message,
+        ));
+        self::assertCount(1, $dropped);
+        self::assertSame(Level::Debug, $dropped[0]->level);
+        self::assertSame(JsonException::class, $dropped[0]->context['exception']);
     }
 
     #[DataProvider('droppedBodyProvider')]

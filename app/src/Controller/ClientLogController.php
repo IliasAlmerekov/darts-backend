@@ -10,6 +10,7 @@ use JsonException;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +44,7 @@ final class ClientLogController extends AbstractController
         private readonly DenormalizerInterface $denormalizer,
         private readonly ValidatorInterface $validator,
         private readonly ClientLogServiceInterface $clientLogs,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -106,7 +108,12 @@ final class ClientLogController extends AbstractController
             }
             // A newer frontend may send fields this backend does not know yet; its entry still counts.
             $entry = $this->denormalizer->denormalize($data, ClientLogEntryRequest::class, null, [AbstractNormalizer::ALLOW_EXTRA_ATTRIBUTES => true]);
-        } catch (JsonException|SerializerException) {
+        } catch (JsonException|SerializerException $exception) {
+            // A malformed entry is dropped and still answers 204 (#346). Debug level only: prod
+            // writes it only when the same request also logs an error, so an anonymous client
+            // cannot fill stderr with parse failures. Only the class, as the message may quote the body.
+            $this->logger->debug('Dropped a malformed client log entry.', ['exception' => $exception::class]);
+
             return null;
         }
 

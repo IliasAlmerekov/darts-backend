@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Security\RememberedLoginPolicy;
-use App\Security\RememberedLoginTokenPurger;
+use App\Service\Security\RememberedLoginTokenPurgerInterface;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
@@ -19,7 +19,7 @@ final readonly class RememberedLoginSubscriber implements EventSubscriberInterfa
 {
     public function __construct(
         private RememberedLoginPolicy $policy,
-        private RememberedLoginTokenPurger $purger,
+        private RememberedLoginTokenPurgerInterface $purger,
     ) {
     }
 

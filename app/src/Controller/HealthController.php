@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Exception\Health\DatabaseUnavailableException;
-use Doctrine\DBAL\Connection;
+use App\Service\Health\DatabaseReadinessProbeInterface;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Psr\Log\LoggerInterface;
@@ -19,8 +19,10 @@ use Throwable;
 #[OA\Tag(name: 'Invitations')]
 final class HealthController extends AbstractController
 {
-    public function __construct(private readonly LoggerInterface $logger)
-    {
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly DatabaseReadinessProbeInterface $readinessProbe,
+    ) {
     }
 
     /**
@@ -68,10 +70,10 @@ final class HealthController extends AbstractController
     #[OA\Response(response: Response::HTTP_SERVICE_UNAVAILABLE, description: 'Die Datenbankprüfung ist fehlgeschlagen (`DATABASE_UNAVAILABLE`), ohne Fehlerdetails.', content: new OA\JsonContent(ref: '#/components/schemas/ApiError'))]
     #[Security(name: null)]
     #[Route('/api/ready', name: 'api_ready', methods: ['GET'], format: 'json')]
-    public function ready(Connection $connection): JsonResponse
+    public function ready(): JsonResponse
     {
         try {
-            $connection->fetchOne('SELECT 1');
+            $this->readinessProbe->assertReady();
         } catch (Throwable $exception) {
             // Only the log gets the cause: its text can carry the DSN or host.
             $this->logger->error('Readiness check failed: database unavailable.', ['exception' => $exception]);
