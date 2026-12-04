@@ -229,9 +229,6 @@ final class ApiAccessMatrixTest extends WebTestCase
         $nonApiRoutes = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
             $path = $route->getPath();
-            if (str_starts_with($name, '_')) {
-                continue;
-            }
             if (!str_starts_with($path, '/api/')) {
                 $nonApiRoutes[] = sprintf('%s (%s)', $name, $path);
                 continue;
