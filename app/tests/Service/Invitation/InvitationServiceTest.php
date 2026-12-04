@@ -178,7 +178,15 @@ final class InvitationServiceTest extends TestCase
         $this->service->joinInvitedGame(50, new User());
     }
 
-    public function testGetInvitationPayloadReturnsEmptyUsersWhenNoPlayers(): void
+    public function testGetUsersForGameReturnsEmptyWhenNoGameId(): void
+    {
+        $this->gamePlayersRepository->expects(self::never())->method('findByGameId');
+        $this->expectException(GameNotFoundException::class);
+
+        $this->service->getInvitationPayload(new Game());
+    }
+
+    public function testGetUsersForGameReturnsEmptyWhenNoPlayers(): void
     {
         $game = new Game()->setGameId(55);
         $invitation = new Invitation()->setUuid('uuid-55')->setGame($game);
