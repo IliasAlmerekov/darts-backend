@@ -24,7 +24,9 @@
         <exclude name="StaticAccess"/>
         <!-- Response DTO constructors legitimately carry boolean fields. -->
         <exclude name="BooleanArgumentFlag"/>
-        <!-- Owned by PHPStan max; PHPMD flags static property array access like Response::$statusTexts[$code]. -->
+        <!-- Mutually-exclusive two-way branches (e.g. bucketing or contrasting service calls) read clearer with else. -->
+        <exclude name="ElseExpression"/>
+        <!-- Owned by PHPStan max (variable.undefined); PHPMD falsely flags static property array access like Response::$statusTexts[$code]. -->
         <exclude name="UndefinedVariable"/>
     </rule>
 

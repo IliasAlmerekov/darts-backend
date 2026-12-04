@@ -42,8 +42,7 @@ final readonly class SseStreamService implements SseStreamServiceInterface
             $nextHeartbeatAt = 0.0;
             $closeAt = microtime(true) + $this->maxLifetimeSeconds;
             echo ": init\n\n";
-            @ob_flush();
-            @flush();
+            $this->flushOutput();
             while (!connection_aborted()) {
                 $now = microtime(true);
                 if ($now >= $closeAt) {
@@ -66,16 +65,14 @@ final readonly class SseStreamService implements SseStreamServiceInterface
                         echo 'id: '.$eventId."\n";
                         echo "event: players\n";
                         echo 'data: '.$payload."\n\n";
-                        @ob_flush();
-                        @flush();
+                        $this->flushOutput();
                     }
                     $nextPlayersPollAt = $now + self::PLAYERS_POLL_INTERVAL_SECONDS;
                 }
 
                 if ($now >= $nextHeartbeatAt) {
                     echo ": heartbeat\n\n";
-                    @ob_flush();
-                    @flush();
+                    $this->flushOutput();
                     $nextHeartbeatAt = $now + self::HEARTBEAT_INTERVAL_SECONDS;
                 }
 
@@ -88,5 +85,13 @@ final readonly class SseStreamService implements SseStreamServiceInterface
         $response->headers->set('X-Accel-Buffering', 'no');
 
         return $response;
+    }
+
+    private function flushOutput(): void
+    {
+        if (ob_get_level() > 0) {
+            ob_flush();
+        }
+        flush();
     }
 }

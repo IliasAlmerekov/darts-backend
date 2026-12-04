@@ -14,14 +14,25 @@ function connection_aborted(): bool
     return $calls > $falseLoops;
 }
 
+function ob_get_level(): int
+{
+    $level = $GLOBALS['__sse_ob_get_level'] ?? 1;
+
+    return is_int($level) ? $level : 1;
+}
+
 function ob_flush(): bool
 {
-    return true; // no-op for tests
+    $calls = $GLOBALS['__sse_ob_flush_calls'] ?? 0;
+    $GLOBALS['__sse_ob_flush_calls'] = (is_int($calls) ? $calls : 0) + 1;
+
+    return true;
 }
 
 function flush(): void
 {
-    // no-op for tests
+    $calls = $GLOBALS['__sse_flush_calls'] ?? 0;
+    $GLOBALS['__sse_flush_calls'] = (is_int($calls) ? $calls : 0) + 1;
 }
 
 function microtime(bool $asFloat = false): float|string
@@ -39,6 +50,9 @@ function usleep(int $microseconds): int
 {
     if (!isset($GLOBALS['__sse_usleep_calls']) || !is_array($GLOBALS['__sse_usleep_calls'])) {
         $GLOBALS['__sse_usleep_calls'] = [];
+        $GLOBALS['__sse_ob_get_level'] = 1;
+        $GLOBALS['__sse_ob_flush_calls'] = 0;
+        $GLOBALS['__sse_flush_calls'] = 0;
     }
 
     $GLOBALS['__sse_usleep_calls'][] = $microseconds;
@@ -73,6 +87,9 @@ final class SseStreamServiceTest extends TestCase
         $GLOBALS['__sse_microtime_start'] = 1000.0;
         $GLOBALS['__sse_microtime_step'] = 0.5;
         $GLOBALS['__sse_usleep_calls'] = [];
+        $GLOBALS['__sse_ob_get_level'] = 1;
+        $GLOBALS['__sse_ob_flush_calls'] = 0;
+        $GLOBALS['__sse_flush_calls'] = 0;
 
         $this->gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
         $this->gameRepository = self::createStub(GameRepositoryInterface::class);
@@ -155,6 +172,32 @@ final class SseStreamServiceTest extends TestCase
         $output = $this->runStream($this->service->createPlayerStream(7)->getCallback());
 
         self::assertStringNotContainsString('event:', $output);
+        self::assertSame(1, $GLOBALS['__sse_ob_flush_calls']);
+        self::assertSame(1, $GLOBALS['__sse_flush_calls']);
+    }
+
+    public function testStreamSkipsObFlushWhenNoOutputBufferIsActive(): void
+    {
+        $GLOBALS['__sse_ob_get_level'] = 0;
+        $this->gameRepository->method('findStatus')->willReturn(GameStatus::Finished);
+
+        $this->runStream($this->service->createPlayerStream(7)->getCallback());
+
+        self::assertSame(0, $GLOBALS['__sse_ob_flush_calls']);
+        self::assertSame(1, $GLOBALS['__sse_flush_calls']);
+    }
+
+    public function testStreamFlushesInitPlayersAndHeartbeatChunks(): void
+    {
+        $GLOBALS['__sse_connection_aborted_false_loops'] = 1;
+        $this->gameRepository->method('findStatus')->willReturn(GameStatus::Lobby);
+        $this->gamePlayersRepository->method('findPlayersWithUserInfo')
+            ->willReturn([['id' => 1, 'name' => 'u1', 'position' => 1]]);
+
+        $this->runStream($this->service->createPlayerStream(7)->getCallback());
+
+        self::assertSame(3, $GLOBALS['__sse_ob_flush_calls']);
+        self::assertSame(3, $GLOBALS['__sse_flush_calls']);
     }
 
     private function runStream(?callable $callback): string

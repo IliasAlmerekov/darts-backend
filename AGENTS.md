@@ -129,8 +129,11 @@ injected into controller actions. A class used only that way gets a `--skip-path
 
 `composer phpmd` runs PHPMD (`app/phpmd.xml`) over `app/src` for complexity and mess-detection
 rules (`codesize`, `design`, `cleancode`, `naming`, `controversial`, excluding rules already
-owned by PHPStan, Deptrac, PHPArkitect, or Symfony/PHP 8.4 idioms). Pre-existing violations live
-in `app/phpmd.baseline.xml`, which only shrinks.
+owned by PHPStan, Deptrac, PHPArkitect, or Symfony/PHP 8.4 idioms). Both the `<exclude>` list
+in `app/phpmd.xml` and the pre-existing violations in `app/phpmd.baseline.xml` only shrink:
+a new exclusion or baseline entry needs the user's OK and its reason in the commit. PHPMD keys
+baseline entries by rule, file, and optional method (not line or threshold), so a baselined
+method does not catch further metric growth.
 
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.

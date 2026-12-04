@@ -289,7 +289,7 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
                 throw new InvalidPlayerOrderException('Player order update must include all players in the game.');
             }
 
-            foreach ($playersById as $playerId => $_gamePlayer) {
+            foreach (array_keys($playersById) as $playerId) {
                 if (!isset($providedPlayerIds[$playerId])) {
                     throw new InvalidPlayerOrderException(sprintf('Missing player %d in positions payload.', $playerId));
                 }
