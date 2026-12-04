@@ -1767,6 +1767,60 @@ final class GameThrowServiceTest extends TestCase
     /**
      * @throws ReflectionException
      */
+    public function testUndoThrowWhoseRoundHasNoNumberLeavesTheRoundsAlone(): void
+    {
+        $game = new Game();
+        $this->setPrivateProperty($game, 'gameId', 41);
+        $game->setStartScore(301);
+        $game->setRound(3);
+        $game->setStatus(GameStatus::Started);
+
+        $playerUser = new User()->setUsername('Player1');
+        $this->setPrivateProperty($playerUser, 'id', 1);
+        $game->addGamePlayer(new GamePlayers()->setPlayer($playerUser)->setScore(241)->setIsWinner(false));
+
+        $finishedAt = new DateTimeImmutable('2026-12-03 10:00:00');
+        $roundWithoutNumber = new Round()->setGame($game)->setFinishedAt($finishedAt);
+        $lastThrow = new RoundThrows()
+            ->setGame($game)
+            ->setRound($roundWithoutNumber)
+            ->setPlayer($playerUser)
+            ->setThrowId(301)
+            ->setThrowNumber(1)
+            ->setValue(60)
+            ->setScore(241)
+            ->setTimestamp(new DateTime());
+
+        $gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
+        $roundRepository = $this->createMock(RoundRepositoryInterface::class);
+        $roundRepository->expects(self::never())->method('findOneBy');
+        $roundThrowsRepository = self::createStub(RoundThrowsRepositoryInterface::class);
+        $roundThrowsRepository->method('findEntityLatestForGame')->willReturn($lastThrow);
+
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->method('wrapInTransaction')
+            ->willReturnCallback(static fn (callable $callback): mixed => $callback());
+        $entityManager->expects(self::once())->method('remove')->with($lastThrow);
+
+        $service = new GameThrowService(
+            $gamePlayersRepository,
+            $roundRepository,
+            $roundThrowsRepository,
+            $entityManager,
+            $this->lockedGame($entityManager, $game),
+            new UndoThrowService($roundRepository, $roundThrowsRepository, $entityManager, self::createStub(FinishedGameTransitionInterface::class)),
+            new GameFinishService($gamePlayersRepository, self::createStub(PlayerStatisticsRepositoryInterface::class), $this->createAccessService(), self::createStub(LockedGameTransactionInterface::class)),
+        );
+
+        $this->undoThrow($service, $game);
+
+        self::assertSame(3, $game->getRound());
+        self::assertSame($finishedAt, $roundWithoutNumber->getFinishedAt());
+    }
+
+    /**
+     * @throws ReflectionException
+     */
     public function testRecordThrowFinishesGameAndNormalizesFinalPlacementsWithoutTouchingPositions(): void
     {
         $game = new Game();

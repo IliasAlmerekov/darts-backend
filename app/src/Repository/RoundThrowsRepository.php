@@ -112,6 +112,7 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
     #[Override]
     public function findRoundHistoryForGame(int $gameId): array
     {
+        /** @var array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $rows */
         $rows = $this->createGameStateThrowQueryBuilder()
             ->andWhere('rt.game = :gameId')
             ->setParameter('gameId', $gameId)
@@ -122,7 +123,7 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->getQuery()
             ->getArrayResult();
 
-        return $this->normalizeGameStateThrowRows($rows);
+        return $rows;
     }
 
     /**
@@ -140,6 +141,7 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->groupBy('latest.player')
             ->getDQL();
 
+        /** @var array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $rows */
         $rows = $this->createGameStateThrowQueryBuilder()
             ->andWhere('rt.game = :gameId')
             ->andWhere(sprintf('r.roundNumber = :roundNumber OR rt.throwId IN (%s)', $latestThrowIds))
@@ -152,9 +154,13 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->getQuery()
             ->getArrayResult();
 
-        return $this->normalizeGameStateThrowRows($rows);
+        return $rows;
     }
 
+    /**
+     * Array hydration converts the entity fields through their DBAL types (int and bool).
+     * IDENTITY() is hydrated as a string type, which passes pdo_mysql's native int through.
+     */
     private function createGameStateThrowQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('rt')
@@ -179,24 +185,6 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->setParameter('throwId', $throwId)
             ->orderBy('rt.throwId', 'DESC')
             ->setMaxResults(1);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $rows
-     *
-     * @return array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
-     */
-    private function normalizeGameStateThrowRows(array $rows): array
-    {
-        return array_map(static fn (array $row): array => [
-            'playerId' => (int) $row['playerId'],
-            'roundNumber' => (int) $row['roundNumber'],
-            'throwNumber' => (int) $row['throwNumber'],
-            'value' => (int) $row['value'],
-            'isDouble' => isset($row['isDouble']) && (bool) $row['isDouble'],
-            'isTriple' => isset($row['isTriple']) && (bool) $row['isTriple'],
-            'isBust' => isset($row['isBust']) && (bool) $row['isBust'],
-        ], $rows);
     }
 
     /**
