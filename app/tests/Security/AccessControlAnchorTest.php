@@ -39,6 +39,7 @@ final class AccessControlAnchorTest extends WebTestCase
         '^/api/register$' => ['/api/register'],
         '^/api/health$' => ['/api/health'],
         '^/api/ready$' => ['/api/ready'],
+        '^/api/client-logs$' => ['/api/client-logs'],
         '^/api/logout$' => ['/api/logout'],
         '^/api/invite/join/[^/]+$' => ['/api/invite/join/00000000-0000-4000-8000-000000000000'],
         '^/api/player/current-game$' => ['/api/player/current-game'],
