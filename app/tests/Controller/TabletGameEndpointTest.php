@@ -136,6 +136,7 @@ final class TabletGameEndpointTest extends WebTestCase
 
         $profile = $client->getProfile();
         self::assertNotFalse($profile);
+        self::assertNotNull($profile);
         /** @var DoctrineDataCollector $collector */
         $collector = $profile->getCollector('db');
         /** @var list<array{sql:string}> $queries */
@@ -193,8 +194,10 @@ final class TabletGameEndpointTest extends WebTestCase
 
         $body = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        /** @var array<string, mixed> $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     private function createUser(string $label, string $role): User

@@ -59,7 +59,7 @@ final class ViolationCodeTest extends TestCase
         $violations = Validation::createValidator()->validate($value, $constraint);
 
         self::assertCount(1, $violations);
-        self::assertSame($code, ViolationCode::of($violations[0]));
+        self::assertSame($code, ViolationCode::of($violations->get(0)));
     }
 
     public function testAValueTheSerializerCannotMapIsAnInvalidType(): void

@@ -6,10 +6,12 @@ namespace App\Service\Sse;
 
 function connection_aborted(): bool
 {
-    $calls = (int) ($GLOBALS['__sse_connection_aborted_calls'] ?? 0);
+    $rawCalls = $GLOBALS['__sse_connection_aborted_calls'] ?? 0;
+    $calls = is_int($rawCalls) ? $rawCalls : 0;
     ++$calls;
     $GLOBALS['__sse_connection_aborted_calls'] = $calls;
-    $falseLoops = (int) ($GLOBALS['__sse_connection_aborted_false_loops'] ?? 1);
+    $rawFalseLoops = $GLOBALS['__sse_connection_aborted_false_loops'] ?? 1;
+    $falseLoops = is_int($rawFalseLoops) ? $rawFalseLoops : 1;
 
     return $calls > $falseLoops;
 }
@@ -35,11 +37,17 @@ function flush(): void
     $GLOBALS['__sse_flush_calls'] = (is_int($calls) ? $calls : 0) + 1;
 }
 
+/**
+ * @return ($asFloat is true ? float : string)
+ */
 function microtime(bool $asFloat = false): float|string
 {
-    $tick = (int) ($GLOBALS['__sse_microtime_tick'] ?? 0);
-    $start = (float) ($GLOBALS['__sse_microtime_start'] ?? 1000.0);
-    $step = (float) ($GLOBALS['__sse_microtime_step'] ?? 0.05);
+    $rawTick = $GLOBALS['__sse_microtime_tick'] ?? 0;
+    $tick = is_int($rawTick) ? $rawTick : 0;
+    $rawStart = $GLOBALS['__sse_microtime_start'] ?? 1000.0;
+    $start = is_float($rawStart) || is_int($rawStart) ? (float) $rawStart : 1000.0;
+    $rawStep = $GLOBALS['__sse_microtime_step'] ?? 0.05;
+    $step = is_float($rawStep) || is_int($rawStep) ? (float) $rawStep : 0.05;
     $value = $start + ($tick * $step);
     $GLOBALS['__sse_microtime_tick'] = $tick + 1;
 
@@ -161,7 +169,9 @@ final class SseStreamServiceTest extends TestCase
         $this->runStream($service->createPlayerStream(7)->getCallback());
 
         self::assertEqualsWithDelta(1002.0, $this->lastClockReading(), 0.001);
-        self::assertCount(3, $GLOBALS['__sse_usleep_calls']);
+        $usleepCalls = $GLOBALS['__sse_usleep_calls'] ?? null;
+        self::assertIsArray($usleepCalls);
+        self::assertCount(3, $usleepCalls);
     }
 
     public function testStreamOnAGameOutsideTheLobbySendsNoEvent(): void
@@ -221,8 +231,13 @@ final class SseStreamServiceTest extends TestCase
 
     private function lastClockReading(): float
     {
-        $tick = (int) $GLOBALS['__sse_microtime_tick'];
+        $tick = $GLOBALS['__sse_microtime_tick'] ?? null;
+        $start = $GLOBALS['__sse_microtime_start'] ?? null;
+        $step = $GLOBALS['__sse_microtime_step'] ?? null;
+        self::assertIsInt($tick);
+        self::assertIsFloat($start);
+        self::assertIsFloat($step);
 
-        return (float) $GLOBALS['__sse_microtime_start'] + ($tick - 1) * (float) $GLOBALS['__sse_microtime_step'];
+        return $start + ($tick - 1) * $step;
     }
 }

@@ -17,7 +17,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Iterator;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
-use Monolog\Logger;
 use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -46,12 +45,12 @@ final class ApiContractEndpointTest extends WebTestCase
         self::getContainer()->set(InvitationServiceInterface::class, $service);
         $handler = new TestHandler();
         $logger = self::getContainer()->get('monolog.logger.request');
-        self::assertInstanceOf(Logger::class, $logger);
         $logger->pushHandler($handler);
         $client->request(Request::METHOD_POST, sprintf('/api/invite/create/%d', $gameId));
         self::assertResponseStatusCodeSame(500);
         $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => ($record->context['exception'] ?? null) instanceof ApiHttpException));
         self::assertCount(1, $records);
+        self::assertSame('request', $records[0]->channel);
         self::assertGreaterThanOrEqual(Level::Error->value, $records[0]->level->value);
     }
 
@@ -89,6 +88,7 @@ final class ApiContractEndpointTest extends WebTestCase
         self::assertSame(['success', 'gameId', 'invitationLink'], array_keys($body));
         self::assertTrue($body['success']);
         self::assertIsInt($body['gameId']);
+        self::assertIsString($body['invitationLink']);
         self::assertStringStartsWith('/api/invite/join/', $body['invitationLink']);
     }
 
@@ -168,28 +168,73 @@ final class ApiContractEndpointTest extends WebTestCase
         $tester->execute(['--format' => 'json']);
         $doc = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($doc);
+        $paths = $doc['paths'] ?? null;
+        self::assertIsArray($paths);
 
         foreach ([
             '/api/room/{id}/guest' => 'GuestPlayerResponseDto',
             '/api/room/{id}/positions' => 'SuccessResponseDto',
             '/api/invite/create/{id}' => 'InvitationResponseDto',
         ] as $path => $schema) {
+            $pathItem = $paths[$path] ?? null;
+            self::assertIsArray($pathItem);
+            $post = $pathItem['post'] ?? null;
+            self::assertIsArray($post);
+            $responses = $post['responses'] ?? null;
+            self::assertIsArray($responses);
+            $response200 = $responses['200'] ?? null;
+            self::assertIsArray($response200);
+            $content = $response200['content'] ?? null;
+            self::assertIsArray($content);
+            $jsonContent = $content['application/json'] ?? null;
+            self::assertIsArray($jsonContent);
+            $responseSchema = $jsonContent['schema'] ?? null;
+            self::assertIsArray($responseSchema);
+
             self::assertSame(
                 '#/components/schemas/'.$schema,
-                $doc['paths'][$path]['post']['responses']['200']['content']['application/json']['schema']['$ref'] ?? null,
+                $responseSchema['$ref'] ?? null,
                 $path,
             );
         }
 
-        $guest = $doc['components']['schemas']['GuestPlayerResponseDto'];
-        self::assertSame('#/components/schemas/GuestPlayerDto', $guest['properties']['player']['$ref']);
-        self::assertSame(['id', 'name', 'isGuest'], $doc['components']['schemas']['GuestPlayerDto']['required']);
+        $components = $doc['components'] ?? null;
+        self::assertIsArray($components);
+        $schemas = $components['schemas'] ?? null;
+        self::assertIsArray($schemas);
 
-        $invitation = $doc['components']['schemas']['InvitationResponseDto'];
-        self::assertSame(['success', 'gameId', 'invitationLink'], $invitation['required']);
-        self::assertArrayNotHasKey('nullable', $invitation['properties']['gameId']);
-        self::assertArrayNotHasKey('nullable', $invitation['properties']['invitationLink']);
-        self::assertTrue($invitation['properties']['users']['items']['properties']['username']['nullable']);
+        $guest = $schemas['GuestPlayerResponseDto'] ?? null;
+        self::assertIsArray($guest);
+        $guestProperties = $guest['properties'] ?? null;
+        self::assertIsArray($guestProperties);
+        $guestPlayerProp = $guestProperties['player'] ?? null;
+        self::assertIsArray($guestPlayerProp);
+        self::assertSame('#/components/schemas/GuestPlayerDto', $guestPlayerProp['$ref'] ?? null);
+
+        $guestDto = $schemas['GuestPlayerDto'] ?? null;
+        self::assertIsArray($guestDto);
+        self::assertSame(['id', 'name', 'isGuest'], $guestDto['required'] ?? null);
+
+        $invitation = $schemas['InvitationResponseDto'] ?? null;
+        self::assertIsArray($invitation);
+        self::assertSame(['success', 'gameId', 'invitationLink'], $invitation['required'] ?? null);
+        $invitationProperties = $invitation['properties'] ?? null;
+        self::assertIsArray($invitationProperties);
+        $gameIdProp = $invitationProperties['gameId'] ?? null;
+        self::assertIsArray($gameIdProp);
+        self::assertArrayNotHasKey('nullable', $gameIdProp);
+        $invitationLinkProp = $invitationProperties['invitationLink'] ?? null;
+        self::assertIsArray($invitationLinkProp);
+        self::assertArrayNotHasKey('nullable', $invitationLinkProp);
+        $usersProp = $invitationProperties['users'] ?? null;
+        self::assertIsArray($usersProp);
+        $usersItems = $usersProp['items'] ?? null;
+        self::assertIsArray($usersItems);
+        $usersItemProperties = $usersItems['properties'] ?? null;
+        self::assertIsArray($usersItemProperties);
+        $usernameProp = $usersItemProperties['username'] ?? null;
+        self::assertIsArray($usernameProp);
+        self::assertTrue($usernameProp['nullable'] ?? null);
     }
 
     #[DataProvider('finishedRoutes')]

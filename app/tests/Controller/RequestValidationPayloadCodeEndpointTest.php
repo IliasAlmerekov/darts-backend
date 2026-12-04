@@ -19,6 +19,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 final class RequestValidationPayloadCodeEndpointTest extends WebTestCase
 {
+    /**
+     * @param array<mixed> $options
+     */
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {

@@ -193,8 +193,10 @@ final class PlayerCurrentGameEndpointTest extends WebTestCase
         $body = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
         self::assertSame(['gameId', 'status'], array_keys($body));
+        /** @var array<string, mixed> $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     private function createUser(string $label, string $role): User

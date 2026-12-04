@@ -17,7 +17,6 @@ final class OutRuleMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = $container->get('doctrine.dbal.default_connection');
         $projectDir = $container->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $database = new ScratchDatabase($testConnection, 'out_rule_migration', $projectDir);
         $connection = $database->connect();
 
@@ -35,7 +34,12 @@ final class OutRuleMigrationTest extends KernelTestCase
 
             $database->migrate('DoctrineMigrations\Version20261026160250');
             self::assertSame([[0, 0], [1, 0], [0, 1], [1, 0]], array_map(
-                static fn (array $row): array => [(int) $row['double_out'], (int) $row['triple_out']],
+                static function (array $row): array {
+                    self::assertIsNumeric($row['double_out']);
+                    self::assertIsNumeric($row['triple_out']);
+
+                    return [(int) $row['double_out'], (int) $row['triple_out']];
+                },
                 $connection->fetchAllAssociative('SELECT double_out, triple_out FROM game ORDER BY game_id'),
             ));
         } finally {

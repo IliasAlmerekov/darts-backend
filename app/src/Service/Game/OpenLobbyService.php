@@ -48,7 +48,7 @@ final readonly class OpenLobbyService implements OpenLobbyServiceInterface
                 return new OpenLobby($game, true);
             } catch (UniqueConstraintViolationException) {
                 // A plain read inside a transaction would not see the other request's lobby.
-                $found = $this->reuse($this->gameRepository->findOpenLobbyForShare());
+                $found = $this->reuse($this->gameRepository->findOpenLobby(forShare: true));
                 if ($found instanceof OpenLobby) {
                     return $found;
                 }

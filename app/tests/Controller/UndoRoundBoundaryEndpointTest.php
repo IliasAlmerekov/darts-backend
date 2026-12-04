@@ -107,6 +107,7 @@ final class UndoRoundBoundaryEndpointTest extends WebTestCase
         );
         $finished = [];
         foreach ($rows as $row) {
+            self::assertIsNumeric($row['round_number']);
             $roundNumber = (int) $row['round_number'];
             self::assertArrayNotHasKey($roundNumber, $finished, sprintf('Round %d exists twice.', $roundNumber));
             $finished[$roundNumber] = null !== $row['finished_at'];

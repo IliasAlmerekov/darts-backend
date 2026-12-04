@@ -254,13 +254,18 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
     {
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        /** @var array<string, mixed> $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     private function storedStatus(int $gameId): string
     {
-        return (string) $this->entityManager->getConnection()->fetchOne('SELECT status FROM game WHERE game_id = ?', [$gameId]);
+        $status = $this->entityManager->getConnection()->fetchOne('SELECT status FROM game WHERE game_id = ?', [$gameId]);
+        self::assertIsString($status);
+
+        return $status;
     }
 
     /**
@@ -270,18 +275,27 @@ final class GameStatusTransitionsEndpointTest extends WebTestCase
     {
         $connection = $this->entityManager->getConnection();
         $finishedAt = $connection->fetchOne('SELECT finished_at FROM game WHERE game_id = ?', [$gameId]);
+        if (false === $finishedAt || null === $finishedAt) {
+            $finishedAtValue = null;
+        } else {
+            self::assertIsString($finishedAt);
+            $finishedAtValue = $finishedAt;
+        }
 
         return [
-            'finishedAt' => false === $finishedAt || null === $finishedAt ? null : (string) $finishedAt,
+            'finishedAt' => $finishedAtValue,
             'placements' => $connection->fetchFirstColumn('SELECT placement FROM game_players WHERE game_id = ? ORDER BY player_id', [$gameId]),
         ];
     }
 
     private function throwCount(int $gameId): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne(
+        $count = $this->entityManager->getConnection()->fetchOne(
             'SELECT COUNT(*) FROM round_throws rt JOIN `round` r ON r.round_id = rt.round_id WHERE r.game_id = ?',
             [$gameId],
         );
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 }

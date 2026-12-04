@@ -28,7 +28,7 @@ final class ApiDocExposureTest extends WebTestCase
     /**
      * Dev boots the functional kernel variant; every other environment boots the app kernel.
      *
-     * @param array<string, mixed> $options
+     * @param array<mixed> $options
      */
     protected static function createKernel(array $options = []): KernelInterface
     {
@@ -59,13 +59,17 @@ final class ApiDocExposureTest extends WebTestCase
     public function testSecurityConfigKeepsApiDocPublic(string $path, bool $isPublic): void
     {
         $config = Yaml::parseFile(dirname(__DIR__, 2).'/config/packages/security.yaml');
-        $rules = $config['security']['access_control'];
+        self::assertIsArray($config);
+        self::assertIsArray($config['security'] ?? null);
+        $rules = $config['security']['access_control'] ?? null;
         self::assertIsArray($rules);
 
         $roles = null;
         foreach ($rules as $rule) {
-            if (1 === preg_match('#'.str_replace('#', '\\#', (string) $rule['path']).'#', $path)) {
-                $roles = $rule['roles'];
+            self::assertIsArray($rule);
+            self::assertIsString($rule['path'] ?? null);
+            if (1 === preg_match('#'.str_replace('#', '\\#', $rule['path']).'#', $path)) {
+                $roles = $rule['roles'] ?? null;
                 break;
             }
         }

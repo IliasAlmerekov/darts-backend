@@ -30,7 +30,6 @@ final class OpenLobbyMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'one_lobby_migration', $projectDir);
         $this->connection = $this->database->connect();
     }

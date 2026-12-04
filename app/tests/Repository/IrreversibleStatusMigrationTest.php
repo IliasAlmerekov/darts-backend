@@ -34,7 +34,6 @@ final class IrreversibleStatusMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $this->testConnection = $testConnection;
         $this->projectDir = $projectDir;
     }

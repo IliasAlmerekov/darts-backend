@@ -114,7 +114,9 @@ final class OpenLobbyEndpointTest extends WebTestCase
     public function testRoomCreateWithAnUnknownPlayerIsRejectedAndOpensNoLobby(): void
     {
         $bob = $this->createPlayer('bob');
-        $unknownId = (int) $this->entityManager->getConnection()->fetchOne('SELECT COALESCE(MAX(id), 0) + 1000 FROM `user`');
+        $rawUnknownId = $this->entityManager->getConnection()->fetchOne('SELECT COALESCE(MAX(id), 0) + 1000 FROM `user`');
+        self::assertIsNumeric($rawUnknownId);
+        $unknownId = (int) $rawUnknownId;
         $gameCount = $this->countGames();
 
         $response = $this->postJson('/api/room/create', ['playerIds' => [(int) $bob->getId(), $unknownId]]);
@@ -234,7 +236,9 @@ final class OpenLobbyEndpointTest extends WebTestCase
         $first = $this->postJson(sprintf('/api/room/%d/rematch', $finished->getGameId()));
         $lobby = $this->entityManager->find(Game::class, $first['gameId']);
         self::assertInstanceOf(Game::class, $lobby);
-        $seat = TestSeatFactory::create($this->entityManager->find(User::class, $anna->getId()))->setPosition(3);
+        $reloadedAnna = $this->entityManager->find(User::class, $anna->getId());
+        self::assertInstanceOf(User::class, $reloadedAnna);
+        $seat = TestSeatFactory::create($reloadedAnna)->setPosition(3);
         $lobby->addGamePlayer($seat);
         $this->entityManager->persist($seat);
         $this->entityManager->flush();
@@ -364,7 +368,10 @@ final class OpenLobbyEndpointTest extends WebTestCase
 
     private function countGames(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 
     private function reload(Game $game): Game
@@ -383,6 +390,6 @@ final class OpenLobbyEndpointTest extends WebTestCase
         $seats = $game->getGamePlayers()->toArray();
         usort($seats, static fn (GamePlayers $a, GamePlayers $b): int => $a->getPosition() <=> $b->getPosition());
 
-        return array_values(array_map(static fn (GamePlayers $seat): ?int => $seat->getPlayer()?->getId(), $seats));
+        return array_map(static fn (GamePlayers $seat): ?int => $seat->getPlayer()?->getId(), $seats);
     }
 }

@@ -221,12 +221,14 @@ final class PlayerManagementServiceTest extends TestCase
     {
         $this->lockGame(GameStatus::Lobby, []);
 
+        $caught = null;
         try {
             $this->service->addNewPlayer(302, static fn (): User => throw new DomainException('name taken'));
-            self::fail('The closure did not reject the player.');
-        } catch (DomainException) {
+        } catch (Throwable $exception) {
+            $caught = $exception;
         }
 
+        self::assertInstanceOf(DomainException::class, $caught);
         self::assertSame([], $this->persisted);
     }
 

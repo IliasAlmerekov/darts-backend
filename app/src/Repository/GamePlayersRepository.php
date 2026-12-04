@@ -31,6 +31,7 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
     #[Override]
     public function findPlayersWithUserInfo(int $gameId): array
     {
+        /** @var list<array{id:int|string|null, name:string|null, position:int|string|null, placement:int|string|null, isGuest:bool|int|string|null}> $players */
         $players = $this->createSeatsQueryBuilder($gameId)
             ->select(
                 'u.id as id',
@@ -44,11 +45,11 @@ final class GamePlayersRepository extends ServiceEntityRepository implements Gam
             ->getArrayResult();
 
         return array_map(static fn (array $player): array => [
-            'id' => isset($player['id']) ? (int) $player['id'] : null,
-            'name' => $player['name'] ?? null,
-            'position' => isset($player['position']) ? (int) $player['position'] : null,
-            'placement' => isset($player['placement']) ? (int) $player['placement'] : null,
-            'isGuest' => isset($player['isGuest']) && (bool) $player['isGuest'],
+            'id' => null !== $player['id'] ? (int) $player['id'] : null,
+            'name' => $player['name'],
+            'position' => null !== $player['position'] ? (int) $player['position'] : null,
+            'placement' => null !== $player['placement'] ? (int) $player['placement'] : null,
+            'isGuest' => (bool) $player['isGuest'],
         ], $players);
     }
 

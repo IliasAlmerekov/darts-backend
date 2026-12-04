@@ -51,6 +51,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_ID_MISSING', $data['error'] ?? null);
     }
 
@@ -62,6 +63,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_ROOM_FULL', $data['error'] ?? null);
         self::assertSame(
             'The room is already full (10 players). Please wait for an available spot.',
@@ -77,6 +79,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_PLAYER_NOT_ACTIVE', $data['error'] ?? null);
     }
 
@@ -88,6 +91,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_INVALID_THROW', $data['error'] ?? null);
     }
 
@@ -99,6 +103,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_INVALID_PLAYER_ORDER', $data['error'] ?? null);
     }
 
@@ -110,6 +115,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('GAME_START_NOT_ALLOWED', $data['error'] ?? null);
     }
 
@@ -121,6 +127,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('NOT_FOUND', $data['error'] ?? null);
     }
 
@@ -132,6 +139,7 @@ final class ErrorControllerTest extends TestCase
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode());
 
         $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
         self::assertSame('INTERNAL_SERVER_ERROR', $data['error'] ?? null);
     }
 

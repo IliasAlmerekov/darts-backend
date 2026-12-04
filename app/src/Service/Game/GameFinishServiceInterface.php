@@ -25,18 +25,4 @@ interface GameFinishServiceInterface
      * Get the finished game summary without mutating state.
      */
     public function getGameSummary(Game $game): GameSummaryResponseDto;
-
-    /**
-     * Build the list of finished players for a game.
-     *
-     * @return list<array{
-     *     playerId:int|null,
-     *     username:string|null,
-     *     position:int|null,
-     *     placement:int|null,
-     *     roundsPlayed:int,
-     *     roundAverage:float
-     * }>
-     */
-    public function buildFinishedPlayersList(int $gameId): array;
 }

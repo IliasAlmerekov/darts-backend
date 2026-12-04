@@ -96,9 +96,10 @@ final class InvitationServiceTest extends TestCase
 
         $result = $this->service->createOrGetInvitation($game);
 
-        self::assertInstanceOf(Invitation::class, $result);
         self::assertSame(20, $result->getGameId());
-        self::assertNotEmpty($result->getUuid());
+        $uuid = $result->getUuid();
+        self::assertNotEmpty($uuid);
+        self::assertSame(36, strlen($uuid));
     }
 
     public function testGetInvitationPayloadThrowsGameNotFoundWhenNoGameId(): void
@@ -179,43 +180,47 @@ final class InvitationServiceTest extends TestCase
 
     public function testGetUsersForGameReturnsEmptyWhenNoGameId(): void
     {
-        $game = new Game();
-
         $this->gamePlayersRepository->expects(self::never())->method('findByGameId');
-        $result = $this->service->getUsersForGame($game);
+        $this->expectException(GameNotFoundException::class);
 
-        self::assertSame([], $result);
+        $this->service->getInvitationPayload(new Game());
     }
 
     public function testGetUsersForGameReturnsEmptyWhenNoPlayers(): void
     {
         $game = new Game()->setGameId(55);
+        $invitation = new Invitation()->setUuid('uuid-55')->setGame($game);
 
+        $this->invitationRepository->method('findOneByGameIdForShare')->with(55)->willReturn($invitation);
+        $this->router->method('generate')->with('join_invitation', ['uuid' => 'uuid-55'])->willReturn('/invite/uuid-55');
         $this->gamePlayersRepository
             ->expects(self::once())
             ->method('findByGameId')
             ->with(55)
             ->willReturn([]);
 
-        $result = $this->service->getUsersForGame($game);
+        $payload = $this->service->getInvitationPayload($game);
 
-        self::assertSame([], $result);
+        self::assertSame([], $payload->users);
     }
 
     public function testGetUsersForGameReturnsTheTrimmedSeatName(): void
     {
         $game = new Game()->setGameId(56);
+        $invitation = new Invitation()->setUuid('uuid-56')->setGame($game);
         $seat = new GamePlayers()
             ->setPlayer($this->createUserWithId(6, 'mia', 'mia@test'))
             ->setDisplayNameSnapshot(' Mia (joined) ');
 
+        $this->invitationRepository->method('findOneByGameIdForShare')->with(56)->willReturn($invitation);
+        $this->router->method('generate')->with('join_invitation', ['uuid' => 'uuid-56'])->willReturn('/invite/uuid-56');
         $this->gamePlayersRepository
             ->expects(self::once())
             ->method('findByGameId')
             ->with(56)
             ->willReturn([$seat]);
 
-        self::assertSame([['id' => 6, 'username' => 'Mia (joined)']], $this->service->getUsersForGame($game));
+        self::assertSame([['id' => 6, 'username' => 'Mia (joined)']], $this->service->getInvitationPayload($game)->users);
     }
 
     public function testJoinInvitedGameSeatsThePlayer(): void

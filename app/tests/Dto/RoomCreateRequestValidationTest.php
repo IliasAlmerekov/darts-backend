@@ -6,6 +6,7 @@ namespace App\Tests\Dto;
 
 use App\Dto\RoomCreateRequest;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -50,9 +51,9 @@ final class RoomCreateRequestValidationTest extends TestCase
     {
         $dto = new RoomCreateRequest(
             previousGameId: 10,
-            playerIds: [1, 1, -2, 'x'],
             excludePlayerIds: [2, 2],
         );
+        new ReflectionProperty(RoomCreateRequest::class, 'playerIds')->setValue($dto, [1, 1, -2, 'x']);
 
         $violations = $this->validator->validate($dto);
 

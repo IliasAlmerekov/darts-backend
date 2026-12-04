@@ -49,7 +49,9 @@ final class RoundInvitationKeysTest extends KernelTestCase
 
     public function testInvitationForAMissingGameFailsAtTheDatabase(): void
     {
-        $missingGameId = 1 + (int) $this->entityManager->getConnection()->fetchOne('SELECT COALESCE(MAX(game_id), 0) FROM game');
+        $maxGameId = $this->entityManager->getConnection()->fetchOne('SELECT COALESCE(MAX(game_id), 0) FROM game');
+        self::assertIsNumeric($maxGameId);
+        $missingGameId = 1 + (int) $maxGameId;
 
         $this->expectException(ForeignKeyConstraintViolationException::class);
         $this->entityManager->getConnection()->insert('invitation', ['uuid' => Uuid::v4()->toRfc4122(), 'game_id' => $missingGameId]);
@@ -95,21 +97,34 @@ final class RoundInvitationKeysTest extends KernelTestCase
             self::assertSame(
                 [[$kept, 1], [$secondRound, 2]],
                 array_map(
-                    static fn (array $row): array => [(int) $row['round_id'], (int) $row['round_number']],
+                    static function (array $row): array {
+                        self::assertIsNumeric($row['round_id']);
+                        self::assertIsNumeric($row['round_number']);
+
+                        return [(int) $row['round_id'], (int) $row['round_number']];
+                    },
                     $connection->fetchAllAssociative('SELECT round_id, round_number FROM `round` ORDER BY round_id'),
                 ),
             );
             self::assertSame(
                 [$keptThrow, $movedThrow],
-                array_map(intval(...), $connection->fetchFirstColumn('SELECT throw_id FROM round_throws WHERE round_id = ? ORDER BY throw_id', [$kept])),
+                array_map(
+                    static function (mixed $id): int {
+                        self::assertIsNumeric($id);
+
+                        return (int) $id;
+                    },
+                    $connection->fetchFirstColumn('SELECT throw_id FROM round_throws WHERE round_id = ? ORDER BY throw_id', [$kept]),
+                ),
             );
             self::assertSame(['valid'], $connection->fetchFirstColumn('SELECT uuid FROM invitation'));
-            self::assertSame(301, (int) $connection->fetchOne('SELECT start_score FROM game WHERE game_id = ?', [$game]));
+            $startScore = $connection->fetchOne('SELECT start_score FROM game WHERE game_id = ?', [$game]);
+            self::assertIsNumeric($startScore);
+            self::assertSame(301, (int) $startScore);
             self::assertFalse($connection->fetchOne("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'game' AND column_name = 'invitation_id'"));
-            self::assertSame(
-                ['NO', '301'],
-                array_values((array) $connection->fetchNumeric("SELECT is_nullable, column_default FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'game' AND column_name = 'start_score'")),
-            );
+            $startScoreColumn = $connection->fetchNumeric("SELECT is_nullable, column_default FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'game' AND column_name = 'start_score'");
+            self::assertIsArray($startScoreColumn);
+            self::assertSame(['NO', '301'], $startScoreColumn);
         });
     }
 
@@ -168,7 +183,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
+        self::assertNotSame('', $projectDir);
         $database = new ScratchDatabase($testConnection, $suffix, $projectDir);
 
         try {

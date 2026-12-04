@@ -218,7 +218,7 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
     }
 
     /**
-     * @param list<array{playerId:int, position:int}>|array $positions
+     * @param list<array{playerId?:mixed, position?:mixed}> $positions
      *
      * @throws GameNotFoundException       When no game has this ID
      * @throws SeatsNotEditableException   When the game is no longer in the lobby
@@ -233,94 +233,14 @@ final readonly class PlayerManagementService implements PlayerManagementServiceI
                 return;
             }
 
-            $seenPlayerIds = [];
-            $seenPositions = [];
-            foreach ($positions as $orderItem) {
-                $playerId = $orderItem['playerId'] ?? null;
-                $position = $orderItem['position'] ?? null;
-                if (!is_int($playerId) || !is_int($position)) {
-                    continue;
-                }
-
-                if (isset($seenPlayerIds[$playerId])) {
-                    throw new InvalidPlayerOrderException(sprintf('Duplicate playerId in positions payload: %d.', $playerId));
-                }
-                if (isset($seenPositions[$position])) {
-                    throw new InvalidPlayerOrderException(sprintf('Duplicate position in positions payload: %d.', $position));
-                }
-
-                $seenPlayerIds[$playerId] = true;
-                $seenPositions[$position] = true;
-            }
-
+            $entries = PlayerOrderRule::extractUniqueEntries($positions);
             $gamePlayers = $this->gamePlayersRepository->findBy(['game' => $gameId]);
-            $playersById = [];
-            $finalPositionsByPlayerId = [];
+            $updates = PlayerOrderRule::resolveUpdates(array_values($gamePlayers), $entries);
             foreach ($gamePlayers as $gamePlayer) {
                 $playerId = $gamePlayer->getPlayer()?->getId();
-                if (null !== $playerId) {
-                    $playersById[$playerId] = $gamePlayer;
-                    $existingPosition = $gamePlayer->getPosition();
-                    if (null !== $existingPosition) {
-                        $finalPositionsByPlayerId[$playerId] = $existingPosition;
-                    }
+                if (null !== $playerId && isset($updates[$playerId])) {
+                    $gamePlayer->setPosition($updates[$playerId]);
                 }
-            }
-
-            $updates = [];
-            $providedPlayerIds = [];
-            foreach ($positions as $orderItem) {
-                $playerId = $orderItem['playerId'] ?? null;
-                $position = $orderItem['position'] ?? null;
-                if (!is_int($playerId) || !is_int($position)) {
-                    continue;
-                }
-
-                if (!isset($playersById[$playerId])) {
-                    throw new InvalidPlayerOrderException(sprintf('Player %d is not part of the game.', $playerId));
-                }
-
-                $updates[$playerId] = $position;
-                $providedPlayerIds[$playerId] = true;
-                $finalPositionsByPlayerId[$playerId] = $position;
-            }
-
-            if (count($updates) !== count($playersById)) {
-                throw new InvalidPlayerOrderException('Player order update must include all players in the game.');
-            }
-
-            foreach (array_keys($playersById) as $playerId) {
-                if (!isset($providedPlayerIds[$playerId])) {
-                    throw new InvalidPlayerOrderException(sprintf('Missing player %d in positions payload.', $playerId));
-                }
-            }
-
-            $providedPositions = array_values($updates);
-            sort($providedPositions);
-            if ([] !== $providedPositions) {
-                $minPosition = $providedPositions[0];
-                if (0 !== $minPosition && 1 !== $minPosition) {
-                    throw new InvalidPlayerOrderException('Positions must start with 0 or 1 and be contiguous.');
-                }
-
-                $expectedPositions = range($minPosition, $minPosition + count($providedPositions) - 1);
-                if ($providedPositions !== $expectedPositions) {
-                    throw new InvalidPlayerOrderException('Positions must be contiguous without gaps.');
-                }
-            }
-
-            $seenFinalPositions = [];
-            foreach ($finalPositionsByPlayerId as $playerId => $position) {
-                if (isset($seenFinalPositions[$position])) {
-                    $conflictingPlayerId = $seenFinalPositions[$position];
-                    throw new InvalidPlayerOrderException(sprintf('Resulting positions contain duplicate position %d for playerId %d and playerId %d.', $position, $conflictingPlayerId, $playerId));
-                }
-
-                $seenFinalPositions[$position] = $playerId;
-            }
-
-            foreach ($updates as $playerId => $position) {
-                $playersById[$playerId]->setPosition($position);
             }
 
             $this->entityManager->flush();

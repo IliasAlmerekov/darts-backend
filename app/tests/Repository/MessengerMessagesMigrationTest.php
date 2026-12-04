@@ -26,16 +26,16 @@ final class MessengerMessagesMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = $container->get('doctrine.dbal.default_connection');
         $projectDir = $container->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $database = new ScratchDatabase($testConnection, 'messenger_messages_migration', $projectDir);
         $connection = $database->connect();
 
         try {
             $database->migrate(self::PREVIOUS_VERSION);
+            self::assertTrue($connection->createSchemaManager()->tableExists('messenger_messages'));
             $tableBefore = $this->showCreateTable($connection);
 
             $database->migrate(self::VERSION);
-            self::assertNotContains('messenger_messages', $connection->createSchemaManager()->listTableNames());
+            self::assertFalse($connection->createSchemaManager()->tableExists('messenger_messages'));
 
             $database->migrate(self::PREVIOUS_VERSION);
             self::assertSame($tableBefore, $this->showCreateTable($connection));
@@ -47,7 +47,7 @@ final class MessengerMessagesMigrationTest extends KernelTestCase
             );
 
             $database->migrate(self::VERSION);
-            self::assertNotContains('messenger_messages', $connection->createSchemaManager()->listTableNames());
+            self::assertFalse($connection->createSchemaManager()->tableExists('messenger_messages'));
         } finally {
             $database->drop();
         }

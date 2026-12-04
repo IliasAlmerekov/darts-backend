@@ -40,6 +40,8 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
@@ -95,12 +97,14 @@ final class GameThrowServiceTest extends TestCase
             ->willReturn([]);
 
         $gameRepository = $this->createMock(GameRepositoryInterface::class);
-        $isInsideTransaction = false;
+        $transactionState = new class {
+            public bool $inside = false;
+        };
         $gameRepository->expects(self::once())
             ->method('findOneByGameIdWithSeatsForUpdate')
             ->with(10)
-            ->willReturnCallback(function (int $lookupGameId) use (&$isInsideTransaction, $game): Game {
-                self::assertTrue($isInsideTransaction, 'Expected game lookup to happen inside transaction callback.');
+            ->willReturnCallback(function (int $lookupGameId) use ($transactionState, $game): Game {
+                self::assertTrue($transactionState->inside, 'Expected game lookup to happen inside transaction callback.');
                 self::assertSame(10, $lookupGameId);
 
                 return $game;
@@ -108,12 +112,12 @@ final class GameThrowServiceTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('wrapInTransaction')
-            ->willReturnCallback(function (Closure $fn) use (&$isInsideTransaction): mixed {
-                $isInsideTransaction = true;
+            ->willReturnCallback(function (Closure $fn) use ($transactionState): mixed {
+                $transactionState->inside = true;
                 try {
                     return $fn();
                 } finally {
-                    $isInsideTransaction = false;
+                    $transactionState->inside = false;
                 }
             });
         $entityManager->expects(self::once())->method('persist');
@@ -307,7 +311,7 @@ final class GameThrowServiceTest extends TestCase
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
 
         self::assertSame(30, $player1->getScore());
-        self::assertNotNull($persistedThrow);
+        self::assertInstanceOf(RoundThrows::class, $persistedThrow);
         self::assertSame(20, $persistedThrow->getValue());
         self::assertSame(30, $persistedThrow->getScore());
         self::assertFalse($persistedThrow->isBust());
@@ -329,13 +333,25 @@ final class GameThrowServiceTest extends TestCase
         $round->setRoundNumber(1);
         $round->setGame($game);
 
-        $user = $this->createMock(User::class);
-        $user->method('getId')
-            ->willReturn(7);
-        $user->expects(self::never())
-            ->method('getDisplayNameRaw');
-        $user->expects(self::never())
-            ->method('getUsername');
+        $user = new class extends User {
+            #[Override]
+            public function getId(): int
+            {
+                return 7;
+            }
+
+            #[Override]
+            public function getDisplayNameRaw(): never
+            {
+                throw new LogicException('Expected displayNameSnapshot to be used instead of User::getDisplayNameRaw().');
+            }
+
+            #[Override]
+            public function getUsername(): never
+            {
+                throw new LogicException('Expected displayNameSnapshot to be used instead of User::getUsername().');
+            }
+        };
 
         $player = new GamePlayers()
             ->setDisplayNameSnapshot('Snapshot Name')
@@ -397,7 +413,7 @@ final class GameThrowServiceTest extends TestCase
 
         $result = $this->recordThrow($service, (int) $game->getGameId(), $dto);
 
-        self::assertNotNull($result->latestThrow);
+        self::assertSame(999, $result->latestThrow->getThrowId());
         self::assertSame($game, $result->latestThrow->getGame());
     }
 
@@ -735,7 +751,7 @@ final class GameThrowServiceTest extends TestCase
 
         $this->recordThrow($service, (int) $game->getGameId(), $dto);
 
-        self::assertNotNull($persistedThrow);
+        self::assertInstanceOf(RoundThrows::class, $persistedThrow);
         self::assertSame($expectedValue, $persistedThrow->getValue());
         self::assertSame(301 - $expectedValue, $player1->getScore());
     }
@@ -2058,7 +2074,7 @@ final class GameThrowServiceTest extends TestCase
             $rounds = $this->createMock(RoundRepositoryInterface::class);
             $rounds->method('findOneBy')->willReturn($round);
             $throws = $this->createMock(RoundThrowsRepositoryInterface::class);
-            $throws->method('findCurrentRoundStateSnapshot')->willReturn($earlierPoints ? [1 => ['throwsCount' => 1, 'lastThrowNumber' => 1, 'lastThrowValue' => $earlierPoints, 'lastThrowBust' => false, 'nonBustPoints' => $earlierPoints]] : []);
+            $throws->method('findCurrentRoundStateSnapshot')->willReturn($earlierPoints > 0 ? [1 => ['throwsCount' => 1, 'lastThrowNumber' => 1, 'lastThrowValue' => $earlierPoints, 'lastThrowBust' => false, 'nonBustPoints' => $earlierPoints]] : []);
             $persisted = null;
             $em = $this->createMock(EntityManagerInterface::class);
             $em->method('wrapInTransaction')->willReturnCallback(static fn (Closure $fn): mixed => $fn());
@@ -2125,10 +2141,11 @@ final class GameThrowServiceTest extends TestCase
 
     private function lockedGame(EntityManagerInterface $entityManager, Game|GameRepositoryInterface $game, ?GameAccessServiceInterface $access = null): LockedGameTransaction
     {
-        $games = $game;
         if ($game instanceof Game) {
             $games = self::createStub(GameRepositoryInterface::class);
             $games->method('findOneByGameIdWithSeatsForUpdate')->willReturn($game);
+        } else {
+            $games = $game;
         }
 
         return new LockedGameTransaction($access ?? $this->createAccessService(), $entityManager, self::createStub(RetryingTransactionInterface::class), $games);

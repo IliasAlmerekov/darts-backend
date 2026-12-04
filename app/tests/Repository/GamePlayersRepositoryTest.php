@@ -47,7 +47,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $this->persistGamePlayer($otherGame, $playerInOtherGame);
         $this->entityManager->flush();
 
-        $result = $this->repository->findPlayersWithUserInfo($game->getGameId());
+        $result = $this->repository->findPlayersWithUserInfo($this->requireGameId($game));
 
         self::assertCount(2, $result);
         self::assertSame($secondPlayerInGame->getId(), $result[0]['id']);
@@ -70,8 +70,8 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $this->persistGamePlayer($game, $user);
         $this->entityManager->flush();
 
-        self::assertTrue($this->repository->isPlayerInGame($game->getGameId(), $user->getId()));
-        self::assertFalse($this->repository->isPlayerInGame($game->getGameId(), $otherUser->getId()));
+        self::assertTrue($this->repository->isPlayerInGame($this->requireGameId($game), $this->requireUserId($user)));
+        self::assertFalse($this->repository->isPlayerInGame($this->requireGameId($game), $this->requireUserId($otherUser)));
     }
 
     public function testFindPlayersWithUserInfoMarksGuestNames(): void
@@ -81,7 +81,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $this->persistGamePlayer($game, $guest, position: 1);
         $this->entityManager->flush();
 
-        $result = $this->repository->findPlayersWithUserInfo($game->getGameId());
+        $result = $this->repository->findPlayersWithUserInfo($this->requireGameId($game));
 
         self::assertCount(1, $result);
         self::assertSame($guest->getId(), $result[0]['id']);
@@ -99,10 +99,15 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $gamePlayerTwo = $this->persistGamePlayer($game, $userTwo);
         $this->entityManager->flush();
 
-        $result = $this->repository->findByGameId($game->getGameId());
+        $result = $this->repository->findByGameId($this->requireGameId($game));
 
         self::assertCount(2, $result);
-        $ids = array_map(static fn (GamePlayers $gp): int => $gp->getGamePlayerId(), $result);
+        $ids = array_map(static function (GamePlayers $gp): int {
+            $id = $gp->getGamePlayerId();
+            self::assertNotNull($id);
+
+            return $id;
+        }, $result);
         self::assertContains($gamePlayerOne->getGamePlayerId(), $ids);
         self::assertContains($gamePlayerTwo->getGamePlayerId(), $ids);
     }
@@ -116,9 +121,9 @@ final class GamePlayersRepositoryTest extends KernelTestCase
             ->setDisplayNameSnapshot('  Alex Guest  ');
         $this->entityManager->flush();
 
-        self::assertTrue($this->repository->existsNameInGame($game->getGameId(), 'alex guest'));
-        self::assertTrue($this->repository->existsNameInGame($game->getGameId(), '  ALEX GUEST  '));
-        self::assertFalse($this->repository->existsNameInGame($game->getGameId(), 'someone else'));
+        self::assertTrue($this->repository->existsNameInGame($this->requireGameId($game), 'alex guest'));
+        self::assertTrue($this->repository->existsNameInGame($this->requireGameId($game), '  ALEX GUEST  '));
+        self::assertFalse($this->repository->existsNameInGame($this->requireGameId($game), 'someone else'));
     }
 
     public function testExistsNameInGameFallsBackToUserDisplayNameAndUsername(): void
@@ -135,8 +140,8 @@ final class GamePlayersRepositoryTest extends KernelTestCase
             ->setDisplayNameSnapshot('');
         $this->entityManager->flush();
 
-        self::assertTrue($this->repository->existsNameInGame($game->getGameId(), 'display alias'));
-        self::assertTrue($this->repository->existsNameInGame($game->getGameId(), 'USERNAME-ONLY'));
+        self::assertTrue($this->repository->existsNameInGame($this->requireGameId($game), 'display alias'));
+        self::assertTrue($this->repository->existsNameInGame($this->requireGameId($game), 'USERNAME-ONLY'));
     }
 
     public function testFindGameStatePlayersByGameIdReturnsScalarShapeForDtoAssembly(): void
@@ -151,7 +156,7 @@ final class GamePlayersRepositoryTest extends KernelTestCase
             ->setPlacement(3);
         $this->entityManager->flush();
 
-        $result = $this->repository->findGameStatePlayersByGameId($game->getGameId());
+        $result = $this->repository->findGameStatePlayersByGameId($this->requireGameId($game));
 
         self::assertSame([
             [
@@ -228,5 +233,21 @@ final class GamePlayersRepositoryTest extends KernelTestCase
         $this->entityManager->persist($gamePlayer);
 
         return $gamePlayer;
+    }
+
+    private function requireGameId(Game $game): int
+    {
+        $id = $game->getGameId();
+        self::assertNotNull($id);
+
+        return $id;
+    }
+
+    private function requireUserId(User $user): int
+    {
+        $id = $user->getId();
+        self::assertNotNull($id);
+
+        return $id;
     }
 }

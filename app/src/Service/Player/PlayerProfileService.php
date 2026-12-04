@@ -11,7 +11,6 @@ use App\Dto\PlayerProfileStatsDto;
 use App\Dto\PlayerPublicProfileResponseDto;
 use App\Entity\User;
 use App\Repository\GamePlayersRepositoryInterface;
-use App\Repository\GameRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameStatisticsServiceInterface;
 use App\Service\Game\ParticipantResult;
@@ -31,7 +30,6 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
 
     public function __construct(
         private GameStatisticsServiceInterface $gameStatisticsService,
-        private GameRepositoryInterface $gameRepository,
         private GamePlayersRepositoryInterface $gamePlayersRepository,
         private PlayerStatisticsRepositoryInterface $playerStatisticsRepository,
         private EntityManagerInterface $entityManager,
@@ -70,7 +68,7 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
         $stats = $this->gameStatisticsService->getPlayerStatsForPlayer($playerId);
 
         return PlayerThrowStatistics::build(
-            $stats?->gamesPlayed ?? 0,
+            $stats->gamesPlayed ?? 0,
             $stats?->scoreAverage,
             $this->playerStatisticsRepository->findThrowsInCountedGamesForPlayer($playerId),
         );
@@ -81,7 +79,7 @@ final readonly class PlayerProfileService implements PlayerProfileServiceInterfa
      */
     private function buildRecentGames(int $playerId): array
     {
-        $games = $this->gameRepository->findRecentFinishedForPlayer($playerId, self::RECENT_GAMES_LIMIT);
+        $games = $this->playerStatisticsRepository->findRecentFinishedForPlayer($playerId, self::RECENT_GAMES_LIMIT);
         if ([] === $games) {
             return [];
         }

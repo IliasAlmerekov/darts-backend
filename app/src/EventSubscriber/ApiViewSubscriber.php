@@ -108,7 +108,17 @@ final readonly class ApiViewSubscriber implements EventSubscriberInterface
     private function resolveRequestScopedHeaders(Request $request): array
     {
         $headers = $request->attributes->get(self::RESPONSE_HEADERS_REQUEST_ATTRIBUTE);
+        if (!is_array($headers)) {
+            return [];
+        }
 
-        return is_array($headers) ? $headers : [];
+        $resolved = [];
+        foreach ($headers as $name => $value) {
+            if (is_string($name) && is_string($value)) {
+                $resolved[$name] = $value;
+            }
+        }
+
+        return $resolved;
     }
 }

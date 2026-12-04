@@ -23,6 +23,7 @@ use App\Service\Security\GameAccessServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -39,8 +40,7 @@ final class GameLifecycleControllerTest extends TestCase
 
     public function testStartSuccess(): void
     {
-        $game = $this->createMock(Game::class);
-        $game->method('getGameId')->willReturn(7);
+        $game = $this->createGame(7);
         $dto = new StartGameRequest();
         $startService = $this->createMock(GameStartServiceInterface::class);
         $startService->expects(self::once())->method('start')->with($game, $dto)->willReturn($game);
@@ -65,8 +65,7 @@ final class GameLifecycleControllerTest extends TestCase
 
     public function testStartReturnsBadRequestOnError(): void
     {
-        $game = $this->createMock(Game::class);
-        $game->method('getGameId')->willReturn(7);
+        $game = $this->createGame(7);
         $dto = new StartGameRequest();
         $startService = $this->createMock(GameStartServiceInterface::class);
         $startService->method('start')->willThrowException(new GameMustHaveValidPlayerCountException());
@@ -132,8 +131,7 @@ final class GameLifecycleControllerTest extends TestCase
 
     public function testReopenReturnsGameState(): void
     {
-        $game = $this->createMock(Game::class);
-        $game->method('getGameId')->willReturn(7);
+        $game = $this->createGame(7);
         $reopenService = $this->createMock(GameReopenServiceInterface::class);
         $reopenService->expects(self::once())->method('reopen')->with($game)->willReturn($game);
 
@@ -309,6 +307,14 @@ final class GameLifecycleControllerTest extends TestCase
         self::assertSame(Response::HTTP_NOT_MODIFIED, $response->getStatusCode(), (string) $response->getContent());
     }
 
+    private function createGame(int $gameId): Game
+    {
+        $game = new Game();
+        new ReflectionProperty(Game::class, 'gameId')->setValue($game, $gameId);
+
+        return $game;
+    }
+
     private function dummyGameDto(): GameResponseDto
     {
         return new GameResponseDto(
@@ -332,15 +338,15 @@ final class GameLifecycleControllerTest extends TestCase
             activePlayerId: 7,
             currentThrowCount: 1,
             players: [
-                new PlayerResponseDto(
-                    id: 7,
-                    name: 'Alpha',
-                    score: 81,
-                    isActive: true,
-                    isBust: false,
-                    position: 1,
-                    throwsInCurrentRound: 1,
-                    currentRoundThrows: [
+                new PlayerResponseDto([
+                    'id' => 7,
+                    'name' => 'Alpha',
+                    'score' => 81,
+                    'isActive' => true,
+                    'isBust' => false,
+                    'position' => 1,
+                    'throwsInCurrentRound' => 1,
+                    'currentRoundThrows' => [
                         new ThrowResponseDto(
                             value: 60,
                             isDouble: false,
@@ -348,7 +354,7 @@ final class GameLifecycleControllerTest extends TestCase
                             isBust: false,
                         ),
                     ],
-                    roundHistory: [
+                    'roundHistory' => [
                         [
                             'round' => 8,
                             'throws' => [
@@ -372,21 +378,18 @@ final class GameLifecycleControllerTest extends TestCase
                             ],
                         ],
                     ],
-                    isGuest: false,
-                ),
-                new PlayerResponseDto(
-                    id: 8,
-                    name: 'Beta',
-                    score: 0,
-                    isActive: false,
-                    isBust: false,
-                    position: 2,
-                    placement: 1,
-                    throwsInCurrentRound: 0,
-                    currentRoundThrows: [],
-                    roundHistory: [],
-                    isGuest: true,
-                ),
+                    'isGuest' => false,
+                ]),
+                new PlayerResponseDto([
+                    'id' => 8,
+                    'name' => 'Beta',
+                    'score' => 0,
+                    'isActive' => false,
+                    'isBust' => false,
+                    'position' => 2,
+                    'placement' => 1,
+                    'isGuest' => true,
+                ]),
             ],
             winnerId: 8,
             settings: [

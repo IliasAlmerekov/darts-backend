@@ -9,7 +9,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\UuidV4;
 
 /**
- * @ORM\Entity(repositoryClass: InvitationRepository::class)
  * This class represents an invitation to join a game.
  */
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
@@ -20,14 +19,14 @@ class Invitation
     #[ORM\Column]
     private ?int $id = null;
     #[ORM\Column(length: 255, unique: true)]
-    private ?string $uuid = null;
+    private string $uuid = '';
     #[ORM\OneToOne(targetEntity: Game::class)]
     #[ORM\JoinColumn(name: 'game_id', referencedColumnName: 'game_id', nullable: false, onDelete: 'CASCADE')]
-    private ?Game $game = null;
+    private Game $game;
 
     public function getUuid(): ?string
     {
-        return $this->uuid;
+        return '' !== $this->uuid ? $this->uuid : null;
     }
 
     public function setUuid(UuidV4|string $uuid): static
@@ -39,7 +38,7 @@ class Invitation
 
     public function getGameId(): ?int
     {
-        return $this->game?->getGameId();
+        return isset($this->game) ? $this->game->getGameId() : null;
     }
 
     public function setGame(Game $game): static

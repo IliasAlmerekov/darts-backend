@@ -7,6 +7,7 @@ namespace App\Tests\Http;
 use App\Http\Pagination;
 use Error;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 final class PaginationTest extends TestCase
 {
@@ -30,6 +31,6 @@ final class PaginationTest extends TestCase
     {
         $pagination = Pagination::from(20, 0);
         $this->expectException(Error::class);
-        $pagination->limit = 10;
+        new ReflectionProperty(Pagination::class, 'limit')->setValue($pagination, 10);
     }
 }

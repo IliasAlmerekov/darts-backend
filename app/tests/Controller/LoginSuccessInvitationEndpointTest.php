@@ -57,6 +57,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $invitation = $this->createInvitation($entityManager, $this->createGame($entityManager, GameStatus::Lobby));
         $uuid = (string) $invitation->getUuid();
         $encodedUuid = preg_replace('/-/', '%2D', $uuid, 1);
+        self::assertIsString($encodedUuid);
         $handler = new TestHandler();
         $requests = self::getContainer()->get(RequestStack::class);
         foreach (['logger', 'monolog.logger.request', 'monolog.logger.security', 'monolog.logger.doctrine', 'monolog.logger.event', 'monolog.logger.router', 'monolog.logger.php'] as $channel) {
@@ -288,6 +289,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertArrayNotHasKey('invitationError', $payload);
     }
 
@@ -407,6 +409,7 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertResponseStatusCodeSame(Response::HTTP_OK, (string) $client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertTrue($payload['success']);
         self::assertArrayNotHasKey('invitationError', $payload);
     }
@@ -422,8 +425,10 @@ final class LoginSuccessInvitationEndpointTest extends WebTestCase
         self::assertFalse($client->getResponse()->headers->has('X-Accel-Buffering'));
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($payload);
+        /** @var array<string, mixed> $result */
+        $result = $payload;
 
-        return $payload;
+        return $result;
     }
 
     /**

@@ -83,6 +83,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
 
         $payload = $this->getLoginSuccess($client);
 
+        self::assertIsString($payload['redirect'] ?? null);
         self::assertSame('/playerprofile', parse_url($payload['redirect'], PHP_URL_PATH));
         self::assertArrayNotHasKey('gameId', $payload);
     }
@@ -101,6 +102,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         $client->loginUser($player);
         $payload = $this->getLoginSuccess($client);
 
+        self::assertIsString($payload['redirect'] ?? null);
         self::assertSame('/playerprofile', parse_url($payload['redirect'], PHP_URL_PATH));
         self::assertArrayNotHasKey('gameId', $payload);
     }
@@ -116,6 +118,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         SameOriginLogin::post($client, (string) $player->getEmail(), 'correct-password');
 
         $payload = $this->decodeLoginSuccess($client);
+        self::assertIsString($payload['redirect'] ?? null);
         self::assertSame('/joined', parse_url($payload['redirect'], PHP_URL_PATH));
         self::assertSame($gameId, $payload['gameId']);
     }
@@ -127,7 +130,9 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         $player = $this->createUser('player', 'ROLE_PLAYER');
         $this->createGame(GameStatus::Lobby, $player);
         $startedGameId = $this->createGame(GameStatus::Started, $this->createUser('other', 'ROLE_PLAYER'));
-        $invitation = new Invitation()->setUuid(Uuid::v4())->setGame($entityManager->getReference(Game::class, $startedGameId));
+        $startedGame = $entityManager->getReference(Game::class, $startedGameId);
+        self::assertInstanceOf(Game::class, $startedGame);
+        $invitation = new Invitation()->setUuid(Uuid::v4())->setGame($startedGame);
         $entityManager->persist($invitation);
         $entityManager->flush();
 
@@ -136,6 +141,7 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         $client->loginUser($player);
         $payload = $this->getLoginSuccess($client);
 
+        self::assertIsString($payload['redirect'] ?? null);
         self::assertSame('/playerprofile', parse_url($payload['redirect'], PHP_URL_PATH));
         self::assertSame('GAME_ALREADY_STARTED', $payload['invitationError']);
         self::assertArrayNotHasKey('gameId', $payload);
@@ -195,8 +201,10 @@ final class LoginSuccessRedirectEndpointTest extends WebTestCase
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($payload);
         self::assertTrue($payload['success']);
+        /** @var array<string, mixed> $result */
+        $result = $payload;
 
-        return $payload;
+        return $result;
     }
 
     private function createUser(string $label, string $role): User

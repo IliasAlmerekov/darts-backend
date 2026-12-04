@@ -49,14 +49,15 @@ final class GameThrowControllerTest extends TestCase
         $dto = new ThrowRequest();
         $throwService = $this->createMock(GameThrowServiceInterface::class);
         $deltaService = self::createStub(GameStateReaderInterface::class);
+        $ack = $this->dummyThrowAckDto();
         $throwService->expects(self::once())
             ->method('recordThrowAck')
             ->with(777, $dto, $deltaService)
-            ->willReturn($this->dummyThrowAckDto());
+            ->willReturn($ack);
 
         $response = $this->controller->throwDelta(777, $throwService, $deltaService, $dto);
 
-        self::assertInstanceOf(ThrowAckDto::class, $response);
+        self::assertSame($ack, $response);
         self::assertSame(777, $response->gameId);
     }
 

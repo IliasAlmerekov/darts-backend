@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Dto\GameSummaryFinishedPlayerDto;
-use App\Dto\GameSummaryResponseDto;
 use App\Dto\ParticipantTotalsDto;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
@@ -107,11 +106,11 @@ final class GameFinishServiceTest extends TestCase
         self::assertTrue($player1->isWinner());
         self::assertFalse($player2->isWinner());
 
-        self::assertInstanceOf(GameSummaryResponseDto::class, $summary);
         self::assertSame(42, $summary->gameId);
         self::assertNotNull($summary->finishedAt);
-        self::assertSame(1, $summary->winner?->id);
-        self::assertSame('Player 1', $summary->winner?->username);
+        self::assertNotNull($summary->winner);
+        self::assertSame(1, $summary->winner->id);
+        self::assertSame('Player 1', $summary->winner->username);
         self::assertSame(5, $summary->winnerRoundsPlayed);
         self::assertSame(60.2, $summary->winnerRoundAverage);
 
@@ -174,11 +173,11 @@ final class GameFinishServiceTest extends TestCase
 
         $summary = $service->getGameSummary($game);
 
-        self::assertInstanceOf(GameSummaryResponseDto::class, $summary);
         self::assertSame(5, $summary->winnerRoundsPlayed);
         self::assertSame(60.0, $summary->winnerRoundAverage);
         self::assertCount(3, $summary->finishedPlayers);
         self::assertSame([5, 10, 0], array_map(static fn (GameSummaryFinishedPlayerDto $player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
+        self::assertSame(60.0, $summary->finishedPlayers[0]->roundAverage);
         self::assertSame(29.1, $summary->finishedPlayers[1]->roundAverage);
         // A participant who threw nothing averages 0.
         self::assertSame(0.0, $summary->finishedPlayers[2]->roundAverage);
@@ -301,10 +300,22 @@ final class GameFinishServiceTest extends TestCase
             ]]);
         $service = $this->createService($gamePlayersRepository, $playerStatisticsRepository, $game);
 
-        self::assertSame([
-            ['playerId' => 2, 'username' => 'Champion', 'position' => 2, 'placement' => 1, 'roundsPlayed' => 4, 'roundAverage' => 60.0],
-            ['playerId' => 1, 'username' => 'Runner up', 'position' => 1, 'placement' => 2, 'roundsPlayed' => 0, 'roundAverage' => 0.0],
-        ], $service->buildFinishedPlayersList(56));
+        $game->setStatus(GameStatus::Finished);
+        $summary = $service->getGameSummary($game);
+
+        self::assertCount(2, $summary->finishedPlayers);
+        self::assertSame(2, $summary->finishedPlayers[0]->playerId);
+        self::assertSame('Champion', $summary->finishedPlayers[0]->username);
+        self::assertSame(2, $summary->finishedPlayers[0]->position);
+        self::assertSame(1, $summary->finishedPlayers[0]->placement);
+        self::assertSame(4, $summary->finishedPlayers[0]->roundsPlayed);
+        self::assertSame(60.0, $summary->finishedPlayers[0]->roundAverage);
+        self::assertSame(1, $summary->finishedPlayers[1]->playerId);
+        self::assertSame('Runner up', $summary->finishedPlayers[1]->username);
+        self::assertSame(1, $summary->finishedPlayers[1]->position);
+        self::assertSame(2, $summary->finishedPlayers[1]->placement);
+        self::assertSame(0, $summary->finishedPlayers[1]->roundsPlayed);
+        self::assertSame(0.0, $summary->finishedPlayers[1]->roundAverage);
     }
 
     /**

@@ -75,7 +75,7 @@ final readonly class InvitationService implements InvitationServiceInterface
         $this->gameAccessService->assertAdmin();
         $gameId = $game->getGameId() ?? throw new GameNotFoundException();
         $invitation = $this->createOrGetInvitation($game);
-        $users = $this->getUsersForGame($game);
+        $users = $this->getUsersForGame($gameId);
         $invitationLink = $this->router->generate('join_invitation', ['uuid' => $invitation->getUuid()]);
 
         return new InvitationResponseDto($gameId, $invitationLink, $users);
@@ -84,15 +84,8 @@ final readonly class InvitationService implements InvitationServiceInterface
     /**
      * @return array<int, array{id:int|null,username:string|null}>
      */
-    #[Override]
-    public function getUsersForGame(Game $game): array
+    private function getUsersForGame(int $gameId): array
     {
-        $this->gameAccessService->assertAdmin();
-        $gameId = $game->getGameId();
-        if (null === $gameId) {
-            return [];
-        }
-
         $players = $this->gamePlayersRepository->findByGameId($gameId);
         $users = [];
         foreach ($players as $player) {

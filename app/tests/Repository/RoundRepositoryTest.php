@@ -35,13 +35,15 @@ final class RoundRepositoryTest extends KernelTestCase
     {
         $game = $this->createGame();
         $this->entityManager->flush();
+        $gameId = $game->getGameId();
+        self::assertNotNull($gameId);
 
-        self::assertFalse($this->repository->existsForGame($game->getGameId()));
+        self::assertFalse($this->repository->existsForGame($gameId));
 
         $this->createRound($game, roundNumber: 1, finished: false);
         $this->entityManager->flush();
 
-        self::assertTrue($this->repository->existsForGame($game->getGameId()));
+        self::assertTrue($this->repository->existsForGame($gameId));
     }
 
     private function createGame(): Game

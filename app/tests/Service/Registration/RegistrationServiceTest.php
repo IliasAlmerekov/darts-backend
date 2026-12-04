@@ -58,10 +58,10 @@ final class RegistrationServiceTest extends TestCase
         $result = $this->service->register($request);
 
         self::assertSame($persistedUser, $result);
-        self::assertInstanceOf(User::class, $persistedUser);
         self::assertSame('alice', $persistedUser->getUsername());
         self::assertSame('alice@db-n.com', $persistedUser->getEmail());
         self::assertSame('hashed_secret12', $persistedUser->getPassword());
+        self::assertFalse($persistedUser->isGuest());
         self::assertContains('ROLE_PLAYER', $persistedUser->getRoles());
     }
 

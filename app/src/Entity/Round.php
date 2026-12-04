@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\RoundRepository;
-use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -14,7 +13,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Entity(repositoryClass: RoundRepository::class)
  * This class represents a round of a game.
  */
 #[ORM\Entity(repositoryClass: RoundRepository::class)]
@@ -29,13 +27,14 @@ class Round
     private ?int $roundId = null;
     #[ORM\ManyToOne(inversedBy: 'rounds')]
     #[ORM\JoinColumn(referencedColumnName: 'game_id', nullable: false)]
-    private ?Game $game = null;
+    private Game $game;
     #[ORM\Column]
-    private ?int $roundNumber = null;
+    private int $roundNumber;
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?DateTimeInterface $startedAt = null;
+    private ?DateTimeImmutable $startedAt = null;
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?DateTimeInterface $finishedAt = null;
+    private ?DateTimeImmutable $finishedAt = null;
+    /** @var Collection<int, RoundThrows> */
     #[ORM\OneToMany(
         targetEntity: RoundThrows::class,
         mappedBy: 'round',
@@ -49,24 +48,7 @@ class Round
         $this->roundThrows = new ArrayCollection();
     }
 
-    public function getRoundId(): ?int
-    {
-        return $this->roundId;
-    }
-
-    public function setRoundId(int $roundId): static
-    {
-        $this->roundId = $roundId;
-
-        return $this;
-    }
-
-    public function getGame(): ?Game
-    {
-        return $this->game;
-    }
-
-    public function setGame(?Game $game): static
+    public function setGame(Game $game): static
     {
         $this->game = $game;
 
@@ -75,7 +57,7 @@ class Round
 
     public function getRoundNumber(): ?int
     {
-        return $this->roundNumber;
+        return $this->roundNumber ?? null;
     }
 
     public function setRoundNumber(int $roundNumber): static
@@ -85,28 +67,28 @@ class Round
         return $this;
     }
 
-    public function getStartedAt(): ?DateTimeInterface
+    public function getStartedAt(): ?DateTimeImmutable
     {
         return $this->startedAt;
     }
 
     public function setStartedAt(?DateTimeInterface $startedAt): static
     {
-        $this->startedAt = $startedAt instanceof DateTimeImmutable || !$startedAt instanceof DateTime
+        $this->startedAt = !$startedAt instanceof DateTimeInterface || $startedAt instanceof DateTimeImmutable
             ? $startedAt
             : DateTimeImmutable::createFromInterface($startedAt);
 
         return $this;
     }
 
-    public function getFinishedAt(): ?DateTimeInterface
+    public function getFinishedAt(): ?DateTimeImmutable
     {
         return $this->finishedAt;
     }
 
     public function setFinishedAt(?DateTimeInterface $finishedAt): static
     {
-        $this->finishedAt = $finishedAt instanceof DateTimeImmutable || !$finishedAt instanceof DateTime
+        $this->finishedAt = !$finishedAt instanceof DateTimeInterface || $finishedAt instanceof DateTimeImmutable
             ? $finishedAt
             : DateTimeImmutable::createFromInterface($finishedAt);
 
@@ -126,15 +108,6 @@ class Round
         if (!$this->roundThrows->contains($roundThrow)) {
             $this->roundThrows->add($roundThrow);
             $roundThrow->setRound($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRoundThrow(RoundThrows $roundThrow): static
-    {
-        if ($this->roundThrows->removeElement($roundThrow)) {
-            // orphanRemoval will delete on a flush
         }
 
         return $this;

@@ -39,7 +39,9 @@ final class GameStartResponseEndpointTest extends WebTestCase
         $body = $this->decode($start);
         self::assertSame($gameId, $body['id'] ?? null);
         self::assertSame('started', $body['status'] ?? null);
-        self::assertCount(2, $body['players'] ?? []);
+        $players = $body['players'] ?? null;
+        self::assertIsArray($players);
+        self::assertCount(2, $players);
 
         $state = $this->getState($gameId);
         self::assertSame($this->decode($state), $body);
@@ -93,7 +95,9 @@ final class GameStartResponseEndpointTest extends WebTestCase
     {
         $body = json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        /** @var array<string, mixed> $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 }

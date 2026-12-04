@@ -13,12 +13,14 @@ use App\Enum\GameStatus;
 use App\Enum\OutRule;
 use App\Tests\Support\TestSeatFactory;
 use DateTimeImmutable;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\DataCollector\TimeDataCollector;
 
 #[CoversNothing]
 #[Group('benchmark')]
@@ -210,6 +212,7 @@ final class GameEndpointsBaselineTest extends WebTestCase
         self::assertCount(1, array_unique($sqlCounts), sprintf('SQL count for %s [%s] should be stable across runs.', $endpoint, $scenario));
 
         $latencies = array_values(array_map(static fn (array $measurement): float => $measurement['latencyMs'], $measurements));
+        self::assertNotEmpty($latencies);
         sort($latencies);
         $sqlTimes = array_values(array_map(static fn (array $measurement): float => $measurement['sqlTimeMs'], $measurements));
         sort($sqlTimes);
@@ -255,10 +258,10 @@ final class GameEndpointsBaselineTest extends WebTestCase
         self::assertNotFalse($profile, sprintf('Profiler is missing for %s %s.', $method, $uri));
         self::assertNotNull($profile, sprintf('Profiler is null for %s %s.', $method, $uri));
 
-        /** @var object $dbCollector */
         $dbCollector = $profile->getCollector('db');
-        /** @var object $timeCollector */
+        self::assertInstanceOf(DoctrineDataCollector::class, $dbCollector);
         $timeCollector = $profile->getCollector('time');
+        self::assertInstanceOf(TimeDataCollector::class, $timeCollector);
 
         return [
             'sqlCount' => $dbCollector->getQueryCount(),
@@ -371,10 +374,13 @@ final class GameEndpointsBaselineTest extends WebTestCase
                 $newScore = $currentScore - $value;
                 $gamePlayer->setScore($newScore);
 
+                $player = $gamePlayer->getPlayer();
+                self::assertInstanceOf(User::class, $player);
+
                 $throw = new RoundThrows()
                     ->setGame($game)
                     ->setRound($round)
-                    ->setPlayer($gamePlayer->getPlayer())
+                    ->setPlayer($player)
                     ->setThrowNumber($throwNumber)
                     ->setValue($value)
                     ->setIsBust(false)

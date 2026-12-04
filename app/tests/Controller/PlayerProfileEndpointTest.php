@@ -92,13 +92,15 @@ final class PlayerProfileEndpointTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $adminStats = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($adminStats);
+        $adminItems = $adminStats['items'] ?? null;
+        self::assertIsArray($adminItems);
         $rows = array_values(array_filter(
-            $adminStats['items'],
-            static fn (array $row): bool => $row['playerId'] === $player->getId()
+            $adminItems,
+            static fn (mixed $row): bool => is_array($row) && ($row['playerId'] ?? null) === $player->getId()
         ));
         self::assertCount(1, $rows);
-        self::assertSame($rows[0]['gamesPlayed'], $stats['gamesPlayed']);
-        self::assertSame($rows[0]['scoreAverage'], $stats['scoreAverage']);
+        self::assertSame($rows[0]['gamesPlayed'] ?? null, $stats['gamesPlayed']);
+        self::assertSame($rows[0]['scoreAverage'] ?? null, $stats['scoreAverage']);
     }
 
     /**
@@ -155,13 +157,15 @@ final class PlayerProfileEndpointTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $summary = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($summary);
+        $finishedPlayers = $summary['finishedPlayers'] ?? null;
+        self::assertIsArray($finishedPlayers);
         $own = array_values(array_filter(
-            $summary['finishedPlayers'],
-            static fn (array $row): bool => $row['playerId'] === $player->getId()
+            $finishedPlayers,
+            static fn (mixed $row): bool => is_array($row) && ($row['playerId'] ?? null) === $player->getId()
         ));
         self::assertCount(1, $own);
-        self::assertSame(2, $own[0]['placement']);
-        self::assertSame(90.0, $own[0]['roundAverage']);
+        self::assertSame(2, $own[0]['placement'] ?? null);
+        self::assertSame(90.0, $own[0]['roundAverage'] ?? null);
     }
 
     /**
@@ -574,7 +578,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{playerId: int|null, displayName: string|null, stats: array<string, mixed>, ...}
      */
     private function getPublicProfile(KernelBrowser $client, User $player): array
     {
@@ -583,12 +587,15 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
         $body = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        self::assertIsArray($body['stats'] ?? null);
+        /** @var array{playerId: int|null, displayName: string|null, stats: array<string, mixed>, ...} $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{stats: array<string, mixed>, recentGames: list<array<string, mixed>>, registeredAt: string|null, ...}
      */
     private function getProfile(KernelBrowser $client): array
     {
@@ -597,8 +604,12 @@ final class PlayerProfileEndpointTest extends WebTestCase
 
         $body = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        self::assertIsArray($body['stats'] ?? null);
+        self::assertIsArray($body['recentGames'] ?? null);
+        /** @var array{stats: array<string, mixed>, recentGames: list<array<string, mixed>>, registeredAt: string|null, ...} $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     /**
@@ -614,6 +625,7 @@ final class PlayerProfileEndpointTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $profile = $client->getProfile();
         self::assertNotFalse($profile);
+        self::assertNotNull($profile);
 
         /** @var DoctrineDataCollector $dbCollector */
         $dbCollector = $profile->getCollector('db');

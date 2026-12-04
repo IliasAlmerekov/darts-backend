@@ -14,6 +14,6 @@ final class PayloadCodeController
 {
     public function __invoke(#[MapRequestPayload] PayloadCodeRequest $request): JsonResponse
     {
-        return new JsonResponse(['success' => true]);
+        return new JsonResponse(['success' => true, 'email' => $request->email]);
     }
 }

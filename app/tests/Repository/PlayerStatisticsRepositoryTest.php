@@ -97,8 +97,8 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $rows = $this->repo->getPlayerStatistics(10, 0, 'average', 'DESC');
         $normalizedRows = array_map(static fn (array $row): array => [
-            'playerId' => (int) $row['playerId'],
-            'username' => (string) $row['username'],
+            'playerId' => $row['playerId'],
+            'username' => $row['username'],
             'gamesPlayed' => (int) $row['gamesPlayed'],
             'totalValue' => round((float) $row['totalValue'], 4),
             'dartsThrown' => (int) $row['dartsThrown'],
@@ -150,8 +150,8 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
         $rows = $this->repo->getPlayerStatistics(1, 0, 'gamesPlayed', 'DESC');
 
         self::assertCount(1, $rows);
-        self::assertSame($alice->getId(), (int) $rows[0]['playerId']);
-        self::assertSame('2', (string) $rows[0]['gamesPlayed']);
+        self::assertSame($alice->getId(), $rows[0]['playerId']);
+        self::assertSame(2, (int) $rows[0]['gamesPlayed']);
     }
 
     public function testGetParticipantTotalsForGamesAppliesTheTurnRules(): void
@@ -241,14 +241,14 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $list = array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0),
-            static fn (array $row): bool => (int) $row['playerId'] === $alice->getId()
+            static fn (array $row): bool => $row['playerId'] === $alice->getId()
         ));
         $single = $this->repo->getPlayerStatisticsForPlayer((int) $alice->getId());
 
         self::assertCount(1, $list);
         self::assertNotNull($single);
         self::assertSame($list[0], $single);
-        self::assertSame('2', (string) $single['dartsThrown']);
+        self::assertSame('2', $single['dartsThrown']);
         self::assertSame(90.0, (float) $single['scoreAverage']);
     }
 
@@ -283,7 +283,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $listRows = array_values(array_filter(
             $this->repo->getPlayerStatistics(100, 0),
-            static fn (array $row): bool => (int) $row['playerId'] === $alice->getId()
+            static fn (array $row): bool => $row['playerId'] === $alice->getId()
         ));
 
         self::assertSame($listRows[0], $this->repo->getPlayerStatisticsForPlayer((int) $alice->getId()));
@@ -302,7 +302,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $listRows = array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0),
-            static fn (array $row): bool => (int) $row['playerId'] === $blank->getId()
+            static fn (array $row): bool => $row['playerId'] === $blank->getId()
         ));
         $single = $this->repo->getPlayerStatisticsForPlayer((int) $blank->getId());
 
@@ -324,7 +324,7 @@ final class PlayerStatisticsRepositoryTest extends KernelTestCase
 
         $names = array_column(array_values(array_filter(
             $this->repo->getPlayerStatistics(1000, 0, 'name', 'ASC'),
-            static fn (array $row): bool => in_array((int) $row['playerId'], [$blank->getId(), $named->getId()], true)
+            static fn (array $row): bool => in_array($row['playerId'], [$blank->getId(), $named->getId()], true)
         )), 'username');
 
         self::assertSame(['Mm sort', 'zz-sort-blank'], $names);

@@ -127,8 +127,9 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
         $body = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
         $this->entityManager->clear();
+        self::assertIsInt($body['gameId'] ?? null);
 
-        return (int) ($body['gameId'] ?? 0);
+        return $body['gameId'];
     }
 
     /**
@@ -139,7 +140,11 @@ final class RematchSeatOrderEndpointTest extends WebTestCase
         $labels = [(int) $this->a->getId() => 'a', (int) $this->b->getId() => 'b', (int) $this->c->getId() => 'c'];
         $ids = $this->entityManager->getConnection()->fetchFirstColumn('SELECT player_id FROM game_players WHERE game_id = ? ORDER BY position, game_player_id', [$gameId]);
 
-        return array_map(static fn (mixed $id): string => $labels[(int) $id] ?? 'unknown', $ids);
+        return array_map(static function (mixed $id) use ($labels): string {
+            self::assertIsNumeric($id);
+
+            return $labels[(int) $id] ?? 'unknown';
+        }, $ids);
     }
 
     /**
