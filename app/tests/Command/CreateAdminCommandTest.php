@@ -8,6 +8,7 @@ use App\Command\CreateAdminCommand;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Repository\UserRepositoryInterface;
+use App\Service\Security\AdminAccountCreatorInterface;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -194,8 +195,7 @@ final class CreateAdminCommandTest extends KernelTestCase
 
         return new CommandTester(new CreateAdminCommand(
             $container->get(UserRepositoryInterface::class),
-            $container->get(EntityManagerInterface::class),
-            $container->get(UserPasswordHasherInterface::class),
+            $container->get(AdminAccountCreatorInterface::class),
             $container->get(ValidatorInterface::class),
             $stdinIsTerminal,
         ));

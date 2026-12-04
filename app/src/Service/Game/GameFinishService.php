@@ -45,9 +45,11 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     #[Override]
     public function finishGame(Game $game, ?DateTimeInterface $finishedAt = null): GameSummaryResponseDto
     {
-        $timestamp = $finishedAt instanceof DateTimeImmutable
-            ? $finishedAt
-            : ($finishedAt instanceof DateTime ? DateTimeImmutable::createFromInterface($finishedAt) : new DateTimeImmutable());
+        $timestamp = match (true) {
+            $finishedAt instanceof DateTimeImmutable => $finishedAt,
+            $finishedAt instanceof DateTime => DateTimeImmutable::createFromInterface($finishedAt),
+            default => new DateTimeImmutable(),
+        };
         // The route loaded the game before this transaction: rank the committed scores, not that snapshot.
         $gameId = $game->getGameId() ?? throw new GameNotFoundException();
 

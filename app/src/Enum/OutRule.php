@@ -16,7 +16,11 @@ enum OutRule: string
      */
     public static function fromFlags(bool $doubleOut, bool $tripleOut): self
     {
-        return $doubleOut ? self::Double : ($tripleOut ? self::Triple : self::Single);
+        return match (true) {
+            $doubleOut => self::Double,
+            $tripleOut => self::Triple,
+            default => self::Single,
+        };
     }
 
     public function isDeadScore(int $remaining): bool

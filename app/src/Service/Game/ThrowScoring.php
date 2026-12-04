@@ -20,7 +20,12 @@ final class ThrowScoring
                 $isTriple => 'Triple throws require a base value between 1 and 20.', $isDouble => 'Double throws require a base value between 1 and 20, or 25 for bull.', default => 'Single throws require a base value between 0 and 20, or 25 for bull.',
             });
         }
-        $value = $baseValue * ($isTriple ? 3 : ($isDouble ? 2 : 1));
+        $multiplier = match (true) {
+            $isTriple => 3,
+            $isDouble => 2,
+            default => 1,
+        };
+        $value = $baseValue * $multiplier;
         $remaining = $score - $value;
         $bust = $remaining < 0
             || $rule->isDeadScore($remaining)

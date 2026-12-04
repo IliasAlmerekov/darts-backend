@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\EventSubscriber\RememberedLoginRefreshSubscriber;
 use App\Security\RememberedLoginPolicy;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -16,6 +17,7 @@ use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\RememberMe\RememberMeDetails;
 use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
 
@@ -56,6 +58,22 @@ final class RememberedLoginRefreshSubscriberTest extends TestCase
         $this->dispatch(new NullToken(), $handler, 'player@test.dev');
     }
 
+    public function testRejectedCookieIsClearedAndLoggedAtWarningWithoutFailing(): void
+    {
+        $player = $this->user('player', ['ROLE_PLAYER']);
+        $handler = $this->createMock(RememberMeHandlerInterface::class);
+        $handler->expects(self::once())
+            ->method('consumeRememberMeCookie')
+            ->willThrowException(new AuthenticationException('stale'));
+        $handler->expects(self::once())->method('clearRememberMeCookie');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())
+            ->method('warning')
+            ->with('Skipped remember-me refresh for rejected cookie.', ['exception' => AuthenticationException::class]);
+
+        $this->dispatch(new UsernamePasswordToken($player, 'main', $player->getRoles()), $handler, 'player@test.dev', $logger);
+    }
+
     /**
      * @param list<string> $roles
      */
@@ -64,7 +82,7 @@ final class RememberedLoginRefreshSubscriberTest extends TestCase
         return new User()->setEmail($username.'@test.dev')->setUsername($username)->setRoles($roles);
     }
 
-    private function dispatch(TokenInterface $token, RememberMeHandlerInterface $handler, string $cookieIdentifier): void
+    private function dispatch(TokenInterface $token, RememberMeHandlerInterface $handler, string $cookieIdentifier, ?LoggerInterface $logger = null): void
     {
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken($token);
@@ -72,7 +90,7 @@ final class RememberedLoginRefreshSubscriberTest extends TestCase
         $request = Request::create('/api/login/success', cookies: [self::COOKIE_NAME => $cookie]);
         $event = new ResponseEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new Response());
 
-        new RememberedLoginRefreshSubscriber($tokenStorage, $handler, new RememberedLoginPolicy(), self::COOKIE_NAME)
+        new RememberedLoginRefreshSubscriber($tokenStorage, $handler, new RememberedLoginPolicy(), self::COOKIE_NAME, $logger ?? self::createStub(LoggerInterface::class))
             ->onKernelResponse($event);
     }
 }

@@ -40,7 +40,11 @@ final readonly class GameStateVersionService implements GameStateVersionServiceI
                 (string) ($gamePlayer->getPosition() ?? 'n'),
                 (string) ($gamePlayer->getPlacement() ?? 'n'),
                 (string) ($gamePlayer->getScore() ?? 'n'),
-                null === $isWinner ? 'n' : ($isWinner ? '1' : '0'),
+                match ($isWinner) {
+                    null => 'n',
+                    true => '1',
+                    false => '0',
+                },
             ]);
         }
 
