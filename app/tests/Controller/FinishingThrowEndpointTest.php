@@ -264,8 +264,10 @@ final class FinishingThrowEndpointTest extends WebTestCase
     {
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
+        /** @var array<string, mixed> $result */
+        $result = $body;
 
-        return $body;
+        return $result;
     }
 
     /**
@@ -275,8 +277,10 @@ final class FinishingThrowEndpointTest extends WebTestCase
     {
         $row = $this->entityManager->getConnection()->fetchAssociative('SELECT status, round FROM game WHERE game_id = ?', [$this->gameId]);
         self::assertIsArray($row);
+        self::assertIsString($row['status']);
+        self::assertIsNumeric($row['round']);
 
-        return ['status' => (string) $row['status'], 'round' => (int) $row['round']];
+        return ['status' => $row['status'], 'round' => (int) $row['round']];
     }
 
     /**
@@ -292,6 +296,7 @@ final class FinishingThrowEndpointTest extends WebTestCase
         );
         $finished = [];
         foreach ($rows as $row) {
+            self::assertIsNumeric($row['round_number']);
             $roundNumber = (int) $row['round_number'];
             self::assertArrayNotHasKey($roundNumber, $finished, sprintf('Round %d exists twice.', $roundNumber));
             $finished[$roundNumber] = null !== $row['finished_at'];

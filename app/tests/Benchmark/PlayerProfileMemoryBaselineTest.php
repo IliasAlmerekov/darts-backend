@@ -47,9 +47,10 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
     protected function tearDown(): void
     {
         $this->stopServer();
-        if (null !== $this->workDir) {
+        $workDir = $this->workDir;
+        if (null !== $workDir) {
             $this->emptyWorkDir();
-            rmdir($this->workDir);
+            rmdir($workDir);
         }
         parent::tearDown();
     }
@@ -193,6 +194,14 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
     private function serverEnvironment(Connection $connection, string $databaseName): array
     {
         $params = $connection->getParams();
+        $user = $params['user'] ?? '';
+        $password = $params['password'] ?? '';
+        $host = $params['host'] ?? '';
+        $port = $params['port'] ?? 3306;
+        self::assertIsString($user);
+        self::assertIsString($password);
+        self::assertIsString($host);
+        self::assertTrue(is_int($port) || is_string($port));
 
         return [
             ...getenv(),
@@ -201,10 +210,10 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
             'SHELL_VERBOSITY' => '0',
             'DATABASE_URL' => sprintf(
                 'mysql://%s:%s@%s:%d/%s?serverVersion=8.4.8&charset=utf8mb4',
-                rawurlencode((string) ($params['user'] ?? '')),
-                rawurlencode((string) ($params['password'] ?? '')),
-                (string) ($params['host'] ?? ''),
-                (int) ($params['port'] ?? 3306),
+                rawurlencode($user),
+                rawurlencode($password),
+                $host,
+                $port,
                 $databaseName,
             ),
         ];
@@ -247,7 +256,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
         $address = (string) stream_socket_get_name($socket, false);
         fclose($socket);
 
-        $this->server = proc_open(
+        $server = proc_open(
             [
                 PHP_BINARY,
                 '-d', 'memory_limit=64M',
@@ -267,7 +276,8 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
             $projectDir,
             $env,
         );
-        self::assertIsResource($this->server);
+        self::assertIsResource($server);
+        $this->server = $server;
 
         $origin = 'http://'.$address;
         for ($attempt = 0; $attempt < 100; ++$attempt) {
@@ -298,7 +308,8 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
 
     private function emptyWorkDir(): void
     {
-        array_map(unlink(...), glob($this->workDir.'/*') ?: []);
+        $files = glob($this->workDir.'/*');
+        array_map(unlink(...), false !== $files ? $files : []);
     }
 
     private function serverLog(): string
@@ -332,7 +343,12 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
             $peaks[] = 200 === $response['status'] ? $this->lastPeak() : 0;
         }
         sort($times);
+        self::assertNotEmpty($peaks);
         $log = $this->serverLog();
+        $decoded = json_decode($response['body'], true);
+        $mostHitSegment = is_array($decoded) && is_array($decoded['stats'] ?? null)
+            ? ($decoded['stats']['mostHitSegment'] ?? null)
+            : null;
 
         return [
             'status' => $response['status'],
@@ -341,7 +357,7 @@ final class PlayerProfileMemoryBaselineTest extends KernelTestCase
             'bytes' => strlen($response['body']),
             'sha256' => hash('sha256', $response['body']),
             'error' => 1 === preg_match('/(?:Allowed|Hard) memory[^\n"]*?exhausted/', $log, $match) ? $match[0] : '',
-            'mostHitSegment' => json_decode($response['body'], true)['stats']['mostHitSegment'] ?? null,
+            'mostHitSegment' => $mostHitSegment,
         ];
     }
 

@@ -43,14 +43,26 @@ final readonly class GameSettingsService implements GameSettingsServiceInterface
     #[Override]
     public function applySettings(Game $game, GameSettingsRequest $dto): void
     {
+        $this->assertEditable($game, $dto);
+        $outRule = $this->resolveOutRule($game, $dto);
+
+        if (null !== $dto->startScore) {
+            $game->setStartScore($dto->startScore);
+        }
+        $game->setOutRule($outRule);
+
+        $this->entityManager->flush();
+    }
+
+    private function assertEditable(Game $game, GameSettingsRequest $dto): void
+    {
         $status = $game->getStatus();
-        $isLobby = GameStatus::Lobby === $status;
         $isStarted = GameStatus::Started === $status;
-        if (!$isLobby && !$isStarted) {
+        if (GameStatus::Lobby !== $status && !$isStarted) {
             throw new SettingsNotEditableException();
         }
 
-        if (null === $dto->startScore && null === $dto->outMode && null === $dto->doubleOut && null === $dto->tripleOut) {
+        if (!$this->hasAnySetting($dto)) {
             throw new NoSettingsProvidedException();
         }
 
@@ -58,37 +70,36 @@ final readonly class GameSettingsService implements GameSettingsServiceInterface
             throw new StartScoreCannotBeChangedAfterStartException();
         }
 
-        $sendsOutRule = null !== $dto->outMode || null !== $dto->doubleOut || null !== $dto->tripleOut;
-        if ($sendsOutRule && $isStarted && $this->roundThrowsRepository->count(['game' => $game]) > 0) {
+        if ($this->sendsOutRule($dto) && $isStarted && $this->roundThrowsRepository->count(['game' => $game]) > 0) {
             throw new OutRuleCannotBeChangedAfterFirstThrowException();
         }
+    }
 
+    private function hasAnySetting(GameSettingsRequest $dto): bool
+    {
+        return null !== $dto->startScore || $this->sendsOutRule($dto);
+    }
+
+    private function sendsOutRule(GameSettingsRequest $dto): bool
+    {
+        return null !== $dto->outMode || null !== $dto->doubleOut || null !== $dto->tripleOut;
+    }
+
+    private function resolveOutRule(Game $game, GameSettingsRequest $dto): OutRule
+    {
         // outMode takes precedence over the flags, so a sent conflicting pair is rejected before it can hide it.
         ConflictingOutRulesException::assertCompatible(true === $dto->doubleOut, true === $dto->tripleOut);
-
-        $doubleOut = $game->isDoubleOut();
-        $tripleOut = $game->isTripleOut();
 
         if (null !== $dto->outMode) {
             $doubleOut = 'doubleout' === $dto->outMode;
             $tripleOut = 'tripleout' === $dto->outMode;
         } else {
-            if (null !== $dto->doubleOut) {
-                $doubleOut = $dto->doubleOut;
-            }
-
-            if (null !== $dto->tripleOut) {
-                $tripleOut = $dto->tripleOut;
-            }
+            $doubleOut = $dto->doubleOut ?? $game->isDoubleOut();
+            $tripleOut = $dto->tripleOut ?? $game->isTripleOut();
         }
 
         ConflictingOutRulesException::assertCompatible($doubleOut, $tripleOut);
 
-        if (null !== $dto->startScore) {
-            $game->setStartScore($dto->startScore);
-        }
-        $game->setOutRule(OutRule::fromFlags($doubleOut, $tripleOut));
-
-        $this->entityManager->flush();
+        return OutRule::fromFlags($doubleOut, $tripleOut);
     }
 }

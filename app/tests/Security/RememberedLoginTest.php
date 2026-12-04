@@ -44,7 +44,8 @@ final class RememberedLoginTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK, (string) $client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame($player->getId(), $payload['id']);
+        self::assertIsArray($payload);
+        self::assertSame($player->getId(), $payload['id'] ?? null);
     }
 
     public function testVisitWithinSevenDaysReissuesTheCookieWithAFreshLifetime(): void
@@ -178,7 +179,7 @@ final class RememberedLoginTest extends WebTestCase
         $admin = $this->createUser('adminparam', ['ROLE_ADMIN']);
 
         SameOriginLogin::postFields($client, [
-            '_username' => $admin->getEmail(),
+            '_username' => (string) $admin->getEmail(),
             '_password' => self::LOGIN_PASSWORD,
             '_remember_me' => '1',
         ]);
@@ -268,8 +269,9 @@ final class RememberedLoginTest extends WebTestCase
     private function isAuthenticated(KernelBrowser $client): bool
     {
         $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
 
-        return true === $payload['success'];
+        return true === ($payload['success'] ?? null);
     }
 
     private function dropSessionCookie(KernelBrowser $client): void
@@ -298,6 +300,7 @@ final class RememberedLoginTest extends WebTestCase
     private function lastUsedTimestamp(): int
     {
         $lastUsed = self::getContainer()->get(Connection::class)->fetchOne('SELECT lastUsed FROM rememberme_token');
+        self::assertIsString($lastUsed);
 
         return (int) strtotime($lastUsed.' UTC');
     }
@@ -355,6 +358,9 @@ final class RememberedLoginTest extends WebTestCase
 
     private function tokenCount(): int
     {
-        return (int) self::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM rememberme_token');
+        $count = self::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM rememberme_token');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 }

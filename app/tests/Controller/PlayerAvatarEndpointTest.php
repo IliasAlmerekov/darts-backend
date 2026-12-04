@@ -17,8 +17,8 @@ final class PlayerAvatarEndpointTest extends WebTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->originalEnv = $_ENV['AVATAR_DIR'] ?? null;
-        $this->originalServer = $_SERVER['AVATAR_DIR'] ?? null;
+        $this->originalEnv = is_string($_ENV['AVATAR_DIR'] ?? null) ? $_ENV['AVATAR_DIR'] : null;
+        $this->originalServer = is_string($_SERVER['AVATAR_DIR'] ?? null) ? $_SERVER['AVATAR_DIR'] : null;
     }
 
     protected function tearDown(): void

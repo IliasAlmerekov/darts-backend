@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Game;
-use App\Entity\GamePlayers;
 use App\Enum\GameStatus;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -91,11 +90,13 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
 
         return array_map(static function (array $row) use ($winnerRoundsByGameId, $connection): array {
             $gameId = $row['id'];
+            $date = $connection->convertToPHPValue($row['date'], Types::DATE_IMMUTABLE);
+            $finishedAt = $connection->convertToPHPValue($row['finishedAt'], Types::DATETIME_IMMUTABLE);
 
             return [
                 'id' => $gameId,
-                'date' => $connection->convertToPHPValue($row['date'], Types::DATE_IMMUTABLE),
-                'finishedAt' => $connection->convertToPHPValue($row['finishedAt'], Types::DATETIME_IMMUTABLE),
+                'date' => $date instanceof DateTimeImmutable ? $date : null,
+                'finishedAt' => $finishedAt instanceof DateTimeImmutable ? $finishedAt : null,
                 'playersCount' => $row['playersCount'],
                 'winnerName' => $row['winnerName'],
                 'winnerId' => $row['winnerId'],
@@ -118,7 +119,7 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
     #[Override]
     public function findOneByGameIdWithSeatsForUpdate(int $gameId): ?Game
     {
-        return $this->createQueryBuilder('g')
+        $result = $this->createQueryBuilder('g')
             ->addSelect('seat')
             ->leftJoin('g.gamePlayers', 'seat')
             ->andWhere('g.gameId = :gameId')
@@ -127,23 +128,21 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getOneOrNullResult();
+
+        return $result instanceof Game ? $result : null;
     }
 
     #[Override]
-    public function findOpenLobby(): ?Game
+    public function findOpenLobby(bool $forShare = false): ?Game
     {
-        return $this->createOpenLobbyQueryBuilder()
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
+        $query = $this->createOpenLobbyQueryBuilder()->getQuery();
+        if ($forShare) {
+            $query->setLockMode(LockMode::PESSIMISTIC_READ);
+        }
 
-    #[Override]
-    public function findOpenLobbyForShare(): ?Game
-    {
-        return $this->createOpenLobbyQueryBuilder()
-            ->getQuery()
-            ->setLockMode(LockMode::PESSIMISTIC_READ)
-            ->getOneOrNullResult();
+        $result = $query->getOneOrNullResult();
+
+        return $result instanceof Game ? $result : null;
     }
 
     #[Override]
@@ -229,10 +228,10 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
         $lastFinishedGameId = $row['lastFinishedGameId'] ?? null;
 
         return [
-            'tabletGame' => null !== $tabletGameId && is_string($tabletStatus)
+            'tabletGame' => is_numeric($tabletGameId) && is_string($tabletStatus)
                 ? ['gameId' => (int) $tabletGameId, 'status' => GameStatus::from($tabletStatus)]
                 : null,
-            'lastFinishedGameId' => null !== $lastFinishedGameId ? (int) $lastFinishedGameId : null,
+            'lastFinishedGameId' => is_numeric($lastFinishedGameId) ? (int) $lastFinishedGameId : null,
         ];
     }
 
@@ -245,32 +244,6 @@ final class GameRepository extends ServiceEntityRepository implements GameReposi
             ->setParameter('status', GameStatus::Finished)
             ->getQuery()
             ->getSingleScalarResult();
-    }
-
-    /**
-     * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
-     */
-    #[Override]
-    public function findRecentFinishedForPlayer(int $playerId, int $limit): array
-    {
-        /** @var list<array{gameId:int|string,finishedAt:DateTimeImmutable|null}> $rows */
-        $rows = $this->createQueryBuilder('g')
-            ->select('g.gameId AS gameId', 'g.finishedAt AS finishedAt', 'COALESCE(g.finishedAt, g.date) AS HIDDEN sortedAt')
-            ->innerJoin(GamePlayers::class, 'gp', 'WITH', 'gp.game = g')
-            ->andWhere('gp.player = :playerId')
-            ->andWhere('g.status = :status')
-            ->setParameter('playerId', $playerId)
-            ->setParameter('status', GameStatus::Finished)
-            ->orderBy('sortedAt', 'DESC')
-            ->addOrderBy('g.gameId', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getArrayResult();
-
-        return array_map(
-            static fn (array $row): array => ['gameId' => (int) $row['gameId'], 'finishedAt' => $row['finishedAt']],
-            $rows
-        );
     }
 
     /**

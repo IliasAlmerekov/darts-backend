@@ -7,24 +7,24 @@ namespace App\Dto;
 use OpenApi\Attributes as OA;
 
 /**
- * @phpstan-immutable
- * This class is used to serialize game stats
+ * This class is used to serialize game stats.
  *
  * @serialized
  */
-final class GameResponseDto
+final readonly class GameResponseDto
 {
     /**
      * Discriminator the frontend uses to tell a full-state payload from an ack.
      */
     #[OA\Property(type: 'string', enum: ['full-state'], example: 'full-state')]
-    public string $type = 'full-state';
+    public string $type;
 
     /**
-     * @param list<PlayerResponseDto>                   $players
-     * @param array<string, int|bool|string|array|null> $settings
+     * @param list<PlayerResponseDto>                                     $players
+     * @param array<string, int|bool|string|array<array-key, mixed>|null> $settings
      */
     public function __construct(public int $id, public string $status, public int $currentRound, public ?int $activePlayerId, public int $currentThrowCount, public array $players, public ?int $winnerId, public array $settings)
     {
+        $this->type = 'full-state';
     }
 }

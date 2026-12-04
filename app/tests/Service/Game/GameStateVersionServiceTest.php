@@ -62,7 +62,9 @@ final class GameStateVersionServiceTest extends TestCase
         $service = new GameStateVersionService(self::createStub(RoundThrowsRepositoryInterface::class));
         $before = $service->buildStateVersion($game, 123);
 
-        $game->getGamePlayers()->first()->setPlacement(1);
+        $firstPlayer = $game->getGamePlayers()->first();
+        self::assertInstanceOf(GamePlayers::class, $firstPlayer);
+        $firstPlayer->setPlacement(1);
 
         self::assertNotSame($before, $service->buildStateVersion($game, 123));
     }

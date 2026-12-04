@@ -47,10 +47,7 @@ final class PlayerThrowStatistics
     public static function build(int $gamesPlayed, ?float $scoreAverage, iterable $throws): PlayerProfileStatsDto
     {
         $fieldHits = array_fill_keys(PlayerProfileFieldHitsDto::FIELDS, 0);
-        $fieldHitsByOutRule = [];
-        foreach (OutRule::cases() as $outRule) {
-            $fieldHitsByOutRule[$outRule->value] = $fieldHits;
-        }
+        $fieldHitsByOutRule = self::emptyFieldHitsByOutRule($fieldHits);
         $segmentHits = array_fill_keys(PlayerProfileMostHitSegmentDto::SEGMENTS, 0);
         $wonGames = [];
         $remainingByGame = [];
@@ -59,10 +56,7 @@ final class PlayerThrowStatistics
         $checkoutAttempts = 0;
         /** @var array<int, array{hits:int, attempts:int}> $doubles per remaining score */
         $doubles = [];
-        $turnRoundId = null;
-        $turnStart = 0;
-        $turnDarts = [];
-        $turnReadable = true;
+        $turn = ['roundId' => null, 'start' => 0, 'darts' => [], 'readable' => true];
         $highestFinish = null;
 
         foreach ($throws as $throw) {
@@ -74,67 +68,131 @@ final class PlayerThrowStatistics
                 $wonGames[$gameId] = true;
             }
 
-            if ($throw['roundId'] !== $turnRoundId) {
-                $turnRoundId = $throw['roundId'];
-                $turnStart = $remaining;
-                $turnDarts = [];
-                $turnReadable = true;
-            }
             $segment = self::segment($throw);
             $label = self::dartLabel($segment, $throw);
-            $turnReadable = $turnReadable && null !== $label;
-            $turnDarts[] = $label ?? self::MISS;
-            if (null !== $segment && isset($segmentHits[$segment])) {
-                ++$segmentHits[$segment];
-            }
-            // MISS is no board field, and neither is a label such as T21 from a stored value.
-            if (null !== $label && isset($fieldHits[$label])) {
-                ++$fieldHits[$label];
-                ++$fieldHitsByOutRule[$throw['outRule']->value][$label];
-            }
+            $turn = self::advanceTurn($turn, $throw['roundId'], $remaining, $label);
+            self::recordHitCounts($segment, $label, $throw['outRule'], $segmentHits, $fieldHits, $fieldHitsByOutRule);
 
             $isCheckout = !$throw['isBust'] && 0 === $throw['score'];
-            $isAttempt = $throw['outRule']->canCheckOutInOneDart($remaining);
-            if ($isAttempt) {
+            if ($throw['outRule']->canCheckOutInOneDart($remaining)) {
                 ++$checkoutAttempts;
                 $checkoutHits += $isCheckout ? 1 : 0;
-            }
-            if ($isAttempt && OutRule::Double === $throw['outRule']) {
-                $doubles[$remaining] ??= ['hits' => 0, 'attempts' => 0];
-                ++$doubles[$remaining]['attempts'];
-                $doubles[$remaining]['hits'] += $isCheckout ? 1 : 0;
+                if (OutRule::Double === $throw['outRule']) {
+                    $doubles = self::recordDoubleAttempt($doubles, $remaining, $isCheckout);
+                }
             }
 
-            $darts = count($turnDarts);
-            // A finish with an unreadable dart is left out rather than shown with a wrong label.
-            if ($isCheckout && $turnReadable && (!$highestFinish instanceof PlayerProfileFinishDto
-                || $turnStart > $highestFinish->score
-                || ($turnStart === $highestFinish->score && $darts < $highestFinish->darts))
-            ) {
-                $highestFinish = new PlayerProfileFinishDto($turnStart, $darts, $turnDarts);
-            }
+            $highestFinish = self::updateHighestFinish($highestFinish, $isCheckout, $turn);
         }
 
         $wins = count($wonGames);
 
-        return new PlayerProfileStatsDto(
-            gamesPlayed: $gamesPlayed,
-            scoreAverage: $scoreAverage,
-            wins: $wins,
-            winRate: self::percent($wins, $gamesPlayed),
-            checkoutRate: self::percent($checkoutHits, $checkoutAttempts),
-            checkoutHits: $checkoutHits,
-            checkoutAttempts: $checkoutAttempts,
-            hitDistribution: self::fieldHitsList($fieldHits),
-            hitDistributionByOutRule: new PlayerProfileHitDistributionByOutRuleDto(
+        return new PlayerProfileStatsDto([
+            'gamesPlayed' => $gamesPlayed,
+            'scoreAverage' => $scoreAverage,
+            'wins' => $wins,
+            'winRate' => self::percent($wins, $gamesPlayed),
+            'checkoutRate' => self::percent($checkoutHits, $checkoutAttempts),
+            'checkoutHits' => $checkoutHits,
+            'checkoutAttempts' => $checkoutAttempts,
+            'hitDistribution' => self::fieldHitsList($fieldHits),
+            'hitDistributionByOutRule' => new PlayerProfileHitDistributionByOutRuleDto(
                 singleout: self::fieldHitsList($fieldHitsByOutRule[OutRule::Single->value]),
                 doubleout: self::fieldHitsList($fieldHitsByOutRule[OutRule::Double->value]),
                 tripleout: self::fieldHitsList($fieldHitsByOutRule[OutRule::Triple->value]),
             ),
-            mostHitSegment: self::mostHitSegment($segmentHits, $throwCount),
-            favoriteDoubles: self::favoriteDoubles($doubles),
-            highestFinish: $highestFinish,
-        );
+            'mostHitSegment' => self::mostHitSegment($segmentHits, $throwCount),
+            'favoriteDoubles' => self::favoriteDoubles($doubles),
+            'highestFinish' => $highestFinish,
+        ]);
+    }
+
+    /**
+     * @param array<string, int> $emptyFieldHits
+     *
+     * @return array<string, array<string, int>>
+     */
+    private static function emptyFieldHitsByOutRule(array $emptyFieldHits): array
+    {
+        $byOutRule = [];
+        foreach (OutRule::cases() as $outRule) {
+            $byOutRule[$outRule->value] = $emptyFieldHits;
+        }
+
+        return $byOutRule;
+    }
+
+    /**
+     * @param array{roundId:int|null, start:int, darts:list<string>, readable:bool} $turn
+     *
+     * @return array{roundId:int, start:int, darts:list<string>, readable:bool}
+     */
+    private static function advanceTurn(array $turn, int $roundId, int $remaining, ?string $label): array
+    {
+        if ($roundId !== $turn['roundId']) {
+            $turn = ['roundId' => $roundId, 'start' => $remaining, 'darts' => [], 'readable' => true];
+        }
+        $turn['readable'] = $turn['readable'] && null !== $label;
+        $turn['darts'][] = $label ?? self::MISS;
+
+        return $turn;
+    }
+
+    /**
+     * @param array<string|int, int>            $segmentHits
+     * @param array<string, int>                $fieldHits
+     * @param array<string, array<string, int>> $fieldHitsByOutRule
+     */
+    private static function recordHitCounts(
+        ?string $segment,
+        ?string $label,
+        OutRule $outRule,
+        array &$segmentHits,
+        array &$fieldHits,
+        array &$fieldHitsByOutRule,
+    ): void {
+        if (null !== $segment && isset($segmentHits[$segment])) {
+            ++$segmentHits[$segment];
+        }
+        // MISS is no board field, and neither is a label such as T21 from a stored value.
+        if (null !== $label && isset($fieldHits[$label])) {
+            ++$fieldHits[$label];
+            ++$fieldHitsByOutRule[$outRule->value][$label];
+        }
+    }
+
+    /**
+     * @param array<int, array{hits:int, attempts:int}> $doubles
+     *
+     * @return array<int, array{hits:int, attempts:int}>
+     */
+    private static function recordDoubleAttempt(array $doubles, int $remaining, bool $isCheckout): array
+    {
+        $doubles[$remaining] ??= ['hits' => 0, 'attempts' => 0];
+        ++$doubles[$remaining]['attempts'];
+        $doubles[$remaining]['hits'] += $isCheckout ? 1 : 0;
+
+        return $doubles;
+    }
+
+    /**
+     * @param array{roundId:int, start:int, darts:list<string>, readable:bool} $turn
+     */
+    private static function updateHighestFinish(?PlayerProfileFinishDto $highestFinish, bool $isCheckout, array $turn): ?PlayerProfileFinishDto
+    {
+        // A finish with an unreadable dart is left out rather than shown with a wrong label.
+        if (!$isCheckout || !$turn['readable']) {
+            return $highestFinish;
+        }
+        $darts = count($turn['darts']);
+        if ($highestFinish instanceof PlayerProfileFinishDto
+            && ($turn['start'] < $highestFinish->score
+                || ($turn['start'] === $highestFinish->score && $darts >= $highestFinish->darts))
+        ) {
+            return $highestFinish;
+        }
+
+        return new PlayerProfileFinishDto($turn['start'], $darts, $turn['darts']);
     }
 
     /**
@@ -199,7 +257,7 @@ final class PlayerThrowStatistics
     {
         $mostHit = null;
         foreach ($segmentHits as $segment => $hits) {
-            if ($hits > 0 && $hits >= ($mostHit?->hits ?? 0)) {
+            if ($hits > 0 && $hits >= ($mostHit->hits ?? 0)) {
                 $mostHit = new PlayerProfileMostHitSegmentDto((string) $segment, $hits, (float) self::percent($hits, $throwCount));
             }
         }

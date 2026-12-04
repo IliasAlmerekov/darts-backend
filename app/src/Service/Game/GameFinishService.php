@@ -85,22 +85,6 @@ final readonly class GameFinishService implements GameFinishServiceInterface
     }
 
     /**
-     * @return list<array{
-     *     playerId:int|null,
-     *     username:string|null,
-     *     position:int|null,
-     *     placement:int|null,
-     *     roundsPlayed:int,
-     *     roundAverage:float
-     * }>
-     */
-    #[Override]
-    public function buildFinishedPlayersList(int $gameId): array
-    {
-        return $this->finishedPlayersOf($gameId, $this->gamePlayersRepository->findByGameId($gameId));
-    }
-
-    /**
      * @param array<GamePlayers> $players
      *
      * @return list<array{
@@ -126,7 +110,7 @@ final readonly class GameFinishService implements GameFinishServiceInterface
                 'username' => ParticipantResult::displayName($player),
                 'position' => $player->getPosition(),
                 'placement' => $player->getPlacement(),
-                'roundsPlayed' => $ownTotals?->turns ?? 0,
+                'roundsPlayed' => $ownTotals->turns ?? 0,
                 'roundAverage' => ParticipantResult::threeDartAverage($ownTotals),
             ];
         }

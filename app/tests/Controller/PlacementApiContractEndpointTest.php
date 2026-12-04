@@ -84,12 +84,21 @@ final class PlacementApiContractEndpointTest extends WebTestCase
         $tester->execute(['--format' => 'json']);
         $doc = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($doc);
+        $components = $doc['components'] ?? null;
+        self::assertIsArray($components);
+        $schemas = $components['schemas'] ?? null;
+        self::assertIsArray($schemas);
 
         foreach (['PlayerResponseDto', 'ScoreboardPlayerDeltaDto', 'GameSummaryFinishedPlayerDto', 'GuestPlayerDto'] as $schema) {
-            $properties = $doc['components']['schemas'][$schema]['properties'] ?? [];
+            $schemaDef = $schemas[$schema] ?? null;
+            self::assertIsArray($schemaDef, $schema);
+            $properties = $schemaDef['properties'] ?? null;
+            self::assertIsArray($properties, $schema);
             self::assertArrayHasKey('position', $properties, $schema);
             self::assertArrayHasKey('placement', $properties, $schema);
-            self::assertTrue($properties['placement']['nullable'] ?? false, $schema);
+            $placement = $properties['placement'];
+            self::assertIsArray($placement, $schema);
+            self::assertTrue($placement['nullable'] ?? false, $schema);
         }
     }
 
@@ -126,8 +135,9 @@ final class PlacementApiContractEndpointTest extends WebTestCase
         foreach ($rows as $row) {
             self::assertIsArray($row);
             self::assertArrayHasKey('position', $row);
+            self::assertIsInt($row['position']);
             self::assertArrayHasKey('placement', $row);
-            $pairs[(int) $row['position']] = [$row['position'], $row['placement']];
+            $pairs[$row['position']] = [$row['position'], $row['placement']];
         }
         ksort($pairs);
 

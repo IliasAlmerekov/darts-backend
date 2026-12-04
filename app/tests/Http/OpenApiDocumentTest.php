@@ -17,12 +17,100 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 /**
  * The generated OpenAPI document (/api/doc.json) is a contract with the frontend. It must
  * list the methods the routes accept, leave out body fields the API view subscriber strips,
  * and document the error statuses the code can return.
+ *
+ * @phpstan-type OpenApiLeaf array{
+ *     type?: string,
+ *     format?: string,
+ *     description?: string,
+ *     nullable?: bool,
+ *     deprecated?: bool,
+ *     enum?: list<mixed>,
+ *     example?: mixed,
+ *     default?: mixed,
+ *     minimum?: int|float,
+ *     maximum?: int|float,
+ *     minLength?: int,
+ *     minItems?: int,
+ *     maxItems?: int,
+ *     '$ref'?: string,
+ *     required?: list<string>,
+ *     properties?: array<string, array{description?: string, example?: mixed, enum?: list<mixed>, type?: string, '$ref'?: string}>,
+ * }
+ * @phpstan-type OpenApiField array{
+ *     type?: string,
+ *     format?: string,
+ *     description?: string,
+ *     nullable?: bool,
+ *     deprecated?: bool,
+ *     enum?: list<mixed>,
+ *     example?: mixed,
+ *     default?: mixed,
+ *     minimum?: int|float,
+ *     maximum?: int|float,
+ *     minLength?: int,
+ *     minItems?: int,
+ *     maxItems?: int,
+ *     '$ref': string,
+ *     required?: list<string>,
+ *     items: OpenApiLeaf,
+ *     properties: array<string, OpenApiLeaf>,
+ *     oneOf: list<OpenApiLeaf>,
+ * }
+ * @phpstan-type OpenApiProperty array{
+ *     type?: string,
+ *     format?: string,
+ *     description?: string,
+ *     nullable?: bool,
+ *     deprecated?: bool,
+ *     enum?: list<mixed>,
+ *     example?: mixed,
+ *     default?: mixed,
+ *     minimum?: int|float,
+ *     maximum?: int|float,
+ *     minLength?: int,
+ *     minItems?: int,
+ *     maxItems?: int,
+ *     '$ref': string,
+ *     items: OpenApiLeaf,
+ *     properties: array<string, OpenApiField>,
+ *     required?: list<string>,
+ *     oneOf: list<OpenApiLeaf>,
+ *     allOf?: list<OpenApiLeaf>,
+ *     anyOf?: list<OpenApiLeaf>,
+ *     additionalProperties?: mixed,
+ * }
+ * @phpstan-type OpenApiResponse array{
+ *     description: string,
+ *     content: array<string, array{schema: OpenApiProperty, example?: mixed, examples: array<string, array{value: mixed}>}>,
+ *     headers: array<string, array<string, mixed>>,
+ * }
+ * @phpstan-type OpenApiParameter array{
+ *     name: string,
+ *     in: string,
+ *     required?: bool,
+ *     description: string,
+ *     schema: OpenApiProperty,
+ * }
+ * @phpstan-type OpenApiOperation array{
+ *     summary?: string,
+ *     description: string,
+ *     tags: list<string>,
+ *     parameters: list<OpenApiParameter>,
+ *     requestBody: array{required?: bool, content: array<string, array{schema: OpenApiProperty}>},
+ *     responses: array<int|string, OpenApiResponse>,
+ *     security?: list<array<string, list<string>>>,
+ * }
+ * @phpstan-type OpenApiDocument array{
+ *     openapi?: string,
+ *     info?: array<string, mixed>,
+ *     paths: array<string, array<string, OpenApiOperation>>,
+ *     components: array{schemas: array<string, OpenApiProperty>},
+ * }
  */
 final class OpenApiDocumentTest extends WebTestCase
 {
@@ -44,9 +132,12 @@ final class OpenApiDocumentTest extends WebTestCase
         'create_invitation',
     ];
 
-    /** @var array<string, mixed>|null */
+    /** @var OpenApiDocument|null */
     private ?array $document = null;
 
+    /**
+     * @param array<mixed> $options
+     */
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
@@ -163,9 +254,10 @@ final class OpenApiDocumentTest extends WebTestCase
             if (null === $route || null === $this->payloadValidationStatus($route['controller'])) {
                 continue;
             }
-            $description = $operation['responses']['400']['description'] ?? '';
-            $schema = $operation['responses']['400']['content']['application/json']['schema'] ?? [];
-            if (!is_string($description) || !str_contains($description, 'REQUEST_INVALID_JSON_BODY') || [] === $schema) {
+            $response400 = $operation['responses']['400'] ?? null;
+            $description = $response400['description'] ?? '';
+            $schema = $response400['content']['application/json']['schema'] ?? [];
+            if (!str_contains($description, 'REQUEST_INVALID_JSON_BODY') || [] === $schema) {
                 $offences[] = strtoupper($method).' '.$path;
             }
         }
@@ -220,9 +312,9 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertGreaterThan(0, $seen);
 
         $body = $this->document()['components']['schemas']['RequestValidationFailed'];
-        self::assertSame(['success', 'error', 'message', 'violations'], $body['required']);
-        self::assertSame(['REQUEST_VALIDATION_FAILED'], $body['properties']['error']['enum']);
-        self::assertSame(['field', 'code', 'message'], $body['properties']['violations']['items']['required']);
+        self::assertSame(['success', 'error', 'message', 'violations'], $body['required'] ?? null);
+        self::assertSame(['REQUEST_VALIDATION_FAILED'], $body['properties']['error']['enum'] ?? null);
+        self::assertSame(['field', 'code', 'message'], $body['properties']['violations']['items']['required'] ?? null);
     }
 
     public function testEveryGuardedOperationDocuments403(): void
@@ -249,32 +341,35 @@ final class OpenApiDocumentTest extends WebTestCase
         $paths = $this->document()['paths'];
 
         foreach ([['post', '401'], ['post', '429'], ['get', '401']] as [$method, $code]) {
+            $loginResponse = $paths['/api/login'][$method]['responses'][$code];
             self::assertSame(
                 '#/components/schemas/ApiError',
-                $paths['/api/login'][$method]['responses'][$code]['content']['application/json']['schema']['$ref'] ?? null,
+                $loginResponse['content']['application/json']['schema']['$ref'] ?? null,
                 strtoupper($method).' /api/login '.$code,
             );
         }
         self::assertStringNotContainsString('last_username', (string) json_encode($paths['/api/login']['post']['responses']['401']));
         self::assertArrayHasKey('429', $paths['/api/register']['post']['responses']);
-        self::assertArrayHasKey('responses', $paths['/api/logout']['post']);
-        self::assertArrayNotHasKey('default', $paths['/api/logout']['post']['responses']);
-        self::assertSame([204], array_keys($paths['/api/logout']['post']['responses']));
-        self::assertArrayNotHasKey('content', $paths['/api/logout']['post']['responses']['204']);
+        $loginSuccess401 = $paths['/api/login/success']['get']['responses']['401'];
         self::assertSame(
             '#/components/schemas/ApiError',
-            $paths['/api/login/success']['get']['responses']['401']['content']['application/json']['schema']['$ref'] ?? null,
+            $loginSuccess401['content']['application/json']['schema']['$ref'] ?? null,
         );
-        self::assertArrayHasKey('suggestions', $paths['/api/room/{id}/guest']['post']['responses']['409']['content']['application/json']['schema']['properties']);
+        $guestConflict = $paths['/api/room/{id}/guest']['post']['responses']['409'];
+        self::assertArrayHasKey('suggestions', $guestConflict['content']['application/json']['schema']['properties']);
+        self::assertArrayNotHasKey('default', $paths['/api/logout']['post']['responses']);
+        self::assertArrayHasKey('204', $paths['/api/logout']['post']['responses']);
+        self::assertSame([204], array_keys($paths['/api/logout']['post']['responses']));
+        self::assertArrayNotHasKey('content', $paths['/api/logout']['post']['responses']['204']);
     }
 
     public function testCsrfEndpointIsGoneAndTheCrossOriginCodeIsDocumented(): void
     {
         $document = $this->document();
+        $loginSchema = $document['paths']['/api/login']['post']['requestBody']['content']['application/x-www-form-urlencoded']['schema'];
 
         self::assertArrayNotHasKey('/api/csrf', $document['paths']);
-        self::assertStringContainsString('`CROSS_ORIGIN_REQUEST`', (string) $document['components']['schemas']['ApiError']['properties']['error']['description']);
-        $loginSchema = $document['paths']['/api/login']['post']['requestBody']['content']['application/x-www-form-urlencoded']['schema'];
+        self::assertStringContainsString('`CROSS_ORIGIN_REQUEST`', $document['components']['schemas']['ApiError']['properties']['error']['description'] ?? '');
         self::assertSame('csrf-token', $loginSchema['properties']['_csrf_token']['enum'][0] ?? null);
         self::assertSame(['_username', '_password', '_csrf_token'], $loginSchema['required'] ?? null);
     }
@@ -289,8 +384,8 @@ final class OpenApiDocumentTest extends WebTestCase
                     continue;
                 }
                 ++$checked;
-                $label = strtoupper((string) $method).' '.$path;
-                self::assertStringContainsString('`ACCESS_DENIED`', (string) $forbidden['description'], $label);
+                $label = strtoupper($method).' '.$path;
+                self::assertStringContainsString('`ACCESS_DENIED`', $forbidden['description'], $label);
                 self::assertSame('#/components/schemas/ApiError', $forbidden['content']['application/json']['schema']['$ref'] ?? null, $label);
             }
         }
@@ -304,8 +399,8 @@ final class OpenApiDocumentTest extends WebTestCase
 
         self::assertSame('#/components/schemas/RegistrationRequest', $ref);
         $body = $document['components']['schemas']['RegistrationRequest'];
-        self::assertEqualsCanonicalizing(['email', 'username', 'plainPassword'], $body['required']);
-        self::assertSame(6, $body['properties']['plainPassword']['minLength']);
+        self::assertEqualsCanonicalizing(['email', 'username', 'plainPassword'], $body['required'] ?? []);
+        self::assertSame(6, $body['properties']['plainPassword']['minLength'] ?? null);
     }
 
     public function testRegisterDocumentsTheCompanyEmailDomain(): void
@@ -314,11 +409,11 @@ final class OpenApiDocumentTest extends WebTestCase
         $email = $document['components']['schemas']['RegistrationRequest']['properties']['email'];
         $responses = $document['paths']['/api/register']['post']['responses'];
 
-        self::assertStringContainsString('`db-n.com`', $email['description']);
-        self::assertSame('alice@db-n.com', $email['example']);
+        self::assertStringContainsString('`db-n.com`', $email['description'] ?? '');
+        self::assertSame('alice@db-n.com', $email['example'] ?? null);
         self::assertStringContainsString('EMAIL_DOMAIN_NOT_ALLOWED', $responses['422']['description']);
-        self::assertStringContainsString('EMAIL_DOMAIN_NOT_ALLOWED', $email['description']);
-        self::assertSame('alice@db-n.com', $responses['201']['content']['application/json']['schema']['properties']['email']['example']);
+        self::assertStringContainsString('EMAIL_DOMAIN_NOT_ALLOWED', $email['description'] ?? '');
+        self::assertSame('alice@db-n.com', $responses['201']['content']['application/json']['schema']['properties']['email']['example'] ?? null);
     }
 
     public function testRegisterDocumentsErrorsInTheSharedBody(): void
@@ -330,8 +425,10 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertStringContainsString('REQUEST_INVALID_JSON_BODY', $responses['400']['description']);
         foreach (['409', '429'] as $status) {
             $schema = $responses[$status]['content']['application/json']['schema'];
-            self::assertSame(['success', 'error', 'message'], $schema['required']);
-            self::assertDoesNotMatchRegularExpression('/[äöüß]/u', $schema['properties']['message']['example']);
+            self::assertSame(['success', 'error', 'message'], $schema['required'] ?? null);
+            $example = $schema['properties']['message']['example'] ?? null;
+            self::assertIsString($example);
+            self::assertDoesNotMatchRegularExpression('/[äöüß]/u', $example);
         }
     }
 
@@ -345,8 +442,8 @@ final class OpenApiDocumentTest extends WebTestCase
         $conflict = $this->document()['paths']['/api/register']['post']['responses']['409'];
         $schema = $conflict['content']['application/json']['schema'];
 
-        self::assertSame(['success', 'error', 'message'], $schema['required']);
-        self::assertSame('REGISTRATION_ACCOUNT_EXISTS', $schema['properties']['error']['example']);
+        self::assertSame(['success', 'error', 'message'], $schema['required'] ?? null);
+        self::assertSame('REGISTRATION_ACCOUNT_EXISTS', $schema['properties']['error']['example'] ?? null);
     }
 
     public function testRegisterDocumentsTheLoginSuccessBodyAndTheRememberMeCookie(): void
@@ -354,11 +451,11 @@ final class OpenApiDocumentTest extends WebTestCase
         $created = $this->document()['paths']['/api/register']['post']['responses']['201'];
         $schema = $created['content']['application/json']['schema'];
 
-        self::assertSame(['success', 'roles', 'id', 'email', 'username', 'redirect'], $schema['required']);
+        self::assertSame(['success', 'roles', 'id', 'email', 'username', 'redirect'], $schema['required'] ?? null);
         self::assertArrayHasKey('gameId', $schema['properties']);
         self::assertSame(
             ['GAME_ALREADY_STARTED', 'GAME_JOIN_NOT_ALLOWED', 'GAME_ROOM_FULL', 'GAME_NOT_FOUND'],
-            $schema['properties']['invitationError']['enum'],
+            $schema['properties']['invitationError']['enum'] ?? null,
         );
         self::assertArrayNotHasKey('message', $schema['properties']);
         self::assertArrayHasKey('Set-Cookie', $created['headers']);
@@ -372,9 +469,9 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertArrayNotHasKey('409', $document['paths']['/api/game/{gameId}/settings']['get']['responses']);
 
         $schemas = $document['components']['schemas'];
-        self::assertSame(['full-state'], $schemas['GameResponseDto']['properties']['type']['enum']);
-        self::assertSame(['ack'], $schemas['ThrowAckDto']['properties']['type']['enum']);
-        self::assertSame(['ack'], $schemas['UndoAckDto']['properties']['type']['enum']);
+        self::assertSame(['full-state'], $schemas['GameResponseDto']['properties']['type']['enum'] ?? null);
+        self::assertSame(['ack'], $schemas['ThrowAckDto']['properties']['type']['enum'] ?? null);
+        self::assertSame(['ack'], $schemas['UndoAckDto']['properties']['type']['enum'] ?? null);
     }
 
     public function testRemovedRoutesHaveNoOperation(): void
@@ -436,7 +533,7 @@ final class OpenApiDocumentTest extends WebTestCase
         $offences = [];
         foreach ($writes as [$path, $method]) {
             $description = $paths[$path][$method]['responses']['409']['description'] ?? '';
-            if (!is_string($description) || !str_contains($description, '`CONCURRENT_CHANGE`')) {
+            if (!str_contains($description, '`CONCURRENT_CHANGE`')) {
                 $offences[] = strtoupper($method).' '.$path;
             }
         }
@@ -472,10 +569,10 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertSame(['gameId', 'status'], $schema['required'] ?? null);
         $properties = $schema['properties'];
         self::assertSame(['gameId', 'status'], array_keys($properties));
-        self::assertSame('integer', $properties['gameId']['type']);
-        self::assertTrue($properties['gameId']['nullable'] ?? in_array('null', (array) ($properties['gameId']['type'] ?? []), true));
-        self::assertSame('string', $properties['status']['type']);
-        self::assertTrue($properties['status']['nullable'] ?? in_array('null', (array) ($properties['status']['type'] ?? []), true));
+        self::assertSame('integer', $properties['gameId']['type'] ?? null);
+        self::assertTrue($properties['gameId']['nullable'] ?? false);
+        self::assertSame('string', $properties['status']['type'] ?? null);
+        self::assertTrue($properties['status']['nullable'] ?? false);
         self::assertSame(['lobby', 'started', null], $properties['status']['enum'] ?? null);
     }
 
@@ -492,15 +589,17 @@ final class OpenApiDocumentTest extends WebTestCase
         $examples = $operation['responses']['200']['content']['application/json']['examples'];
         self::assertSame(['gameId' => 12, 'status' => 'lobby', 'seated' => true], $examples['seated']['value']);
         self::assertSame(['gameId' => 12, 'status' => 'lobby', 'seated' => false], $examples['removed']['value']);
-        self::assertSame('finished', $examples['finished']['value']['status']);
-        self::assertSame('aborted', $examples['aborted']['value']['status']);
+        self::assertIsArray($examples['finished']['value']);
+        self::assertSame('finished', $examples['finished']['value']['status'] ?? null);
+        self::assertIsArray($examples['aborted']['value']);
+        self::assertSame('aborted', $examples['aborted']['value']['status'] ?? null);
 
         $schema = $document['components']['schemas']['GameSeatResponseDto'];
         self::assertSame(['gameId', 'status', 'seated'], $schema['required'] ?? null);
         $properties = $schema['properties'];
         self::assertSame(['gameId', 'status', 'seated'], array_keys($properties));
-        self::assertSame('integer', $properties['gameId']['type']);
-        self::assertSame('boolean', $properties['seated']['type']);
+        self::assertSame('integer', $properties['gameId']['type'] ?? null);
+        self::assertSame('boolean', $properties['seated']['type'] ?? null);
         self::assertSame(['lobby', 'started', 'finished', 'aborted'], $properties['status']['enum'] ?? null);
     }
 
@@ -521,8 +620,8 @@ final class OpenApiDocumentTest extends WebTestCase
         $schemas = $document['components']['schemas'];
         self::assertSame(['stats', 'recentGames', 'registeredAt'], array_keys($schemas['PlayerProfileResponseDto']['properties']));
         $registeredAt = $schemas['PlayerProfileResponseDto']['properties']['registeredAt'];
-        self::assertSame('string', $registeredAt['type']);
-        self::assertTrue($registeredAt['nullable'] ?? in_array('null', (array) ($registeredAt['type'] ?? []), true));
+        self::assertSame('string', $registeredAt['type'] ?? null);
+        self::assertTrue($registeredAt['nullable'] ?? false);
         $stats = $schemas['PlayerProfileStatsDto']['properties'];
         self::assertSame(
             [
@@ -531,9 +630,9 @@ final class OpenApiDocumentTest extends WebTestCase
             ],
             array_keys($stats)
         );
-        self::assertSame('#/components/schemas/PlayerProfileFieldHitsDto', $stats['hitDistribution']['items']['$ref']);
-        self::assertSame(62, $stats['hitDistribution']['minItems']);
-        self::assertSame(62, $stats['hitDistribution']['maxItems']);
+        self::assertSame('#/components/schemas/PlayerProfileFieldHitsDto', $stats['hitDistribution']['items']['$ref'] ?? null);
+        self::assertSame(62, $stats['hitDistribution']['minItems'] ?? null);
+        self::assertSame(62, $stats['hitDistribution']['maxItems'] ?? null);
         self::assertSame(
             '#/components/schemas/PlayerProfileHitDistributionByOutRuleDto',
             $stats['hitDistributionByOutRule']['$ref']
@@ -541,27 +640,26 @@ final class OpenApiDocumentTest extends WebTestCase
         $byOutRule = $schemas['PlayerProfileHitDistributionByOutRuleDto'];
         self::assertNotEmpty($byOutRule['description'] ?? null);
         self::assertSame(['singleout', 'doubleout', 'tripleout'], array_keys($byOutRule['properties']));
-        self::assertSame(['singleout', 'doubleout', 'tripleout'], $byOutRule['required']);
+        self::assertSame(['singleout', 'doubleout', 'tripleout'], $byOutRule['required'] ?? null);
         foreach ($byOutRule['properties'] as $outRule => $distribution) {
-            self::assertSame('#/components/schemas/PlayerProfileFieldHitsDto', $distribution['items']['$ref'], $outRule);
-            self::assertSame(62, $distribution['minItems'], $outRule);
-            self::assertSame(62, $distribution['maxItems'], $outRule);
+            self::assertSame('#/components/schemas/PlayerProfileFieldHitsDto', $distribution['items']['$ref'] ?? null, $outRule);
+            self::assertSame(62, $distribution['minItems'] ?? null, $outRule);
+            self::assertSame(62, $distribution['maxItems'] ?? null, $outRule);
         }
         $this->assertNullableReference('#/components/schemas/PlayerProfileMostHitSegmentDto', $stats['mostHitSegment']);
-        self::assertSame('#/components/schemas/PlayerProfileDoubleDto', $stats['favoriteDoubles']['items']['$ref']);
+        self::assertSame('#/components/schemas/PlayerProfileDoubleDto', $stats['favoriteDoubles']['items']['$ref'] ?? null);
         $this->assertNullableReference('#/components/schemas/PlayerProfileFinishDto', $stats['highestFinish']);
         self::assertSame(['field', 'hits'], array_keys($schemas['PlayerProfileFieldHitsDto']['properties']));
         self::assertArrayNotHasKey('PlayerProfileSegmentHitsDto', $schemas);
         self::assertSame(['segment', 'hits', 'share'], array_keys($schemas['PlayerProfileMostHitSegmentDto']['properties']));
         self::assertSame(['double', 'hits', 'attempts', 'hitRate'], array_keys($schemas['PlayerProfileDoubleDto']['properties']));
         self::assertSame(['score', 'darts', 'throws'], array_keys($schemas['PlayerProfileFinishDto']['properties']));
-        self::assertCount(62, PlayerProfileFieldHitsDto::FIELDS);
-        self::assertSame(PlayerProfileFieldHitsDto::FIELDS, $schemas['PlayerProfileFieldHitsDto']['properties']['field']['enum']);
+        self::assertSame(PlayerProfileFieldHitsDto::FIELDS, $schemas['PlayerProfileFieldHitsDto']['properties']['field']['enum'] ?? null);
         self::assertSame(
             [...array_map(strval(...), range(1, 20)), 'BULL', 'BULLSEYE'],
-            $schemas['PlayerProfileMostHitSegmentDto']['properties']['segment']['enum']
+            $schemas['PlayerProfileMostHitSegmentDto']['properties']['segment']['enum'] ?? null
         );
-        self::assertSame(PlayerProfileDoubleDto::DOUBLES, $schemas['PlayerProfileDoubleDto']['properties']['double']['enum']);
+        self::assertSame(PlayerProfileDoubleDto::DOUBLES, $schemas['PlayerProfileDoubleDto']['properties']['double']['enum'] ?? null);
         foreach (['wins', 'winRate', 'checkoutRate', 'checkoutHits', 'checkoutAttempts', 'hitDistribution', 'mostHitSegment', 'favoriteDoubles', 'highestFinish'] as $field) {
             self::assertNotEmpty($stats[$field]['description'] ?? null, $field.' has no description');
         }
@@ -571,7 +669,7 @@ final class OpenApiDocumentTest extends WebTestCase
         );
         self::assertSame(
             '#/components/schemas/PlayerProfileParticipantDto',
-            $schemas['PlayerProfileGameDto']['properties']['participants']['items']['$ref']
+            $schemas['PlayerProfileGameDto']['properties']['participants']['items']['$ref'] ?? null
         );
         self::assertSame(
             ['playerId', 'displayName', 'placement', 'isSelf'],
@@ -623,7 +721,7 @@ final class OpenApiDocumentTest extends WebTestCase
     {
         $schema = $this->document()['components']['schemas']['RequestValidationFailed'];
 
-        self::assertStringContainsString('UNKNOWN_FIELD', $schema['properties']['violations']['items']['properties']['code']['description']);
+        self::assertStringContainsString('UNKNOWN_FIELD', $schema['properties']['violations']['items']['properties']['code']['description'] ?? '');
     }
 
     public function testGameStartDocumentsTheGameStateAsItsSuccessBody(): void
@@ -680,7 +778,7 @@ final class OpenApiDocumentTest extends WebTestCase
     {
         $document = $this->document();
         $schema = $document['paths']['/api/room/create']['post']['responses']['200']['content']['application/json']['schema'];
-        if (isset($schema['$ref'])) {
+        if ('' !== $schema['$ref']) {
             $schema = $document['components']['schemas'][substr($schema['$ref'], strlen('#/components/schemas/'))];
         }
 
@@ -708,8 +806,9 @@ final class OpenApiDocumentTest extends WebTestCase
      */
     private function assertNullableReference(string $ref, array $property): void
     {
-        self::assertIsArray($property['oneOf'] ?? null);
-        $branches = $property['oneOf'];
+        $branches = $property['oneOf'] ?? null;
+        self::assertIsArray($branches);
+        self::assertIsArray($branches[0] ?? null);
         self::assertSame($ref, $branches[0]['$ref'] ?? null);
         if (true === ($property['nullable'] ?? null)) {
             self::assertCount(1, $branches);
@@ -718,6 +817,7 @@ final class OpenApiDocumentTest extends WebTestCase
         }
 
         self::assertCount(2, $branches);
+        self::assertIsArray($branches[1] ?? null);
         self::assertTrue($branches[1]['nullable'] ?? null);
         self::assertSame([null], $branches[1]['enum'] ?? null);
     }
@@ -737,7 +837,7 @@ final class OpenApiDocumentTest extends WebTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return OpenApiDocument
      */
     private function document(): array
     {
@@ -745,22 +845,24 @@ final class OpenApiDocumentTest extends WebTestCase
             $client = self::createClient(['environment' => 'dev', 'debug' => true]);
             $client->request('GET', '/api/doc.json');
             self::assertResponseStatusCodeSame(Response::HTTP_OK);
-            $this->document = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+            /** @var OpenApiDocument $decoded */
+            $decoded = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+            $this->document = $decoded;
         }
 
         return $this->document;
     }
 
     /**
-     * @return list<array{string, string, array<string, mixed>}>
+     * @return list<array{string, string, OpenApiOperation}>
      */
     private function operations(): array
     {
         $operations = [];
         foreach ($this->document()['paths'] as $path => $item) {
             foreach ($item as $method => $operation) {
-                if (is_array($operation) && isset($operation['responses'])) {
-                    $operations[] = [(string) $path, (string) $method, $operation];
+                if ([] !== $operation['responses']) {
+                    $operations[] = [$path, $method, $operation];
                 }
             }
         }
@@ -774,15 +876,16 @@ final class OpenApiDocumentTest extends WebTestCase
     private function routeFor(string $path, string $method): ?array
     {
         $router = self::getContainer()->get('router');
-        self::assertInstanceOf(RouterInterface::class, $router);
+        self::assertNotEmpty($router->getRouteCollection()->all());
 
         foreach ($router->getRouteCollection() as $name => $route) {
             if (ltrim($route->getPath(), '/') !== ltrim($path, '/')) {
                 continue;
             }
-            $methods = array_map(strtolower(...), $route->getMethods());
+            $methods = array_values(array_map(strtolower(...), $route->getMethods()));
+            $controller = $route->getDefault('_controller');
             if ([] === $methods || in_array(strtolower($method), $methods, true)) {
-                return ['name' => $name, 'methods' => $methods, 'controller' => (string) $route->getDefault('_controller')];
+                return ['name' => $name, 'methods' => $methods, 'controller' => is_string($controller) ? $controller : ''];
             }
         }
 

@@ -52,15 +52,21 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
         $summary = $this->get(sprintf('/api/game/%d/finished', (int) $game->getGameId()));
         self::assertSame(60.6, $summary['winnerRoundAverage']);
         self::assertSame(2, $summary['winnerRoundsPlayed']);
+        $finishedPlayers = $summary['finishedPlayers'] ?? null;
+        self::assertIsArray($finishedPlayers);
         self::assertSame(
             [[$this->anna->getId(), 2, 60.6], [$this->boris->getId(), 1, 3.0]],
             array_map(
-                static fn (array $player): array => [$player['playerId'], $player['roundsPlayed'], $player['roundAverage']],
-                $summary['finishedPlayers']
+                static function (mixed $player): array {
+                    self::assertIsArray($player);
+
+                    return [$player['playerId'] ?? null, $player['roundsPlayed'] ?? null, $player['roundAverage'] ?? null];
+                },
+                $finishedPlayers
             )
         );
 
-        $profile = $this->get('/api/player/profile', $this->anna);
+        $profile = $this->profile($this->anna);
         self::assertSame(60.6, $profile['stats']['scoreAverage']);
         self::assertSame(60.6, $profile['recentGames'][0]['roundAverage']);
         self::assertSame(60.6, $this->statsRow($this->anna)['scoreAverage']);
@@ -77,13 +83,17 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
         $this->post(sprintf('/api/game/%d/finish', (int) $game->getGameId()));
 
         $summary = $this->get(sprintf('/api/game/%d/finished', (int) $game->getGameId()));
+        $finishedPlayers = $summary['finishedPlayers'] ?? null;
+        self::assertIsArray($finishedPlayers);
         $averages = [];
-        foreach ($summary['finishedPlayers'] as $player) {
-            $averages[$player['playerId']] = [$player['roundsPlayed'], $player['roundAverage']];
+        foreach ($finishedPlayers as $player) {
+            self::assertIsArray($player);
+            self::assertIsInt($player['playerId'] ?? null);
+            $averages[$player['playerId']] = [$player['roundsPlayed'] ?? null, $player['roundAverage'] ?? null];
         }
         // Anna: 50 points over turns of 3 + 3 darts.
-        self::assertSame([2, 25.0], $averages[$this->anna->getId()]);
-        self::assertSame(25.0, $this->get('/api/player/profile', $this->anna)['stats']['scoreAverage']);
+        self::assertSame([2, 25.0], $averages[(int) $this->anna->getId()] ?? null);
+        self::assertSame(25.0, $this->profile($this->anna)['stats']['scoreAverage']);
         self::assertSame(25.0, $this->statsRow($this->anna)['scoreAverage']);
     }
 
@@ -97,13 +107,17 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
         $this->post(sprintf('/api/game/%d/finish', (int) $game->getGameId()));
 
         $summary = $this->get(sprintf('/api/game/%d/finished', (int) $game->getGameId()));
+        $finishedPlayers = $summary['finishedPlayers'] ?? null;
+        self::assertIsArray($finishedPlayers);
         $averages = [];
-        foreach ($summary['finishedPlayers'] as $player) {
-            $averages[$player['playerId']] = [$player['roundsPlayed'], $player['roundAverage']];
+        foreach ($finishedPlayers as $player) {
+            self::assertIsArray($player);
+            self::assertIsInt($player['playerId'] ?? null);
+            $averages[$player['playerId']] = [$player['roundsPlayed'] ?? null, $player['roundAverage'] ?? null];
         }
         // Anna: 80 points over 4 darts; Boris: 3 points over his one turn.
-        self::assertSame([2, 60.0], $averages[$this->anna->getId()]);
-        self::assertSame([1, 3.0], $averages[$this->boris->getId()]);
+        self::assertSame([2, 60.0], $averages[(int) $this->anna->getId()] ?? null);
+        self::assertSame([1, 3.0], $averages[(int) $this->boris->getId()] ?? null);
         self::assertSame(60.0, $this->statsRow($this->anna)['scoreAverage']);
     }
 
@@ -116,7 +130,8 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
 
         $this->client->loginUser($this->admin);
         $this->client->request(Request::METHOD_GET, '/api/players/stats?limit=100&sort=average:desc');
-        $items = $this->decode()['items'];
+        $items = $this->decode()['items'] ?? null;
+        self::assertIsArray($items);
         $ids = array_column($items, 'playerId');
 
         // Boris 61.0 (3 darts, 61 points) leads Anna's 60.6, although a busted turn once gave her 80.
@@ -136,13 +151,16 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
         $this->post(sprintf('/api/game/%d/finish', (int) $game->getGameId()));
 
         $summary = $this->get(sprintf('/api/game/%d/finished', (int) $game->getGameId()));
+        $finishedPlayers = $summary['finishedPlayers'] ?? null;
+        self::assertIsArray($finishedPlayers);
         $summaryAverage = null;
-        foreach ($summary['finishedPlayers'] as $player) {
-            if ($player['playerId'] === $this->anna->getId()) {
-                $summaryAverage = $player['roundAverage'];
+        foreach ($finishedPlayers as $player) {
+            self::assertIsArray($player);
+            if (($player['playerId'] ?? null) === $this->anna->getId()) {
+                $summaryAverage = $player['roundAverage'] ?? null;
             }
         }
-        $profile = $this->get('/api/player/profile', $this->anna);
+        $profile = $this->profile($this->anna);
 
         self::assertSame(95 * 3 / 7, $summaryAverage);
         self::assertSame($summaryAverage, $this->statsRow($this->anna)['scoreAverage']);
@@ -211,13 +229,29 @@ final class ThreeDartAverageEndpointTest extends WebTestCase
     }
 
     /**
+     * @return array{stats: array<string, mixed>, recentGames: list<array<string, mixed>>}
+     */
+    private function profile(User $player): array
+    {
+        $profile = $this->get('/api/player/profile', $player);
+        self::assertIsArray($profile['stats'] ?? null);
+        self::assertIsArray($profile['recentGames'] ?? null);
+        /** @var array{stats: array<string, mixed>, recentGames: list<array<string, mixed>>} $result */
+        $result = $profile;
+
+        return $result;
+    }
+
+    /**
      * @return array<array-key, mixed>
      */
     private function statsRow(User $player): array
     {
+        $items = $this->get('/api/players/stats?limit=100')['items'] ?? null;
+        self::assertIsArray($items);
         $rows = array_values(array_filter(
-            $this->get('/api/players/stats?limit=100')['items'],
-            static fn (array $row): bool => $row['playerId'] === $player->getId()
+            $items,
+            static fn (mixed $row): bool => is_array($row) && ($row['playerId'] ?? null) === $player->getId()
         ));
         self::assertCount(1, $rows);
 

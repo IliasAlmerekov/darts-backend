@@ -79,7 +79,11 @@ final class StartPlayerPositionsEndpointTest extends WebTestCase
         self::assertSame('started', $this->storedStatus());
         self::assertSame(
             [(int) $this->first->getId() => 2, (int) $this->second->getId() => 1],
-            array_map(static fn (array $seat): int => (int) $seat['position'], $this->storedSeats()),
+            array_map(static function (array $seat): int {
+                self::assertIsNumeric($seat['position']);
+
+                return (int) $seat['position'];
+            }, $this->storedSeats()),
         );
     }
 
@@ -106,7 +110,10 @@ final class StartPlayerPositionsEndpointTest extends WebTestCase
 
     private function storedStatus(): string
     {
-        return (string) $this->entityManager->getConnection()->fetchOne('SELECT status FROM game WHERE game_id = ?', [$this->gameId]);
+        $status = $this->entityManager->getConnection()->fetchOne('SELECT status FROM game WHERE game_id = ?', [$this->gameId]);
+        self::assertIsString($status);
+
+        return $status;
     }
 
     /**
@@ -122,6 +129,7 @@ final class StartPlayerPositionsEndpointTest extends WebTestCase
         );
         $seats = [];
         foreach ($rows as $row) {
+            self::assertIsNumeric($row['player_id']);
             $seats[(int) $row['player_id']] = ['position' => $row['position'], 'score' => $row['score']];
         }
 

@@ -14,44 +14,73 @@ use OpenApi\Attributes as OA;
  *
  * @serialized
  */
-final class PlayerProfileStatsDto
+final readonly class PlayerProfileStatsDto
 {
+    public int $gamesPlayed;
+
+    #[OA\Property(description: 'Drei-Dart-Durchschnitt über alle Aufnahmen der gezählten Spiele; `null` ohne gezählte Spiele.')]
+    public ?float $scoreAverage;
+
+    #[OA\Property(description: 'Gezählte Spiele mit Platzierung 1.')]
+    public int $wins;
+
+    #[OA\Property(description: 'Siege pro 100 gezählte Spiele; `null` ohne gezählte Spiele.', minimum: 0, maximum: 100)]
+    public ?float $winRate;
+
+    #[OA\Property(description: 'Checkout-Treffer pro 100 Checkout-Versuche, über alle Out-Regeln; `null` ohne Versuche.', minimum: 0, maximum: 100)]
+    public ?float $checkoutRate;
+
+    #[OA\Property(description: 'Darts, die das Spiel für den Spieler beendet haben.')]
+    public int $checkoutHits;
+
+    #[OA\Property(description: 'Darts, geworfen bei einem Rest, den ein Dart nach der Out-Regel des Spiels auschecken kann; Busts eingeschlossen.')]
+    public int $checkoutAttempts;
+
+    /** @var list<PlayerProfileFieldHitsDto> */
+    #[OA\Property(description: 'Immer 62 Einträge, einer pro Board-Feld, in der Reihenfolge `S1`, `D1`, `T1` bis `S20`, `D20`, `T20`, `BULL`, `BULLSEYE`. Single, Double und Triple zählen getrennt, Busts zählen mit, Fehlwürfe nicht.', maxItems: 62, minItems: 62)]
+    public array $hitDistribution;
+
+    public PlayerProfileHitDistributionByOutRuleDto $hitDistributionByOutRule;
+
+    #[OA\Property(description: 'Segment mit den meisten Treffern, bei Gleichstand das höhere; `null` ohne Treffer.')]
+    public ?PlayerProfileMostHitSegmentDto $mostHitSegment;
+
+    /** @var list<PlayerProfileDoubleDto> */
+    #[OA\Property(description: 'Nur Double-Out-Spiele: höchstens 3 Doubles mit mindestens einem Checkout, nach Treffern, dann Trefferquote, dann höherem Double.', maxItems: 3)]
+    public array $favoriteDoubles;
+
+    #[OA\Property(description: 'Höchstes Finish über alle Out-Regeln, bei Gleichstand das mit weniger Darts, dann das frühere; `null` ohne Finish.')]
+    public ?PlayerProfileFinishDto $highestFinish;
+
     /**
-     * @param int                                      $gamesPlayed              finished games in which the player threw
-     * @param float|null                               $scoreAverage             null when gamesPlayed is 0
-     * @param int                                      $wins                     counted games with placement 1
-     * @param float|null                               $winRate                  null when gamesPlayed is 0
-     * @param float|null                               $checkoutRate             checkout hits per 100 attempts, null without attempts
-     * @param int                                      $checkoutAttempts         darts thrown while one dart could check out
-     * @param list<PlayerProfileFieldHitsDto>          $hitDistribution          always 62 entries, one per board field: S1, D1, T1 to T20, BULL, BULLSEYE
-     * @param PlayerProfileHitDistributionByOutRuleDto $hitDistributionByOutRule hitDistribution split by each game's out rule
-     * @param PlayerProfileMostHitSegmentDto|null      $mostHitSegment           null when no dart hit a segment
-     * @param list<PlayerProfileDoubleDto>             $favoriteDoubles          top 3 in double-out games, empty without a hit
-     * @param PlayerProfileFinishDto|null              $highestFinish            null without a finish
+     * @param array{
+     *     gamesPlayed: int,
+     *     scoreAverage: float|null,
+     *     wins: int,
+     *     winRate: float|null,
+     *     checkoutRate: float|null,
+     *     checkoutHits: int,
+     *     checkoutAttempts: int,
+     *     hitDistribution: list<PlayerProfileFieldHitsDto>,
+     *     hitDistributionByOutRule: PlayerProfileHitDistributionByOutRuleDto,
+     *     mostHitSegment: PlayerProfileMostHitSegmentDto|null,
+     *     favoriteDoubles: list<PlayerProfileDoubleDto>,
+     *     highestFinish: PlayerProfileFinishDto|null,
+     * } $stats
      */
-    public function __construct(
-        public int $gamesPlayed,
-        #[OA\Property(description: 'Drei-Dart-Durchschnitt über alle Aufnahmen der gezählten Spiele; `null` ohne gezählte Spiele.')]
-        public ?float $scoreAverage,
-        #[OA\Property(description: 'Gezählte Spiele mit Platzierung 1.')]
-        public int $wins,
-        #[OA\Property(description: 'Siege pro 100 gezählte Spiele; `null` ohne gezählte Spiele.', minimum: 0, maximum: 100)]
-        public ?float $winRate,
-        #[OA\Property(description: 'Checkout-Treffer pro 100 Checkout-Versuche, über alle Out-Regeln; `null` ohne Versuche.', minimum: 0, maximum: 100)]
-        public ?float $checkoutRate,
-        #[OA\Property(description: 'Darts, die das Spiel für den Spieler beendet haben.')]
-        public int $checkoutHits,
-        #[OA\Property(description: 'Darts, geworfen bei einem Rest, den ein Dart nach der Out-Regel des Spiels auschecken kann; Busts eingeschlossen.')]
-        public int $checkoutAttempts,
-        #[OA\Property(description: 'Immer 62 Einträge, einer pro Board-Feld, in der Reihenfolge `S1`, `D1`, `T1` bis `S20`, `D20`, `T20`, `BULL`, `BULLSEYE`. Single, Double und Triple zählen getrennt, Busts zählen mit, Fehlwürfe nicht.', maxItems: 62, minItems: 62)]
-        public array $hitDistribution,
-        public PlayerProfileHitDistributionByOutRuleDto $hitDistributionByOutRule,
-        #[OA\Property(description: 'Segment mit den meisten Treffern, bei Gleichstand das höhere; `null` ohne Treffer.')]
-        public ?PlayerProfileMostHitSegmentDto $mostHitSegment,
-        #[OA\Property(description: 'Nur Double-Out-Spiele: höchstens 3 Doubles mit mindestens einem Checkout, nach Treffern, dann Trefferquote, dann höherem Double.', maxItems: 3)]
-        public array $favoriteDoubles,
-        #[OA\Property(description: 'Höchstes Finish über alle Out-Regeln, bei Gleichstand das mit weniger Darts, dann das frühere; `null` ohne Finish.')]
-        public ?PlayerProfileFinishDto $highestFinish,
-    ) {
+    public function __construct(array $stats)
+    {
+        $this->gamesPlayed = $stats['gamesPlayed'];
+        $this->scoreAverage = $stats['scoreAverage'];
+        $this->wins = $stats['wins'];
+        $this->winRate = $stats['winRate'];
+        $this->checkoutRate = $stats['checkoutRate'];
+        $this->checkoutHits = $stats['checkoutHits'];
+        $this->checkoutAttempts = $stats['checkoutAttempts'];
+        $this->hitDistribution = $stats['hitDistribution'];
+        $this->hitDistributionByOutRule = $stats['hitDistributionByOutRule'];
+        $this->mostHitSegment = $stats['mostHitSegment'];
+        $this->favoriteDoubles = $stats['favoriteDoubles'];
+        $this->highestFinish = $stats['highestFinish'];
     }
 }

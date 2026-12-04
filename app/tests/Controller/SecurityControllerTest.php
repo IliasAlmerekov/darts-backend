@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -31,21 +32,21 @@ final class SecurityControllerTest extends TestCase
     }
 
     /**
-     * Helper: Mock User erstellen.
+     * Helper: User erstellen.
+     *
+     * @param list<string> $roles
      */
-    private function createUserMock(
+    private function createUser(
         int $id,
         string $username,
         string $email,
         array $roles = ['ROLE_USER']
-    ): User&MockObject {
-        $user = $this->createMock(User::class);
-        $user->method('getId')->willReturn($id);
-        $user->method('getUserIdentifier')->willReturn($email);
-        $user->method('getUsername')->willReturn($username);
-        $user->method('getEmail')->willReturn($email);
-        $user->method('getRoles')->willReturn($roles);
-        $user->method('getStoredRoles')->willReturn($roles);
+    ): User {
+        $user = new User()
+            ->setUsername($username)
+            ->setEmail($email)
+            ->setRoles($roles);
+        new ReflectionProperty(User::class, 'id')->setValue($user, $id);
 
         return $user;
     }
@@ -73,7 +74,7 @@ final class SecurityControllerTest extends TestCase
      */
     public function testLoginRedirectsWhenUserAlreadyLoggedIn(): void
     {
-        $user = $this->createUserMock(1, 'testuser', 'testuser@example.com');
+        $user = $this->createUser(1, 'testuser', 'testuser@example.com');
         $tokenStorage = $this->createTokenStorageWithUser($user);
 
         // Container Konfiguration

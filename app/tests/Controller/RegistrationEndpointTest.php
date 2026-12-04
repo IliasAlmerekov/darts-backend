@@ -59,6 +59,7 @@ final class RegistrationEndpointTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/player/profile');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $profile = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($profile);
         self::assertIsString($profile['registeredAt']);
         $registeredAt = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $profile['registeredAt']);
         self::assertInstanceOf(DateTimeImmutable::class, $registeredAt);
@@ -76,6 +77,7 @@ final class RegistrationEndpointTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertTrue($payload['success'], (string) $client->getResponse()->getContent());
         self::assertSame($body['email'], $payload['email']);
     }
@@ -92,6 +94,7 @@ final class RegistrationEndpointTest extends WebTestCase
             'SELECT COUNT(*) FROM rememberme_token WHERE username = :username',
             ['username' => $body['email']],
         );
+        self::assertIsNumeric($tokenCount);
         self::assertSame(1, (int) $tokenCount);
     }
 
@@ -173,6 +176,7 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneBy(['email' => $body['email']]));
         self::assertTrue($payload['success']);
         self::assertSame($errorCode, $payload['invitationError']);
+        self::assertIsString($payload['redirect'] ?? null);
         self::assertSame('/playerprofile', parse_url($payload['redirect'], PHP_URL_PATH));
         self::assertArrayNotHasKey('gameId', $payload);
         $this->assertInvitationCleared($client);
@@ -196,6 +200,7 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertSame($game->getGameId(), $client->getRequest()->getSession()->get('game_id'));
         $client->request(Request::METHOD_GET, '/api/login/success');
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertFalse($payload['success']);
     }
 
@@ -395,6 +400,7 @@ final class RegistrationEndpointTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY, (string) $client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         $unknown = array_map(static fn (string $key): array => [$key, 'UNKNOWN_FIELD', 'This attribute was not expected.'], $undeclaredKeys);
         $this->assertValidationFailed($payload, [...$unknown, ['email', 'REQUIRED', 'Please enter an email address'], ['username', 'REQUIRED', 'Please enter a username'], ['plainPassword', 'REQUIRED', 'Please enter a password']]);
     }
@@ -427,6 +433,7 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertNull($client->getCookieJar()->get(self::REMEMBER_COOKIE));
         $client->request(Request::METHOD_GET, '/api/login/success');
         $loginPayload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($loginPayload);
         self::assertFalse($loginPayload['success']);
     }
 
@@ -467,6 +474,7 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response->getStatusCode(), (string) $response->getContent());
         self::assertGreaterThan(0, (int) $response->headers->get('Retry-After'));
         $payload = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertFalse($payload['success']);
         self::assertSame('REGISTRATION_RATE_LIMITED', $payload['error']);
         self::assertSame('Too many registration attempts. Try again later.', $payload['message']);
@@ -517,7 +525,7 @@ final class RegistrationEndpointTest extends WebTestCase
             ], $payload);
             self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         } finally {
-            Request::setTrustedProxies($trustedProxies, $trustedHeaderSet);
+            Request::setTrustedProxies($trustedProxies, $trustedHeaderSet & 63);
         }
     }
 
@@ -556,6 +564,7 @@ final class RegistrationEndpointTest extends WebTestCase
             'GAME_JOIN_NOT_ALLOWED' => $game->setStatus(GameStatus::Aborted),
             'GAME_ROOM_FULL' => $this->fillRoom($entityManager, $game),
             'GAME_NOT_FOUND' => $entityManager->remove($game),
+            default => self::fail(sprintf('Unexpected error code: %s', $errorCode)),
         };
         $entityManager->flush();
     }
@@ -589,7 +598,9 @@ final class RegistrationEndpointTest extends WebTestCase
         SameOriginLogin::post($client, $body['email'], $body['plainPassword']);
         self::assertResponseStatusCodeSame(Response::HTTP_OK, (string) $client->getResponse()->getContent());
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertSame($invitation instanceof Invitation, isset($payload['gameId']));
+        self::assertIsString($payload['redirect'] ?? null);
 
         return $payload['redirect'];
     }
@@ -605,6 +616,7 @@ final class RegistrationEndpointTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/api/login/success');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
         self::assertSame($email, $payload['email'] ?? null, (string) $client->getResponse()->getContent());
         self::assertArrayNotHasKey('invitationError', $payload);
     }
@@ -633,9 +645,15 @@ final class RegistrationEndpointTest extends WebTestCase
         self::assertSame('REQUEST_VALIDATION_FAILED', $payload['error']);
         self::assertSame('The request body failed validation.', $payload['message']);
         self::assertArrayNotHasKey('errors', $payload);
+        $violations = $payload['violations'] ?? null;
+        self::assertIsArray($violations);
         self::assertSame($expected, array_map(
-            static fn (array $violation): array => [$violation['field'], $violation['code'], $violation['message']],
-            $payload['violations'],
+            static function (mixed $violation): array {
+                self::assertIsArray($violation);
+
+                return [$violation['field'] ?? null, $violation['code'] ?? null, $violation['message'] ?? null];
+            },
+            $violations,
         ));
     }
 

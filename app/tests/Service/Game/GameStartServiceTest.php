@@ -7,6 +7,7 @@ namespace App\Tests\Service;
 use App\Dto\StartGameRequest;
 use App\Entity\Game;
 use App\Entity\GamePlayers;
+use App\Entity\Round;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameMustHaveValidPlayerCountException;
@@ -153,7 +154,9 @@ final class GameStartServiceTest extends TestCase
         self::assertSame(43, $game->getGameId());
         self::assertSame(1, $game->getRound());
         self::assertCount(1, $game->getRounds());
-        self::assertSame(1, $game->getRounds()->first()->getRoundNumber());
+        $firstRound = $game->getRounds()->first();
+        self::assertInstanceOf(Round::class, $firstRound);
+        self::assertSame(1, $firstRound->getRoundNumber());
     }
 
     private function createRoundRepository(bool $exists): RoundRepositoryInterface

@@ -12,12 +12,6 @@ use App\Entity\RoundThrows;
 interface RoundThrowsRepositoryInterface
 {
     /**
-     * @param array<string, mixed>       $criteria
-     * @param array<string, string>|null $orderBy
-     */
-    public function findOneBy(array $criteria, ?array $orderBy = null): ?object;
-
-    /**
      * @param array<string, mixed> $criteria
      */
     public function count(array $criteria): int;

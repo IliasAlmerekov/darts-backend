@@ -36,6 +36,7 @@ final class TurnPointsEndpointTest extends WebTestCase
 
         $profile = $this->client->getProfile();
         self::assertNotFalse($profile);
+        self::assertNotNull($profile);
         /** @var DoctrineDataCollector $collector */
         $collector = $profile->getCollector('db');
         /** @var list<array{sql:string}> $queries */

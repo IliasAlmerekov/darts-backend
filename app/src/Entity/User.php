@@ -12,7 +12,6 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * @ORM\Entity(repositoryClass: UserRepository::class)
  * This class represents a registered user.
  */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -27,11 +26,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
     #[ORM\Column(length: 30)]
-    private ?string $username = null;
+    private string $username = '';
     #[ORM\Column(length: 30)]
-    private ?string $displayName = null;
+    private string $displayName = '';
     #[ORM\Column(length: 180)]
-    private ?string $email = null;
+    private string $email = '';
     /**
      * @var list<string> The user roles
      */
@@ -41,7 +40,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    private ?string $password = null;
+    private string $password = '';
     #[ORM\Column(options: ['default' => false])]
     private bool $isGuest = false;
     #[ORM\Column(nullable: true)]
@@ -54,13 +53,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUsername(): ?string
     {
-        return $this->username;
+        return '' !== $this->username ? $this->username : null;
     }
 
     public function setUsername(string $username): static
     {
         $this->username = $username;
-        if (null === $this->displayName || '' === $this->displayName) {
+        if ('' === $this->displayName) {
             $this->displayName = $username;
         }
 
@@ -69,7 +68,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getDisplayNameRaw(): ?string
     {
-        return $this->displayName;
+        return '' !== $this->displayName ? $this->displayName : null;
     }
 
     public function setDisplayName(string $displayName): static
@@ -81,7 +80,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getEmail(): ?string
     {
-        return $this->email;
+        return '' !== $this->email ? $this->email : null;
     }
 
     public function setEmail(string $email): static
@@ -101,7 +100,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Override]
     public function getUserIdentifier(): string
     {
-        return null !== $this->email && '' !== $this->email ? $this->email : 'unknown';
+        return '' !== $this->email ? $this->email : 'unknown';
     }
 
     /**
@@ -143,7 +142,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Override]
     public function getPassword(): ?string
     {
-        return $this->password;
+        return '' !== $this->password ? $this->password : null;
     }
 
     public function setPassword(string $password): static
@@ -194,7 +193,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getDisplayName(): ?string
     {
-        return $this->displayName ?? $this->username;
+        return $this->getDisplayNameRaw() ?? $this->getUsername();
     }
 
     /**
@@ -204,8 +203,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function __serialize(): array
     {
-        $data = (array) $this;
-        $data["\0".self::class."\0password"] = hash('crc32c', $this->password ?? '');
+        $data = [];
+        foreach ((array) $this as $key => $value) {
+            $data[(string) $key] = $value;
+        }
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
 
         return $data;
     }

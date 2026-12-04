@@ -15,7 +15,6 @@ use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
-use Monolog\Logger;
 use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -140,7 +139,6 @@ final class LobbySeatsEndpointTest extends WebTestCase
     {
         $handler = new TestHandler();
         $logger = self::getContainer()->get('monolog.logger.request');
-        self::assertInstanceOf(Logger::class, $logger);
         $logger->pushHandler($handler);
         $gameId = $this->createGame(GameStatus::Lobby, $this->createPlayers(Game::MAX_PARTICIPANTS));
         $usersBefore = $this->userCount();
@@ -303,7 +301,12 @@ final class LobbySeatsEndpointTest extends WebTestCase
     private function storedSeats(int $gameId): array
     {
         return array_map(
-            static fn (array $row): array => [(int) $row[0], (int) $row[1]],
+            static function (array $row): array {
+                self::assertIsNumeric($row[0]);
+                self::assertIsNumeric($row[1]);
+
+                return [(int) $row[0], (int) $row[1]];
+            },
             $this->entityManager->getConnection()->fetchAllNumeric('SELECT player_id, position FROM game_players WHERE game_id = ? ORDER BY position', [$gameId]),
         );
     }
@@ -319,12 +322,16 @@ final class LobbySeatsEndpointTest extends WebTestCase
     {
         $profile = $this->client->getProfile();
         self::assertNotFalse($profile);
+        self::assertNotNull($profile);
         /** @var DoctrineDataCollector $dbCollector */
         $dbCollector = $profile->getCollector('db');
         $reads = [];
         foreach ($dbCollector->getQueries() as $queries) {
+            self::assertIsArray($queries);
             foreach ($queries as $query) {
-                $sql = (string) $query['sql'];
+                self::assertIsArray($query);
+                self::assertIsString($query['sql'] ?? null);
+                $sql = $query['sql'];
                 $isRead = 1 === preg_match('/\bFROM game\b/i', $sql);
                 $isGeneratedColumnRefresh = 1 === preg_match('/^\s*SELECT\s+[\w.]*open_lobby\s+FROM game\b/i', $sql);
                 if ($isRead && !$isGeneratedColumnRefresh) {
@@ -338,6 +345,9 @@ final class LobbySeatsEndpointTest extends WebTestCase
 
     private function userCount(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM `user`');
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM `user`');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 }

@@ -20,6 +20,7 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Uid\Uuid;
@@ -57,11 +58,7 @@ final class InvitationControllerTest extends TestCase
         $gameId = 42;
         $existingUuid = Uuid::v4()->toRfc4122();
 
-        $game = $this->createMock(Game::class);
-        $game->method('getGameId')->willReturn($gameId);
-
-        $existingInvitation = $this->createMock(Invitation::class);
-        $existingInvitation->method('getUuid')->willReturn($existingUuid);
+        $game = $this->createGame($gameId);
 
         $invitationService = $this->createMock(InvitationServiceInterface::class);
         $invitationService->expects(self::once())
@@ -79,12 +76,7 @@ final class InvitationControllerTest extends TestCase
     {
         $gameId = 99;
 
-        $game = $this->createMock(Game::class);
-        $game->method('getGameId')->willReturn($gameId);
-
-        $createdInvitation = new Invitation();
-        $createdInvitation->setGame($game);
-        $createdInvitation->setUuid(Uuid::v4());
+        $game = $this->createGame($gameId);
 
         $invitationService = $this->createMock(InvitationServiceInterface::class);
         $invitationService->expects(self::once())
@@ -100,9 +92,7 @@ final class InvitationControllerTest extends TestCase
 
     public function testJoinInvitationThrowsWhenGameIdMissing(): void
     {
-        $invitation = $this->createMock(Invitation::class);
-        $invitation->method('getGameId')->willReturn(null);
-        $invitation->method('getUuid')->willReturn('missing-game-id');
+        $invitation = new Invitation()->setUuid('missing-game-id');
 
         $session = self::createStub(SessionInterface::class);
 
@@ -120,9 +110,9 @@ final class InvitationControllerTest extends TestCase
         $gameId = 77;
         $uuid = Uuid::v4()->toRfc4122();
 
-        $invitation = $this->createMock(Invitation::class);
-        $invitation->method('getGameId')->willReturn($gameId);
-        $invitation->method('getUuid')->willReturn($uuid);
+        $invitation = new Invitation()
+            ->setGame($this->createGame($gameId))
+            ->setUuid($uuid);
 
         $session = $this->createMock(SessionInterface::class);
         $session->expects(self::once())
@@ -150,9 +140,9 @@ final class InvitationControllerTest extends TestCase
     public function testJoinLogsDoNotContainInvitationUuid(): void
     {
         $uuid = Uuid::v4()->toRfc4122();
-        $invitation = $this->createMock(Invitation::class);
-        $invitation->method('getGameId')->willReturn(77);
-        $invitation->method('getUuid')->willReturn($uuid);
+        $invitation = new Invitation()
+            ->setGame($this->createGame(77))
+            ->setUuid($uuid);
         $handler = new TestHandler();
         $logger = new Logger('test', [$handler]);
         $controller = new InvitationController('http://example.test', $logger);
@@ -162,5 +152,13 @@ final class InvitationControllerTest extends TestCase
         foreach ($handler->getRecords() as $record) {
             self::assertStringNotContainsString($uuid, json_encode([$record->message, $record->context], JSON_THROW_ON_ERROR));
         }
+    }
+
+    private function createGame(int $gameId): Game
+    {
+        $game = new Game();
+        new ReflectionProperty(Game::class, 'gameId')->setValue($game, $gameId);
+
+        return $game;
     }
 }

@@ -102,10 +102,11 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
         $this->recordThrow(5);
         $this->recordThrow(1);
 
-        self::assertSame(20, $first->throw?->value);
-        self::assertSame(281, $first->throw?->score);
-        self::assertSame(1, $first->throw?->roundNumber);
-        self::assertFalse($first->throw?->isBust);
+        self::assertNotNull($first->throw);
+        self::assertSame(20, $first->throw->value);
+        self::assertSame(281, $first->throw->score);
+        self::assertSame(1, $first->throw->roundNumber);
+        self::assertFalse($first->throw->isBust);
         self::assertSame(
             [['throw_number' => 1, 'value' => 20, 'score' => 281, 'is_bust' => 0]],
             $this->entityManager->getConnection()->fetchAllAssociative(
@@ -155,12 +156,15 @@ final class GameThrowServiceRoundThrowsTest extends KernelTestCase
 
     private function storedThrowCount(int $roundNumber): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne(
+        $count = $this->entityManager->getConnection()->fetchOne(
             'SELECT COUNT(*) FROM round_throws t
              INNER JOIN round r ON r.round_id = t.round_id
              WHERE t.game_id = ? AND r.round_number = ?',
             [$this->gameId, $roundNumber],
         );
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 
     private function startNewRequest(): void

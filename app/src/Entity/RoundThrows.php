@@ -11,7 +11,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Entity(repositoryClass: RoundThrowsRepository::class)
  * This class represents a round throw.
  */
 #[ORM\Entity(repositoryClass: RoundThrowsRepository::class)]
@@ -24,17 +23,17 @@ class RoundThrows
     private ?int $throwId = null;
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(referencedColumnName: 'game_id', nullable: false)]
-    private ?Game $game = null;
+    private Game $game;
     #[ORM\ManyToOne(inversedBy: 'roundThrows')]
     #[ORM\JoinColumn(referencedColumnName: 'round_id', nullable: false)]
-    private ?Round $round = null;
+    private Round $round;
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $player = null;
+    private User $player;
     #[ORM\Column]
-    private ?int $throwNumber = null;
+    private int $throwNumber = 0;
     #[ORM\Column]
-    private ?int $value = null;
+    private int $value = 0;
     #[ORM\Column(options: ['default' => false])]
     private bool $isBust = false;
     #[ORM\Column(options: ['default' => false])]
@@ -42,16 +41,16 @@ class RoundThrows
     #[ORM\Column(options: ['default' => false])]
     private bool $isTriple = false;
     #[ORM\Column]
-    private ?int $score = null;
+    private int $score = 0;
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private ?DateTimeInterface $timestamp = null;
+    private DateTimeImmutable $timestamp;
 
     public function getGame(): ?Game
     {
-        return $this->game;
+        return $this->game ?? null;
     }
 
-    public function setGame(?Game $game): static
+    public function setGame(Game $game): static
     {
         $this->game = $game;
 
@@ -60,10 +59,10 @@ class RoundThrows
 
     public function getRound(): ?Round
     {
-        return $this->round;
+        return $this->round ?? null;
     }
 
-    public function setRound(?Round $round): static
+    public function setRound(Round $round): static
     {
         $this->round = $round;
 
@@ -72,10 +71,10 @@ class RoundThrows
 
     public function getPlayer(): ?User
     {
-        return $this->player;
+        return $this->player ?? null;
     }
 
-    public function setPlayer(?User $player): static
+    public function setPlayer(User $player): static
     {
         $this->player = $player;
 
@@ -154,9 +153,9 @@ class RoundThrows
         return $this;
     }
 
-    public function getTimestamp(): ?DateTimeInterface
+    public function getTimestamp(): ?DateTimeImmutable
     {
-        return $this->timestamp;
+        return $this->timestamp ?? null;
     }
 
     public function setTimestamp(DateTimeInterface $timestamp): static

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Dto\ParticipantTotalsDto;
+use App\Entity\Game;
+use App\Entity\GamePlayers;
 use App\Entity\RoundThrows;
 use App\Enum\GameStatus;
 use App\Enum\OutRule;
+use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -144,6 +147,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
     #[Override]
     public function findThrowsInCountedGamesForPlayer(int $playerId): iterable
     {
+        /** @var iterable<array{gameId:int|string, roundId:int|string, value:int|string, isDouble:bool|int|string, isTriple:bool|int|string, isBust:bool|int|string, score:int|string, startScore:int|string, outRule:string, placement:int|string|null}> $rows */
         $rows = $this->entityManager->getConnection()->iterateAssociative(
             <<<'SQL'
                 SELECT
@@ -178,7 +182,7 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
                 'isBust' => (bool) $row['isBust'],
                 'score' => (int) $row['score'],
                 'startScore' => (int) $row['startScore'],
-                'outRule' => OutRule::from((string) $row['outRule']),
+                'outRule' => OutRule::from($row['outRule']),
                 'placement' => null !== $row['placement'] ? (int) $row['placement'] : null,
             ];
         }
@@ -200,6 +204,33 @@ final readonly class PlayerStatisticsRepository implements PlayerStatisticsRepos
             ->setParameter('status', GameStatus::Finished)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
+     */
+    #[Override]
+    public function findRecentFinishedForPlayer(int $playerId, int $limit): array
+    {
+        /** @var list<array{gameId:int|string,finishedAt:DateTimeImmutable|null}> $rows */
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('g.gameId AS gameId', 'g.finishedAt AS finishedAt', 'COALESCE(g.finishedAt, g.date) AS HIDDEN sortedAt')
+            ->from(Game::class, 'g')
+            ->innerJoin(GamePlayers::class, 'gp', 'WITH', 'gp.game = g')
+            ->andWhere('gp.player = :playerId')
+            ->andWhere('g.status = :status')
+            ->setParameter('playerId', $playerId)
+            ->setParameter('status', GameStatus::Finished)
+            ->orderBy('sortedAt', 'DESC')
+            ->addOrderBy('g.gameId', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['gameId' => (int) $row['gameId'], 'finishedAt' => $row['finishedAt']],
+            $rows
+        );
     }
 
     /**

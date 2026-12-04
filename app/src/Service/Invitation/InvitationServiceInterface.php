@@ -41,11 +41,4 @@ interface InvitationServiceInterface
      * @throws GameRoomFullException       when every seat is taken
      */
     public function joinInvitedGame(int $gameId, User $user): int;
-
-    /**
-     * Returns users participating in the given game.
-     *
-     * @return array<int, array{id:int|null,username:string|null}>
-     */
-    public function getUsersForGame(Game $game): array;
 }

@@ -55,6 +55,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Throwable;
 
 /**
  * Seats, invitations and started games committed by another request after this request's
@@ -80,13 +81,11 @@ final class ConcurrentSeatingTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'concurrent_seating', $projectDir);
         $this->database->migrate();
         $this->request = $this->database->connect();
         $this->other = $this->database->connect();
 
-        /** @var EntityManagerInterface $testEntityManager */
         $testEntityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->entityManager = new EntityManager($this->request, $testEntityManager->getConfiguration());
         $this->gamePlayersRepository = new GamePlayersRepository($this->registry());
@@ -201,8 +200,8 @@ final class ConcurrentSeatingTest extends KernelTestCase
         }
         $this->other->commit();
 
-        self::assertSame(0, (int) $this->other->fetchOne('SELECT COUNT(*) FROM game_players WHERE game_id = ?', [$lobby]));
-        self::assertSame(0, (int) $this->other->fetchOne('SELECT COUNT(*) FROM user WHERE is_guest = 1'));
+        self::assertSame(0, $this->fetchInt('SELECT COUNT(*) FROM game_players WHERE game_id = ?', [$lobby]));
+        self::assertSame(0, $this->fetchInt('SELECT COUNT(*) FROM user WHERE is_guest = 1'));
     }
 
     public function testFindOneByGameIdForShareSeesAnInvitationCommittedAfterTheSnapshot(): void
@@ -248,7 +247,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
 
         self::assertSame($lobby, $result->gameId);
         self::assertSame('/api/invite/join/existing', $result->invitationLink);
-        self::assertSame(1, (int) $this->other->fetchOne('SELECT COUNT(*) FROM invitation WHERE game_id = ?', [$lobby]));
+        self::assertSame(1, $this->fetchInt('SELECT COUNT(*) FROM invitation WHERE game_id = ?', [$lobby]));
     }
 
     public function testFindOneByGameIdWithSeatsForUpdateSeesTheGameAndSeatsCommittedAfterTheSnapshot(): void
@@ -296,12 +295,14 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $this->takeSnapshot();
         // A reopen of the finished game commits while the rematch waits for the game's lock.
         $this->other->update('game', ['status' => 'started'], ['game_id' => $finished]);
+        $thrown = null;
         try {
             $service->createRematch($finished);
-            self::fail('The rematch used the status from before the reopen.');
-        } catch (GameNotNewestException) {
+        } catch (Throwable $exception) {
+            $thrown = $exception;
             $this->request->rollBack();
         }
+        self::assertInstanceOf(GameNotNewestException::class, $thrown, 'The rematch used the status from before the reopen.');
 
         // The reopened game keeps playing, and no lobby was opened.
         self::assertSame(
@@ -405,7 +406,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         } catch (GameThrowNotAllowedException) {
         }
 
-        self::assertSame(2, (int) $this->other->fetchOne('SELECT COUNT(*) FROM round_throws WHERE game_id = ?', [$game]));
+        self::assertSame(2, $this->fetchInt('SELECT COUNT(*) FROM round_throws WHERE game_id = ?', [$game]));
     }
 
     public function testThrowAcknowledgementExcludesAConcurrentGameChange(): void
@@ -511,7 +512,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
             [[$game, 'finished', $bob], [$lobby, 'lobby', null]],
             $this->other->fetchAllNumeric('SELECT game_id, status, winner_id FROM game ORDER BY game_id'),
         );
-        self::assertSame(2, (int) $this->other->fetchOne('SELECT COUNT(*) FROM round_throws WHERE game_id = ?', [$game]));
+        self::assertSame(2, $this->fetchInt('SELECT COUNT(*) FROM round_throws WHERE game_id = ?', [$game]));
     }
 
     public function testStartRejectsAGameStartedAfterItWasLoaded(): void
@@ -550,7 +551,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
             [['started', 1]],
             $this->other->fetchAllNumeric('SELECT status, round FROM game WHERE game_id = ?', [$lobby]),
         );
-        self::assertSame(1, (int) $this->other->fetchOne('SELECT COUNT(*) FROM round WHERE game_id = ? AND round_number = 1', [$lobby]));
+        self::assertSame(1, $this->fetchInt('SELECT COUNT(*) FROM round WHERE game_id = ? AND round_number = 1', [$lobby]));
     }
 
     public function testAbortStartedGamesKeepsTheExceptedGameStarted(): void
@@ -633,11 +634,13 @@ final class ConcurrentSeatingTest extends KernelTestCase
             new PlayerManagementService($this->gamePlayersRepository, $this->entityManager, $gameRepository, self::createStub(UserRepositoryInterface::class)),
         );
 
+        $thrown = null;
         try {
             $service->createGuestPlayer($game, 'Alex');
-            self::fail('A guest was seated in a started game.');
-        } catch (SeatsNotEditableException) {
+        } catch (Throwable $exception) {
+            $thrown = $exception;
         }
+        self::assertInstanceOf(SeatsNotEditableException::class, $thrown, 'A guest was seated in a started game.');
 
         self::assertSame([[$bob]], $this->other->fetchAllNumeric('SELECT player_id FROM game_players WHERE game_id = ?', [$game]));
     }
@@ -746,7 +749,6 @@ final class ConcurrentSeatingTest extends KernelTestCase
      */
     private function addGuest(int $gameId, string $name): array
     {
-        /** @var EntityManagerInterface $testEntityManager */
         $testEntityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->entityManager = new EntityManager($this->request, $testEntityManager->getConfiguration());
         $gamePlayersRepository = new GamePlayersRepository($this->registry());
@@ -756,6 +758,17 @@ final class ConcurrentSeatingTest extends KernelTestCase
         );
 
         return $service->createGuestPlayer($gameId, $name);
+    }
+
+    /**
+     * @param list<mixed> $params
+     */
+    private function fetchInt(string $sql, array $params = []): int
+    {
+        $value = $this->other->fetchOne($sql, $params);
+        self::assertTrue(is_int($value) || is_string($value));
+
+        return (int) $value;
     }
 
     private function throwService(): GameThrowService

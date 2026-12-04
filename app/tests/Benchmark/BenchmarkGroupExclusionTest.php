@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Benchmark;
 
 use DOMDocument;
+use DOMNode;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +32,7 @@ final class BenchmarkGroupExclusionTest extends TestCase
         $nodes = new DOMXPath($document)->query('/phpunit/groups/exclude/group');
         self::assertNotFalse($nodes);
         foreach ($nodes as $node) {
+            self::assertInstanceOf(DOMNode::class, $node);
             $excludedGroups[] = trim($node->textContent);
         }
 

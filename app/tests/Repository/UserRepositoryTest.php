@@ -13,6 +13,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 final class UserRepositoryTest extends KernelTestCase
 {
+    private static int $counter = 1;
     private EntityManagerInterface $entityManager;
     private UserRepository $repository;
 
@@ -42,7 +43,12 @@ final class UserRepositoryTest extends KernelTestCase
             $user3->getId() ?? self::fail('gamma has no id'),
         ]);
 
-        $ids = array_map(static fn (User $u): int => $u->getId(), $result);
+        $ids = array_map(static function (User $u): int {
+            $id = $u->getId();
+            self::assertNotNull($id);
+
+            return $id;
+        }, $result);
         sort($ids);
 
         self::assertSame([$user1->getId(), $user3->getId()], $ids);
@@ -110,11 +116,9 @@ final class UserRepositoryTest extends KernelTestCase
 
     private function createUser(string $username, string $password = 'secret'): User
     {
-        static $counter = 1;
-
         $user = new User()
             ->setUsername($username)
-            ->setEmail(sprintf('%s%d@test.dev', $username, $counter++))
+            ->setEmail(sprintf('%s%d@test.dev', $username, self::$counter++))
             ->setPassword($password);
 
         $this->entityManager->persist($user);

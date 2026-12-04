@@ -147,11 +147,17 @@ final class PlayerStatsSortEndpointTest extends WebTestCase
             self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
             $page = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
             self::assertIsArray($page);
-            foreach ($page['items'] as $item) {
-                $ids[] = (int) $item['playerId'];
+            $items = $page['items'] ?? null;
+            self::assertIsArray($items);
+            foreach ($items as $item) {
+                self::assertIsArray($item);
+                self::assertIsInt($item['playerId'] ?? null);
+                $ids[] = $item['playerId'];
             }
             $offset += 2;
-        } while ($offset < (int) $page['total']);
+            $total = $page['total'] ?? null;
+            self::assertIsInt($total);
+        } while ($offset < $total);
 
         self::assertSame($ids, array_values(array_unique($ids)));
 

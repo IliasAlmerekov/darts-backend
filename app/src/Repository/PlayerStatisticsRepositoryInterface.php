@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Dto\ParticipantTotalsDto;
 use App\Enum\OutRule;
+use DateTimeImmutable;
 
 /**
  * Contract for the player statistics reads.
@@ -62,4 +63,12 @@ interface PlayerStatisticsRepositoryInterface
     public function findThrowsInCountedGamesForPlayer(int $playerId): iterable;
 
     public function countPlayersWithStatistics(): int;
+
+    /**
+     * The player's finished games, newest first by finishedAt, or by date when a game has no
+     * finishedAt.
+     *
+     * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
+     */
+    public function findRecentFinishedForPlayer(int $playerId, int $limit): array;
 }

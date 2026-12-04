@@ -30,7 +30,7 @@ final class LegacyThrowRoutesEndpointTest extends WebTestCase
     /**
      * Dev boots the functional kernel variant; every other environment boots the app kernel.
      *
-     * @param array<string, mixed> $options
+     * @param array<mixed> $options
      */
     protected static function createKernel(array $options = []): KernelInterface
     {

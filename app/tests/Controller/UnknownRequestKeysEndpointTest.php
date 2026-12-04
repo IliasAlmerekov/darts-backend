@@ -146,7 +146,14 @@ final class UnknownRequestKeysEndpointTest extends WebTestCase
         self::assertSame('REQUEST_VALIDATION_FAILED', $payload['error'] ?? null);
         $actual = $payload['violations'] ?? null;
         self::assertIsArray($actual);
-        usort($actual, static fn (array $a, array $b): int => strcmp($a['field'], $b['field']));
+        usort($actual, static function (mixed $a, mixed $b): int {
+            self::assertIsArray($a);
+            self::assertIsArray($b);
+            self::assertIsString($a['field'] ?? null);
+            self::assertIsString($b['field'] ?? null);
+
+            return strcmp($a['field'], $b['field']);
+        });
         self::assertSame($violations, $actual);
     }
 }

@@ -52,7 +52,6 @@ final class UniqueSeatTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $database = new ScratchDatabase($testConnection, 'unique_seat_migration', $projectDir);
 
         try {
@@ -73,7 +72,14 @@ final class UniqueSeatTest extends KernelTestCase
 
             self::assertSame(
                 [$first, $annaSeat],
-                array_map(intval(...), $connection->fetchFirstColumn('SELECT game_player_id FROM game_players ORDER BY game_player_id')),
+                array_map(
+                    static function (mixed $id): int {
+                        self::assertIsNumeric($id);
+
+                        return (int) $id;
+                    },
+                    $connection->fetchFirstColumn('SELECT game_player_id FROM game_players ORDER BY game_player_id'),
+                ),
             );
             $this->expectException(UniqueConstraintViolationException::class);
             $this->insertSeat($connection, $game, $anna, 5);
