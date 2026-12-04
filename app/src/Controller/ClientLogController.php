@@ -27,7 +27,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  * navigator.sendBeacon posts the JSON as a text/plain Blob, so the body is read raw instead of
  * through #[MapRequestPayload], which answers 415 to text/plain and 422 to invalid input. The
  * client never reads the response: every request that reaches this action answers 204, and an
- * entry that is rate-limited, too large, malformed or invalid is dropped without a log line.
+ * entry that is rate-limited, too large, malformed or invalid is dropped without a line on the
+ * `client` channel; unparsable JSON leaves only a debug line on the default channel.
  * CrossOriginRequestSubscriber has already answered 403 to a foreign-origin request.
  */
 #[OA\Tag(name: 'Logging')]
