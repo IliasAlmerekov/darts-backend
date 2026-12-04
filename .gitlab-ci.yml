@@ -186,6 +186,7 @@ test:static-analysis:
     - sed -i -e 's#"path": "#"path": "app/#g' build/phpstan-quality-report.json
     - composer rector
     - composer dead-code
+    - composer phpmd
   needs:
     - job: build:php
       artifacts: true

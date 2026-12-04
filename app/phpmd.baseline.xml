@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<phpmd-baseline>
+  <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="src/Dto/PlayerProfileStatsDto.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="src/Dto/PlayerResponseDto.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="src/Repository/GameRepository.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/GameReopenService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Service/Game/GameSettingsService.php" method="applySettings"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="src/Service/Game/GameSettingsService.php" method="applySettings"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/GameSettingsService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Service/Game/GameStateReader.php" method="buildGameDto"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="src/Service/Game/GameStateReader.php" method="buildGameDto"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="src/Service/Game/GameStateReader.php" method="buildGameDto"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/GameThrowService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/ParticipantResult.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/RematchService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Game/UndoThrowService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Service/Player/AvatarStore.php" method="find"/>
+  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="src/Service/Player/AvatarStore.php" method="find"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="src/Service/Player/PlayerManagementService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Service/Player/PlayerManagementService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Service/Player/PlayerManagementService.php" method="updatePlayerPositions"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="src/Service/Player/PlayerManagementService.php" method="updatePlayerPositions"/>
+  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="src/Service/Player/PlayerManagementService.php" method="updatePlayerPositions"/>
+  <violation rule="PHPMD\Rule\Controversial\CamelCaseVariableName" file="src/Service/Player/PlayerManagementService.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Service/Player/PlayerThrowStatistics.php" method="build"/>
+  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="src/Service/Player/PlayerThrowStatistics.php" method="build"/>
+  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="src/Service/Sse/SseStreamService.php" method="createPlayerStream"/>
+</phpmd-baseline>

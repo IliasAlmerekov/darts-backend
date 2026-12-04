@@ -40,6 +40,9 @@ x composer rector
 step dead code
 x composer dead-code
 
+step phpmd
+x composer phpmd
+
 step architecture
 x php vendor/bin/deptrac analyse --no-progress
 x php vendor/bin/phparkitect check
