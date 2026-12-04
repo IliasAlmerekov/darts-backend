@@ -11,5 +11,7 @@ use App\Entity\User;
  */
 interface AdminAccountCreatorInterface
 {
+    public const string ADMIN_ROLE = 'ROLE_ADMIN';
+
     public function create(string $email, string $username, string $plainPassword): User;
 }

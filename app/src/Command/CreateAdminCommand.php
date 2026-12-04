@@ -32,7 +32,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[AsCommand(name: 'app:create-admin', description: 'Create the first administrator interactively.')]
 final class CreateAdminCommand extends Command
 {
-    private const string ADMIN_ROLE = 'ROLE_ADMIN';
     private const int MIN_PASSWORD_LENGTH = 12;
     private const int MAX_PASSWORD_LENGTH = 4096;
 
@@ -68,7 +67,7 @@ final class CreateAdminCommand extends Command
             return Command::INVALID;
         }
 
-        if ($this->users->hasUserWithRole(self::ADMIN_ROLE)) {
+        if ($this->users->hasUserWithRole(AdminAccountCreatorInterface::ADMIN_ROLE)) {
             $io->error('An administrator already exists. No account was created.');
 
             return Command::FAILURE;

@@ -11,8 +11,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final readonly class AdminAccountCreator implements AdminAccountCreatorInterface
 {
-    private const string ADMIN_ROLE = 'ROLE_ADMIN';
-
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,

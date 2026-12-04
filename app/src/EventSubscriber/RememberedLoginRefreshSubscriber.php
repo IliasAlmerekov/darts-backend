@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Security\RememberedLoginPolicy;
+use Monolog\Attribute\WithMonologChannel;
 use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -25,6 +26,7 @@ use Symfony\Component\Security\Http\RememberMe\ResponseListener;
  * A player whose session stays alive would otherwise never move `lastUsed` forward, and
  * would be logged out 7 days after the last restored login instead of the last visit.
  */
+#[WithMonologChannel('security')]
 final readonly class RememberedLoginRefreshSubscriber implements EventSubscriberInterface
 {
     public function __construct(
@@ -67,7 +69,7 @@ final readonly class RememberedLoginRefreshSubscriber implements EventSubscriber
             }
         } catch (AuthenticationException $exception) {
             // A stale or foreign cookie must not fail a request the session already authenticated.
-            $this->logger->debug('Skipped remember-me refresh for rejected cookie.', [
+            $this->logger->warning('Skipped remember-me refresh for rejected cookie.', [
                 'exception' => $exception::class,
             ]);
         }
