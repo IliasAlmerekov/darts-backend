@@ -67,6 +67,7 @@ grep -q 'vendor/bin/deptrac analyse' "$WORKFLOW_LOG" || fail "verification skipp
 grep -q 'vendor/bin/phparkitect check' "$WORKFLOW_LOG" || fail "verification skipped PHPArkitect"
 grep -q 'composer dead-code' "$WORKFLOW_LOG" || fail "verification skipped the dead-code check"
 grep -q 'composer phpmd' "$WORKFLOW_LOG" || fail "verification skipped PHPMD"
+grep -q 'composer sloppy' "$WORKFLOW_LOG" || fail "verification skipped Sloppy"
 grep -q '^runtime ' "$WORKFLOW_LOG" || fail "verification skipped the runtime image"
 for kind in host php runtime; do
   : > "$WORKFLOW_LOG"

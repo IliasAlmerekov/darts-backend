@@ -75,6 +75,8 @@ jobs:
       - run: composer dead-code
       # Complexity and mess-detection rules over app/src, see app/phpmd.xml.
       - run: composer phpmd
+      # AI-debt, duplication, and swallowed-exception checks over app/src, see app/sloppy.php.
+      - run: composer sloppy
 
   architecture:
     name: Deptrac and PHPArkitect

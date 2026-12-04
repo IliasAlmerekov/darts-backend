@@ -135,6 +135,13 @@ a new exclusion or baseline entry needs the user's OK and its reason in the comm
 baseline entries by rule, file, and optional method (not line or threshold), so a baselined
 method does not catch further metric growth.
 
+`composer sloppy` runs Sloppy (`app/sloppy.php`) over `app/src` for AI-debt, duplication,
+swallowed exceptions, nested ternaries, and unexplained suppressions, failing on any new finding
+at `low` or above. Rules already owned by PHPMD, PHPStan/shipmonk, Rector, or PHPArkitect are
+disabled in `app/sloppy.php`, and the 6 fingerprinted pre-existing findings live in
+`app/sloppy-baseline.json`. Both disabled rules and baseline entries only shrink: a new
+exclusion or baseline entry needs the user's OK and its reason in the commit.
+
 For local Compose startup or test-database environment failures, read
 `docs/agents/runtime.md`.
 
