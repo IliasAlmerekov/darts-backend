@@ -413,6 +413,7 @@ final class GameThrowServiceTest extends TestCase
 
         $result = $this->recordThrow($service, (int) $game->getGameId(), $dto);
 
+        self::assertSame(999, $result->latestThrow->getThrowId());
         self::assertSame($game, $result->latestThrow->getGame());
     }
 

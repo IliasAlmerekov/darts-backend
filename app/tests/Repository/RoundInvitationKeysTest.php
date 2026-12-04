@@ -183,6 +183,7 @@ final class RoundInvitationKeysTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
+        self::assertNotSame('', $projectDir);
         $database = new ScratchDatabase($testConnection, $suffix, $projectDir);
 
         try {

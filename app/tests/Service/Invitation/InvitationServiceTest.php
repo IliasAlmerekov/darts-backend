@@ -97,7 +97,9 @@ final class InvitationServiceTest extends TestCase
         $result = $this->service->createOrGetInvitation($game);
 
         self::assertSame(20, $result->getGameId());
-        self::assertNotEmpty($result->getUuid());
+        $uuid = $result->getUuid();
+        self::assertNotEmpty($uuid);
+        self::assertSame(36, strlen($uuid));
     }
 
     public function testGetInvitationPayloadThrowsGameNotFoundWhenNoGameId(): void
@@ -194,7 +196,7 @@ final class InvitationServiceTest extends TestCase
         self::assertSame([], $payload->users);
     }
 
-    public function testGetInvitationPayloadReturnsTheTrimmedSeatName(): void
+    public function testGetUsersForGameReturnsTheTrimmedSeatName(): void
     {
         $game = new Game()->setGameId(56);
         $invitation = new Invitation()->setUuid('uuid-56')->setGame($game);

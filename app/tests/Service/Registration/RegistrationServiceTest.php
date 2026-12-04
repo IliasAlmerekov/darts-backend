@@ -61,6 +61,7 @@ final class RegistrationServiceTest extends TestCase
         self::assertSame('alice', $persistedUser->getUsername());
         self::assertSame('alice@db-n.com', $persistedUser->getEmail());
         self::assertSame('hashed_secret12', $persistedUser->getPassword());
+        self::assertFalse($persistedUser->isGuest());
         self::assertContains('ROLE_PLAYER', $persistedUser->getRoles());
     }
 

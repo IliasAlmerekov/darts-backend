@@ -28,6 +28,7 @@ final class LoginLoggerWiringTest extends WebTestCase
         $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => 'Login failed.' === $record->message));
         self::assertCount(1, $records);
         self::assertSame('security', $records[0]->channel);
+        self::assertArrayHasKey('previous_class', $records[0]->context);
         self::assertSame(UserNotFoundException::class, $records[0]->context['previous_class']);
     }
 }

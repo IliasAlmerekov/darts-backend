@@ -340,6 +340,7 @@ final class OpenApiDocumentTest extends WebTestCase
         $guestConflict = $paths['/api/room/{id}/guest']['post']['responses']['409'];
         self::assertArrayHasKey('suggestions', $guestConflict['content']['application/json']['schema']['properties']);
         self::assertArrayNotHasKey('default', $paths['/api/logout']['post']['responses']);
+        self::assertArrayHasKey('204', $paths['/api/logout']['post']['responses']);
         self::assertSame([204], array_keys($paths['/api/logout']['post']['responses']));
         self::assertArrayNotHasKey('content', $paths['/api/logout']['post']['responses']['204']);
     }
@@ -843,6 +844,7 @@ final class OpenApiDocumentTest extends WebTestCase
     private function routeFor(string $path, string $method): ?array
     {
         $router = self::getContainer()->get('router');
+        self::assertNotEmpty($router->getRouteCollection()->all());
 
         foreach ($router->getRouteCollection() as $name => $route) {
             if (ltrim($route->getPath(), '/') !== ltrim($path, '/')) {

@@ -177,6 +177,7 @@ final class GameFinishServiceTest extends TestCase
         self::assertSame(60.0, $summary->winnerRoundAverage);
         self::assertCount(3, $summary->finishedPlayers);
         self::assertSame([5, 10, 0], array_map(static fn (GameSummaryFinishedPlayerDto $player): ?int => $player->roundsPlayed, $summary->finishedPlayers));
+        self::assertSame(60.0, $summary->finishedPlayers[0]->roundAverage);
         self::assertSame(29.1, $summary->finishedPlayers[1]->roundAverage);
         // A participant who threw nothing averages 0.
         self::assertSame(0.0, $summary->finishedPlayers[2]->roundAverage);

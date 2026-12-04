@@ -31,6 +31,7 @@ final class MessengerMessagesMigrationTest extends KernelTestCase
 
         try {
             $database->migrate(self::PREVIOUS_VERSION);
+            self::assertTrue($connection->createSchemaManager()->tableExists('messenger_messages'));
             $tableBefore = $this->showCreateTable($connection);
 
             $database->migrate(self::VERSION);

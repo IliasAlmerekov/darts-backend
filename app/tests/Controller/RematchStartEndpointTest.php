@@ -67,6 +67,7 @@ final class RematchStartEndpointTest extends WebTestCase
             ->getResult();
         self::assertCount(1, $newGames);
         $newGame = $newGames[0];
+        self::assertSame($rematch['gameId'], $newGame->getGameId());
         self::assertSame(GameStatus::Started, $newGame->getStatus());
 
         $playerIds = array_map(

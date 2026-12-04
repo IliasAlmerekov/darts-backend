@@ -50,6 +50,7 @@ final class ApiContractEndpointTest extends WebTestCase
         self::assertResponseStatusCodeSame(500);
         $records = array_values(array_filter($handler->getRecords(), static fn (LogRecord $record): bool => ($record->context['exception'] ?? null) instanceof ApiHttpException));
         self::assertCount(1, $records);
+        self::assertSame('request', $records[0]->channel);
         self::assertGreaterThanOrEqual(Level::Error->value, $records[0]->level->value);
     }
 
