@@ -6,6 +6,7 @@ namespace App\Tests\Service\Game;
 
 use App\Dto\StartGameRequest;
 use App\Dto\ThrowRequest;
+use App\Dto\ThrowResponseDto;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Enum\OutRule;
@@ -332,14 +333,24 @@ final class UndoRoundTripInvariantTest extends KernelTestCase
      *         winnerId: int|null,
      *         seats: list<array{playerId: int, position: int|null, score: int|null, placement: int|null, isWinner: bool}>,
      *         rounds: list<array{roundNumber: int, isFinished: bool}>,
-     *         throwCount: int
+     *         throws: list<array{roundNumber: int, playerId: int, throwNumber: int, value: int, score: int, isDouble: bool, isTriple: bool, isBust: bool}>
      *     },
      *     dto: array{
      *         status: string,
      *         currentRound: int,
      *         activePlayerId: int|null,
      *         winnerId: int|null,
-     *         players: list<array{id: int, position: int|null, placement: int|null, score: int, isActive: bool, isBust: bool}>
+     *         players: list<array{
+     *             id: int,
+     *             position: int|null,
+     *             placement: int|null,
+     *             score: int,
+     *             isActive: bool,
+     *             isBust: bool,
+     *             throwsInCurrentRound: int,
+     *             currentRoundThrows: list<array{value: int, isDouble: bool, isTriple: bool, isBust: bool}>,
+     *             roundHistory: list<array{round: int, throws: list<array{value: int, isDouble: bool, isTriple: bool, isBust: bool}>}>
+     *         }>
      *     }
      * }
      */
@@ -382,17 +393,37 @@ final class UndoRoundTripInvariantTest extends KernelTestCase
             $roundRows,
         );
 
-        $throwCountRaw = $connection->fetchOne(
-            'SELECT COUNT(*) FROM round_throws WHERE game_id = ?',
+        $throwRows = $connection->fetchAllAssociative(
+            'SELECT r.round_number, rt.player_id, rt.throw_number, rt.value, rt.score, rt.is_double, rt.is_triple, rt.is_bust '
+            .'FROM round_throws rt JOIN `round` r ON r.round_id = rt.round_id WHERE rt.game_id = ? ORDER BY rt.throw_id',
             [$gameId],
         );
-        $throwCount = is_numeric($throwCountRaw) ? (int) $throwCountRaw : 0;
+        $throws = array_map(
+            static fn (array $row): array => [
+                'roundNumber' => is_numeric($row['round_number']) ? (int) $row['round_number'] : 0,
+                'playerId' => is_numeric($row['player_id']) ? (int) $row['player_id'] : 0,
+                'throwNumber' => is_numeric($row['throw_number']) ? (int) $row['throw_number'] : 0,
+                'value' => is_numeric($row['value']) ? (int) $row['value'] : 0,
+                'score' => is_numeric($row['score']) ? (int) $row['score'] : 0,
+                'isDouble' => (bool) $row['is_double'],
+                'isTriple' => (bool) $row['is_triple'],
+                'isBust' => (bool) $row['is_bust'],
+            ],
+            $throwRows,
+        );
 
         $entityManager->clear();
         $game = $entityManager->find(Game::class, $gameId);
         self::assertInstanceOf(Game::class, $game);
         $dto = $container->get(GameStateReaderInterface::class)->createGameDto($game);
         $entityManager->clear();
+
+        $normalizeThrow = static fn (ThrowResponseDto $throw): array => [
+            'value' => $throw->value,
+            'isDouble' => $throw->isDouble,
+            'isTriple' => $throw->isTriple,
+            'isBust' => $throw->isBust,
+        ];
 
         $dtoPlayers = array_map(
             static fn ($player): array => [
@@ -402,6 +433,15 @@ final class UndoRoundTripInvariantTest extends KernelTestCase
                 'score' => $player->score,
                 'isActive' => $player->isActive,
                 'isBust' => $player->isBust,
+                'throwsInCurrentRound' => $player->throwsInCurrentRound,
+                'currentRoundThrows' => array_map($normalizeThrow, $player->currentRoundThrows),
+                'roundHistory' => array_map(
+                    static fn (array $entry): array => [
+                        'round' => $entry['round'],
+                        'throws' => array_map($normalizeThrow, $entry['throws']),
+                    ],
+                    $player->roundHistory,
+                ),
             ],
             $dto->players,
         );
@@ -414,7 +454,7 @@ final class UndoRoundTripInvariantTest extends KernelTestCase
                 'winnerId' => is_numeric($gameRow['winner_id']) ? (int) $gameRow['winner_id'] : null,
                 'seats' => $seats,
                 'rounds' => $rounds,
-                'throwCount' => $throwCount,
+                'throws' => $throws,
             ],
             'dto' => [
                 'status' => $dto->status,

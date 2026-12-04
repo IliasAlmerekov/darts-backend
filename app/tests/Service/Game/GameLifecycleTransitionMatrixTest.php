@@ -205,6 +205,63 @@ final class GameLifecycleTransitionMatrixTest extends KernelTestCase
             $after['game']['status'],
             sprintf('Allowed action "%s" from "%s" should leave game in "%s".', $action, $initialStatus->value, $expected->value),
         );
+        $this->assertAllowedActionEffect($action, $before, $after, $fixture);
+    }
+
+    /**
+     * Verifies that same-status allowed actions actually applied their domain mutation
+     * instead of silently acting as a no-op.
+     *
+     * @param array{game: array<string, mixed>, seats: list<array<string, mixed>>, rounds: list<array<string, mixed>>, throws: list<array<string, mixed>>} $before
+     * @param array{game: array<string, mixed>, seats: list<array<string, mixed>>, rounds: list<array<string, mixed>>, throws: list<array<string, mixed>>} $after
+     * @param array{gameId: int, firstPlayerId: int, secondPlayerId: int, extraPlayerId: int}                                                              $fixture
+     */
+    private function assertAllowedActionEffect(string $action, array $before, array $after, array $fixture): void
+    {
+        switch ($action) {
+            case self::ACTION_THROW:
+                self::assertCount(count($before['throws']) + 1, $after['throws']);
+
+                return;
+
+            case self::ACTION_UNDO:
+                self::assertCount(count($before['throws']) - 1, $after['throws']);
+
+                return;
+
+            case self::ACTION_UPDATE_SETTINGS:
+                self::assertSame(OutRule::Double->value, $after['game']['out_rule']);
+
+                return;
+
+            case self::ACTION_ADD_PLAYER:
+                self::assertCount(count($before['seats']) + 1, $after['seats']);
+                self::assertContains($fixture['extraPlayerId'], array_column($after['seats'], 'player_id'));
+
+                return;
+
+            case self::ACTION_REMOVE_PLAYER:
+                self::assertCount(count($before['seats']) - 1, $after['seats']);
+                self::assertNotContains($fixture['secondPlayerId'], array_column($after['seats'], 'player_id'));
+
+                return;
+
+            case self::ACTION_REORDER_SEATS:
+                $positionsByPlayer = [];
+                foreach ($after['seats'] as $seat) {
+                    $playerId = is_numeric($seat['player_id']) ? (int) $seat['player_id'] : 0;
+                    $positionsByPlayer[$playerId] = is_numeric($seat['position']) ? (int) $seat['position'] : null;
+                }
+                self::assertSame([
+                    $fixture['firstPlayerId'] => 2,
+                    $fixture['secondPlayerId'] => 1,
+                ], $positionsByPlayer);
+
+                return;
+
+            default:
+                return;
+        }
     }
 
     /**
@@ -414,7 +471,7 @@ final class GameLifecycleTransitionMatrixTest extends KernelTestCase
         );
 
         $throws = $connection->fetchAllAssociative(
-            'SELECT throw_id, player_id, throw_number, value, score, is_double, is_triple, is_bust FROM round_throws WHERE game_id = ? ORDER BY throw_id',
+            'SELECT throw_id, round_id, player_id, throw_number, value, score, is_double, is_triple, is_bust FROM round_throws WHERE game_id = ? ORDER BY throw_id',
             [$gameId],
         );
 
