@@ -226,9 +226,14 @@ final class ApiAccessMatrixTest extends WebTestCase
         $router = self::getContainer()->get(RouterInterface::class);
 
         $routed = [];
+        $nonApiRoutes = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
             $path = $route->getPath();
+            if (str_starts_with($name, '_')) {
+                continue;
+            }
             if (!str_starts_with($path, '/api/')) {
+                $nonApiRoutes[] = sprintf('%s (%s)', $name, $path);
                 continue;
             }
 
@@ -243,6 +248,7 @@ final class ApiAccessMatrixTest extends WebTestCase
             self::matrix(),
         );
 
+        self::assertSame([], $nonApiRoutes, 'Application routes outside /api/ bypass the ^/api access_control catch-all.');
         self::assertNotEmpty($routed, 'The router returned no /api/ routes.');
         self::assertSame(array_values(array_unique($covered)), $covered, 'The matrix lists a route and method twice.');
         self::assertSame([], array_values(array_diff($routed, $covered)), 'These API routes are missing from the access matrix.');
