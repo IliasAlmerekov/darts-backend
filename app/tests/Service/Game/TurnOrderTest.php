@@ -76,9 +76,7 @@ final class TurnOrderTest extends TestCase
 
     public function testRecordThrowReturnsUpdatedSnapshot(): void
     {
-        $original = [];
-        $first = TurnOrder::recordThrow($original, 7, 1, 20, false);
-        self::assertSame([], $original);
+        $first = TurnOrder::recordThrow([], 7, 1, 20, false);
         self::assertSame(['throwsCount' => 1, 'lastThrowNumber' => 1, 'lastThrowValue' => 20, 'lastThrowBust' => false, 'nonBustPoints' => 20], $first[7]);
         $second = TurnOrder::recordThrow($first, 7, 2, 40, true);
         self::assertSame(['throwsCount' => 2, 'lastThrowNumber' => 2, 'lastThrowValue' => 40, 'lastThrowBust' => true, 'nonBustPoints' => 20], $second[7]);

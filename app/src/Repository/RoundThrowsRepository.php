@@ -24,19 +24,21 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
     #[Override]
     public function findEntityLatestForGame(int $gameId): ?RoundThrows
     {
-        return $this->createQueryBuilder('rt')
+        $result = $this->createQueryBuilder('rt')
             ->andWhere('rt.game = :gameId')
             ->setParameter('gameId', $gameId)
             ->orderBy('rt.throwId', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $result instanceof RoundThrows ? $result : null;
     }
 
     #[Override]
     public function findLatestForGameAndPlayer(int $gameId, int $playerId): ?RoundThrows
     {
-        return $this->createQueryBuilder('rt')
+        $result = $this->createQueryBuilder('rt')
             ->andWhere('rt.game = :gameId')
             ->andWhere('rt.player = :playerId')
             ->setParameter('gameId', $gameId)
@@ -45,16 +47,20 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $result instanceof RoundThrows ? $result : null;
     }
 
     #[Override]
     public function findLatestForGameAndPlayerBeforeThrow(int $gameId, int $playerId, int $throwId): ?RoundThrows
     {
-        return $this->createLatestBeforeThrowQueryBuilder($gameId, $throwId)
+        $result = $this->createLatestBeforeThrowQueryBuilder($gameId, $throwId)
             ->andWhere('rt.player = :playerId')
             ->setParameter('playerId', $playerId)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $result instanceof RoundThrows ? $result : null;
     }
 
     /**
@@ -197,24 +203,31 @@ final class RoundThrowsRepository extends ServiceEntityRepository implements Rou
         $snapshot = [];
 
         foreach ($rows as $row) {
-            $playerId = (int) ($this->resolveSnapshotRowValue($row, 'playerId') ?? 0);
+            $playerId = $this->toInt($this->resolveSnapshotRowValue($row, 'playerId'));
             if ($playerId <= 0) {
                 continue;
             }
 
-            $lastThrowNumber = $this->resolveSnapshotRowValue($row, 'lastThrowNumber');
-            $lastThrowValue = $this->resolveSnapshotRowValue($row, 'lastThrowValue');
-
             $snapshot[$playerId] = [
-                'throwsCount' => (int) ($this->resolveSnapshotRowValue($row, 'throwsCount') ?? 0),
-                'lastThrowNumber' => null !== $lastThrowNumber ? (int) $lastThrowNumber : null,
-                'lastThrowValue' => null !== $lastThrowValue ? (int) $lastThrowValue : null,
+                'throwsCount' => $this->toInt($this->resolveSnapshotRowValue($row, 'throwsCount')),
+                'lastThrowNumber' => $this->toNullableInt($this->resolveSnapshotRowValue($row, 'lastThrowNumber')),
+                'lastThrowValue' => $this->toNullableInt($this->resolveSnapshotRowValue($row, 'lastThrowValue')),
                 'lastThrowBust' => (bool) ($this->resolveSnapshotRowValue($row, 'lastThrowBust') ?? false),
-                'nonBustPoints' => (int) ($this->resolveSnapshotRowValue($row, 'nonBustPoints') ?? 0),
+                'nonBustPoints' => $this->toInt($this->resolveSnapshotRowValue($row, 'nonBustPoints')),
             ];
         }
 
         return $snapshot;
+    }
+
+    private function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private function toNullableInt(mixed $value): ?int
+    {
+        return is_numeric($value) ? (int) $value : null;
     }
 
     /**

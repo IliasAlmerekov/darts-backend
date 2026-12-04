@@ -8,6 +8,7 @@ use App\Controller\GameSettingsController;
 use App\Dto\GameSettingsRequest;
 use App\Entity\Game;
 use App\Enum\GameStatus;
+use App\Enum\OutRule;
 use App\Exception\Game\GameIdMissingException;
 use App\Exception\Game\NoSettingsProvidedException;
 use App\Service\Game\GameSettingsServiceInterface;
@@ -16,6 +17,7 @@ use OpenApi\Attributes as OA;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use ReflectionProperty;
 
 #[AllowMockObjectsWithoutExpectations]
 final class GameSettingsControllerTest extends TestCase
@@ -40,26 +42,13 @@ final class GameSettingsControllerTest extends TestCase
 
     public function testUpdateSettingsReturnsLightweightSettingsPayload(): void
     {
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 501;
-        $dto->doubleOut = true;
+        $dto = new GameSettingsRequest(startScore: 501, doubleOut: true);
 
-        $game = $this->createMock(Game::class);
-        $game->expects(self::once())
-            ->method('getGameId')
-            ->willReturn(55);
-        $game->expects(self::once())
-            ->method('getStartScore')
-            ->willReturn(501);
-        $game->expects(self::once())
-            ->method('isDoubleOut')
-            ->willReturn(true);
-        $game->expects(self::once())
-            ->method('isTripleOut')
-            ->willReturn(false);
-        $game->expects(self::once())
-            ->method('getStatus')
-            ->willReturn(GameStatus::Lobby);
+        $game = new Game()
+            ->setStartScore(501)
+            ->setOutRule(OutRule::Double)
+            ->setStatus(GameStatus::Lobby);
+        new ReflectionProperty(Game::class, 'gameId')->setValue($game, 55);
 
         $settingsService = $this->createMock(GameSettingsServiceInterface::class);
         $settingsService->expects(self::once())
@@ -77,22 +66,11 @@ final class GameSettingsControllerTest extends TestCase
 
     public function testGetSettingsReturnsLightweightSettingsPayload(): void
     {
-        $game = $this->createMock(Game::class);
-        $game->expects(self::once())
-            ->method('getGameId')
-            ->willReturn(55);
-        $game->expects(self::once())
-            ->method('getStartScore')
-            ->willReturn(301);
-        $game->expects(self::once())
-            ->method('isDoubleOut')
-            ->willReturn(true);
-        $game->expects(self::once())
-            ->method('isTripleOut')
-            ->willReturn(false);
-        $game->expects(self::once())
-            ->method('getStatus')
-            ->willReturn(GameStatus::Started);
+        $game = new Game()
+            ->setStartScore(301)
+            ->setOutRule(OutRule::Double)
+            ->setStatus(GameStatus::Started);
+        new ReflectionProperty(Game::class, 'gameId')->setValue($game, 55);
 
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
         $gameAccessService->expects(self::once())
@@ -116,18 +94,15 @@ final class GameSettingsControllerTest extends TestCase
             ->getAttributes(OA\Get::class)[0]
             ->newInstance();
 
-        self::assertStringContainsString('Bevorzugter Settings-Flow', (string) $updateOperation->description);
-        self::assertStringContainsString('GameSettingsResponseDto', (string) $updateOperation->description);
-        self::assertStringContainsString('Bevorzugter Read-Flow', (string) $readOperation->description);
-        self::assertStringContainsString('vollständigen Spielzustand', (string) $readOperation->description);
+        self::assertStringContainsString('Bevorzugter Settings-Flow', $updateOperation->description);
+        self::assertStringContainsString('GameSettingsResponseDto', $updateOperation->description);
+        self::assertStringContainsString('Bevorzugter Read-Flow', $readOperation->description);
+        self::assertStringContainsString('vollständigen Spielzustand', $readOperation->description);
     }
 
     public function testGetSettingsThrowsWhenGameIdIsMissing(): void
     {
-        $game = $this->createMock(Game::class);
-        $game->expects(self::once())
-            ->method('getGameId')
-            ->willReturn(null);
+        $game = new Game();
 
         $gameAccessService = $this->createMock(GameAccessServiceInterface::class);
         $gameAccessService->expects(self::once())

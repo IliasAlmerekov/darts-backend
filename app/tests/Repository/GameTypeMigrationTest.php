@@ -27,7 +27,6 @@ final class GameTypeMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'game_type_migration', $projectDir);
         $this->connection = $this->database->connect();
     }
@@ -70,7 +69,10 @@ final class GameTypeMigrationTest extends KernelTestCase
         );
         $columns = [];
         foreach ($rows as $row) {
-            $columns[(string) $row['COLUMN_NAME']] = ['DATA_TYPE' => (string) $row['DATA_TYPE'], 'IS_NULLABLE' => (string) $row['IS_NULLABLE']];
+            self::assertIsString($row['COLUMN_NAME']);
+            self::assertIsString($row['DATA_TYPE']);
+            self::assertIsString($row['IS_NULLABLE']);
+            $columns[$row['COLUMN_NAME']] = ['DATA_TYPE' => $row['DATA_TYPE'], 'IS_NULLABLE' => $row['IS_NULLABLE']];
         }
 
         return $columns;

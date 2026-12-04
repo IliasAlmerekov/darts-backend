@@ -288,7 +288,7 @@ final class ApiAccessMatrixTest extends WebTestCase
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param array<array-key, mixed> $payload
      */
     private function sendRequest(KernelBrowser $client, string $method, string $uri, string $body, array $payload, string $loginEmail): void
     {
@@ -443,7 +443,8 @@ final class ApiAccessMatrixTest extends WebTestCase
         $connection = self::getContainer()->get(Connection::class);
 
         $snapshot = [];
-        foreach ($connection->createSchemaManager()->listTableNames() as $table) {
+        foreach ($connection->createSchemaManager()->introspectTableNames() as $tableName) {
+            $table = $tableName->getUnqualifiedName()->getValue();
             if ('doctrine_migration_versions' === $table) {
                 continue;
             }

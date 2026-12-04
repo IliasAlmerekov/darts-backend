@@ -129,10 +129,10 @@ final class GameStatsController extends AbstractController
         $direction = 'desc';
         if (str_contains($sort, ':')) {
             $parts = explode(':', $sort, 2);
-            $candidateField = $parts[0] ?? '';
-            $candidateDirection = $parts[1] ?? '';
-            $field = strtolower(trim($candidateField)) ?: $field;
-            $direction = strtolower(trim($candidateDirection)) ?: $direction;
+            $trimmedField = strtolower(trim($parts[0]));
+            $trimmedDirection = strtolower(trim($parts[1] ?? ''));
+            $field = '' !== $trimmedField ? $trimmedField : $field;
+            $direction = '' !== $trimmedDirection ? $trimmedDirection : $direction;
         } elseif ('' !== $sort) {
             $field = strtolower(trim($sort));
         }

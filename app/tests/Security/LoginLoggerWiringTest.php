@@ -6,7 +6,6 @@ namespace App\Tests\Security;
 
 use App\Tests\Support\SameOriginLogin;
 use Monolog\Handler\TestHandler;
-use Monolog\Logger;
 use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -21,7 +20,6 @@ final class LoginLoggerWiringTest extends WebTestCase
         $client = self::createClient();
         $client->disableReboot();
         $logger = self::getContainer()->get('monolog.logger.security');
-        self::assertInstanceOf(Logger::class, $logger);
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 

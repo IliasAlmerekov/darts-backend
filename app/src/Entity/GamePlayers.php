@@ -8,7 +8,6 @@ use App\Repository\GamePlayersRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Entity(repositoryClass: GamePlayersRepository::class)
  * This class represents the association between a Game and its Players.
  */
 #[ORM\Entity(repositoryClass: GamePlayersRepository::class)]
@@ -21,10 +20,10 @@ class GamePlayers
     private ?int $gamePlayerId = null;
     #[ORM\ManyToOne(inversedBy: 'gamePlayers')]
     #[ORM\JoinColumn(referencedColumnName: 'game_id', nullable: false)]
-    private ?Game $game = null;
+    private Game $game;
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $player = null;
+    private User $player;
     #[ORM\Column(nullable: true)]
     private ?int $position = null;
     #[ORM\Column(nullable: true)]
@@ -34,14 +33,14 @@ class GamePlayers
     #[ORM\Column(nullable: true)]
     private ?bool $isWinner = null;
     #[ORM\Column(length: 30)]
-    private ?string $displayNameSnapshot = null;
+    private string $displayNameSnapshot;
 
     public function getGame(): ?Game
     {
-        return $this->game;
+        return $this->game ?? null;
     }
 
-    public function setGame(?Game $game): static
+    public function setGame(Game $game): static
     {
         $this->game = $game;
 
@@ -50,10 +49,10 @@ class GamePlayers
 
     public function getPlayer(): ?User
     {
-        return $this->player;
+        return $this->player ?? null;
     }
 
-    public function setPlayer(?User $player): static
+    public function setPlayer(User $player): static
     {
         $this->player = $player;
 
@@ -104,13 +103,6 @@ class GamePlayers
         return $this->gamePlayerId;
     }
 
-    public function setGamePlayerId(int $gamePlayerId): static
-    {
-        $this->gamePlayerId = $gamePlayerId;
-
-        return $this;
-    }
-
     public function isWinner(): ?bool
     {
         return $this->isWinner;
@@ -125,7 +117,7 @@ class GamePlayers
 
     public function getDisplayNameSnapshot(): ?string
     {
-        return $this->displayNameSnapshot;
+        return $this->displayNameSnapshot ?? null;
     }
 
     public function setDisplayNameSnapshot(string $displayNameSnapshot): static

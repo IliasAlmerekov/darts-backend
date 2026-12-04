@@ -11,7 +11,6 @@ use App\Repository\GameRepositoryInterface;
 use App\Service\Invitation\InvitationServiceInterface;
 use App\Service\Player\PlayerManagementServiceInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Exception\ORMException;
 use LogicException;
 use Override;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -26,9 +25,6 @@ final readonly class RematchService implements RematchServiceInterface
     {
     }
 
-    /**
-     * @throws ORMException
-     */
     #[Override]
     public function createRematch(int $oldGameId): RematchResponseDto
     {

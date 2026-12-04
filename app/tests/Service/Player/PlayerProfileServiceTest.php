@@ -12,7 +12,6 @@ use App\Dto\PlayerStatsDto;
 use App\Entity\GamePlayers;
 use App\Entity\User;
 use App\Repository\GamePlayersRepositoryInterface;
-use App\Repository\GameRepositoryInterface;
 use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameStatisticsServiceInterface;
 use App\Service\Player\PlayerProfileService;
@@ -28,7 +27,6 @@ final class PlayerProfileServiceTest extends TestCase
     private const int PLAYER_ID = 1;
 
     private GameStatisticsServiceInterface&Stub $gameStatisticsService;
-    private GameRepositoryInterface&Stub $gameRepository;
     private GamePlayersRepositoryInterface&Stub $gamePlayersRepository;
     private PlayerStatisticsRepositoryInterface&Stub $playerStatisticsRepository;
     private EntityManagerInterface&Stub $entityManager;
@@ -38,7 +36,6 @@ final class PlayerProfileServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->gameStatisticsService = self::createStub(GameStatisticsServiceInterface::class);
-        $this->gameRepository = self::createStub(GameRepositoryInterface::class);
         $this->gamePlayersRepository = self::createStub(GamePlayersRepositoryInterface::class);
         $this->playerStatisticsRepository = self::createStub(PlayerStatisticsRepositoryInterface::class);
         $this->entityManager = self::createStub(EntityManagerInterface::class);
@@ -56,7 +53,7 @@ final class PlayerProfileServiceTest extends TestCase
     public function testPlayerWithoutFinishedGameGetsEmptyProfile(): void
     {
         $this->gameStatisticsService->method('getPlayerStatsForPlayer')->willReturn(null);
-        $this->gameRepository->method('findRecentFinishedForPlayer')->willReturn([]);
+        $this->playerStatisticsRepository->method('findRecentFinishedForPlayer')->willReturn([]);
         $gamePlayersRepository = $this->createMock(GamePlayersRepositoryInterface::class);
         $gamePlayersRepository->expects(self::never())->method('findByGameIds');
 
@@ -74,7 +71,7 @@ final class PlayerProfileServiceTest extends TestCase
         $this->playerStatisticsRepository->method('findThrowsInCountedGamesForPlayer')->willReturnCallback(
             fn (): array => $this->inTransaction ? [] : [['gameId' => 1, 'roundId' => 1, 'value' => 0, 'isDouble' => false, 'isTriple' => false, 'isBust' => false, 'score' => 301, 'startScore' => 301, 'doubleOut' => false, 'tripleOut' => false, 'placement' => 1]]
         );
-        $this->gameRepository->method('findRecentFinishedForPlayer')->willReturn([]);
+        $this->playerStatisticsRepository->method('findRecentFinishedForPlayer')->willReturn([]);
 
         $stats = $this->service->getProfile($this->createUser(self::PLAYER_ID, 'ilias'))->stats;
 
@@ -92,7 +89,7 @@ final class PlayerProfileServiceTest extends TestCase
         $this->gameStatisticsService
             ->method('getPlayerStatsForPlayer')
             ->willReturn(new PlayerStatsDto(self::PLAYER_ID, 'ilias', 4, 37.5));
-        $this->gameRepository
+        $this->playerStatisticsRepository
             ->method('findRecentFinishedForPlayer')
             ->willReturn([['gameId' => 42, 'finishedAt' => $finishedAt]]);
         $this->gamePlayersRepository->method('findByGameIds')->willReturn([42 => [
@@ -130,7 +127,7 @@ final class PlayerProfileServiceTest extends TestCase
     public function testRoundAverageIsZeroWhenThePlayerNeverThrew(): void
     {
         $player = $this->createUser(self::PLAYER_ID, 'ilias');
-        $this->gameRepository->method('findRecentFinishedForPlayer')->willReturn([['gameId' => 42, 'finishedAt' => null]]);
+        $this->playerStatisticsRepository->method('findRecentFinishedForPlayer')->willReturn([['gameId' => 42, 'finishedAt' => null]]);
         $this->gamePlayersRepository->method('findByGameIds')->willReturn([42 => [$this->createSeat($player, 1, 301)]]);
         $this->playerStatisticsRepository->method('getParticipantTotalsForGames')->willReturn([]);
 
@@ -144,7 +141,6 @@ final class PlayerProfileServiceTest extends TestCase
     {
         return new PlayerProfileService(
             $this->gameStatisticsService,
-            $this->gameRepository,
             $gamePlayersRepository,
             $this->playerStatisticsRepository,
             $this->entityManager,

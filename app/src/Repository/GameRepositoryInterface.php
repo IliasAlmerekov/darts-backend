@@ -42,15 +42,10 @@ interface GameRepositoryInterface
 
     /**
      * Returns the game in the lobby; at most one exists (ADR 0003).
+     * When $forShare is true, acquires a shared lock (FOR SHARE) inside an open transaction so
+     * rows committed after the transaction's snapshot are visible.
      */
-    public function findOpenLobby(): ?Game;
-
-    /**
-     * Returns the game in the lobby and acquires a shared lock (FOR SHARE). Unlike a plain
-     * read inside a transaction, the locking read also sees rows committed after the
-     * transaction's snapshot was taken. Must be called inside a transaction.
-     */
-    public function findOpenLobbyForShare(): ?Game;
+    public function findOpenLobby(bool $forShare = false): ?Game;
 
     /**
      * Inserts a game in the lobby through DBAL and returns its id. The insert bypasses the
@@ -89,12 +84,4 @@ interface GameRepositoryInterface
     public function findTabletGameAndLastFinishedGameId(): array;
 
     public function countFinishedGames(): int;
-
-    /**
-     * The player's finished games, newest first by finishedAt, or by date when a game has no
-     * finishedAt.
-     *
-     * @return list<array{gameId:int,finishedAt:DateTimeImmutable|null}>
-     */
-    public function findRecentFinishedForPlayer(int $playerId, int $limit): array;
 }

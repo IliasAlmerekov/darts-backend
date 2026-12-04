@@ -45,8 +45,8 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $latestB = $this->createThrow($game, $round, $playerB, throwNumber: 1, value: 25, score: 25);
         $this->em->flush();
 
-        $foundForGame = $this->repo->findEntityLatestForGame($game->getGameId());
-        $foundForPlayer = $this->repo->findLatestForGameAndPlayer($game->getGameId(), $playerA->getId());
+        $foundForGame = $this->repo->findEntityLatestForGame($this->requireGameId($game));
+        $foundForPlayer = $this->repo->findLatestForGameAndPlayer($this->requireGameId($game), $this->requireUserId($playerA));
 
         self::assertSame($latestB->getThrowId(), $foundForGame?->getThrowId());
         self::assertSame($latestA->getThrowId(), $foundForPlayer?->getThrowId());
@@ -67,7 +67,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $this->createThrow($game, $round2, $playerB, 1, 50, 50);
         $this->em->flush();
 
-        $snapshot = $this->repo->findCurrentRoundStateSnapshot($game->getGameId(), 2);
+        $snapshot = $this->repo->findCurrentRoundStateSnapshot($this->requireGameId($game), 2);
 
         self::assertSame([
             $playerA->getId() => [
@@ -105,7 +105,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $this->createThrow($game, $round2, $onlyBust, 1, 40, 0, isBust: true);
         $this->em->flush();
 
-        $snapshot = $this->repo->findCurrentRoundStateSnapshot($game->getGameId(), 2);
+        $snapshot = $this->repo->findCurrentRoundStateSnapshot($this->requireGameId($game), 2);
 
         self::assertSame([
             $twoDarts->getId() => 25,
@@ -171,7 +171,7 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $this->createThrow($game, $round2, $playerB, 2, 40, 60);
         $this->em->flush();
 
-        $rows = $this->repo->findRoundHistoryForGame($game->getGameId());
+        $rows = $this->repo->findRoundHistoryForGame($this->requireGameId($game));
 
         self::assertSame([
             [
@@ -356,5 +356,21 @@ final class RoundThrowsRepositoryTest extends KernelTestCase
         $this->em->persist($throw);
 
         return $throw;
+    }
+
+    private function requireGameId(Game $game): int
+    {
+        $id = $game->getGameId();
+        self::assertNotNull($id);
+
+        return $id;
+    }
+
+    private function requireUserId(User $user): int
+    {
+        $id = $user->getId();
+        self::assertNotNull($id);
+
+        return $id;
     }
 }

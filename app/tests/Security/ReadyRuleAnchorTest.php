@@ -16,6 +16,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 final class ReadyRuleAnchorTest extends WebTestCase
 {
+    /**
+     * @param array<mixed> $options
+     */
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {

@@ -14,6 +14,7 @@ use Closure;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Throwable;
 
 final class GuestPlayerServiceTest extends TestCase
 {
@@ -70,13 +71,16 @@ final class GuestPlayerServiceTest extends TestCase
             ->willReturn(true);
         $this->seatTheCreatedPlayer(10);
 
+        $caught = null;
         try {
             $this->service->createGuestPlayer(10, 'Alex');
-            self::fail('Expected exception was not thrown.');
-        } catch (UsernameAlreadyTakenException $exception) {
-            self::assertSame('Alex', $exception->getUsername());
-            self::assertSame(['suggestions' => []], $exception->getExtraFields());
+        } catch (Throwable $exception) {
+            $caught = $exception;
         }
+
+        self::assertInstanceOf(UsernameAlreadyTakenException::class, $caught);
+        self::assertSame('Alex', $caught->getUsername());
+        self::assertSame(['suggestions' => []], $caught->getExtraFields());
     }
 
     public function testCreateGuestPlayerChecksTheTrimmedName(): void
@@ -88,12 +92,15 @@ final class GuestPlayerServiceTest extends TestCase
             ->willReturn(true);
         $this->seatTheCreatedPlayer(10);
 
+        $caught = null;
         try {
             $this->service->createGuestPlayer(10, ' Alex ');
-            self::fail('Expected exception was not thrown.');
-        } catch (UsernameAlreadyTakenException $exception) {
-            self::assertSame('Alex', $exception->getUsername());
+        } catch (Throwable $exception) {
+            $caught = $exception;
         }
+
+        self::assertInstanceOf(UsernameAlreadyTakenException::class, $caught);
+        self::assertSame('Alex', $caught->getUsername());
     }
 
     /**

@@ -22,10 +22,11 @@ final class GameSettingsServiceTest extends TestCase
     public function testUpdateSettingsChangesValuesAndFlushes(): void
     {
         $game = new Game()->setGameId(1);
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 501;
-        $dto->doubleOut = true;
-        $dto->tripleOut = false;
+        $dto = new GameSettingsRequest(
+            startScore: 501,
+            doubleOut: true,
+            tripleOut: false,
+        );
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
@@ -44,8 +45,7 @@ final class GameSettingsServiceTest extends TestCase
     {
         $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Finished);
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 301;
+        $dto = new GameSettingsRequest(startScore: 301);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('flush');
@@ -74,9 +74,10 @@ final class GameSettingsServiceTest extends TestCase
     {
         $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Started);
-        $dto = new GameSettingsRequest();
-        $dto->doubleOut = true;
-        $dto->tripleOut = false;
+        $dto = new GameSettingsRequest(
+            doubleOut: true,
+            tripleOut: false,
+        );
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
@@ -92,8 +93,7 @@ final class GameSettingsServiceTest extends TestCase
     {
         $game = new Game()->setGameId(1);
         $game->setStatus(GameStatus::Started);
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 301;
+        $dto = new GameSettingsRequest(startScore: 301);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('flush');
@@ -107,10 +107,11 @@ final class GameSettingsServiceTest extends TestCase
     public function testApplySettingsSkipsAccessChecksForNewRoomFlow(): void
     {
         $game = new Game()->setGameId(1);
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 401;
-        $dto->doubleOut = true;
-        $dto->tripleOut = false;
+        $dto = new GameSettingsRequest(
+            startScore: 401,
+            doubleOut: true,
+            tripleOut: false,
+        );
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
@@ -128,8 +129,7 @@ final class GameSettingsServiceTest extends TestCase
 
     public function testApplySettingsNeverTakesTheGameLock(): void
     {
-        $dto = new GameSettingsRequest();
-        $dto->startScore = 401;
+        $dto = new GameSettingsRequest(startScore: 401);
 
         $lockedGameTransaction = $this->createMock(LockedGameTransactionInterface::class);
         $lockedGameTransaction->expects(self::never())->method('run');

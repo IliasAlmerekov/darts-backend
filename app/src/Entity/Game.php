@@ -7,7 +7,6 @@ namespace App\Entity;
 use App\Enum\GameStatus;
 use App\Enum\OutRule;
 use App\Repository\GameRepository;
-use DateTime;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -15,8 +14,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Entity(repositoryClass: GameRepository::class)
- * This class represents a game
+ * This class represents a game.
  */
 #[ORM\Entity(repositoryClass: GameRepository::class)]
 #[ORM\Table(name: 'game')]
@@ -40,7 +38,7 @@ class Game
     private ?User $winner = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?DateTimeImmutable $date = null;
+    private DateTimeImmutable $date;
 
     #[ORM\Column(options: ['default' => 301])]
     private int $startScore = 301;
@@ -66,6 +64,7 @@ class Game
     )]
     private ?bool $openLobby = null;
 
+    /** @var Collection<int, GamePlayers> */
     #[ORM\OneToMany(
         targetEntity: GamePlayers::class,
         mappedBy: 'game',
@@ -74,6 +73,7 @@ class Game
     )]
     private Collection $gamePlayers;
 
+    /** @var Collection<int, Round> */
     #[ORM\OneToMany(targetEntity: Round::class, mappedBy: 'game', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $rounds;
 
@@ -85,6 +85,7 @@ class Game
 
     public function __construct()
     {
+        $this->date = new DateTimeImmutable();
         $this->gamePlayers = new ArrayCollection();
         $this->rounds = new ArrayCollection();
     }
@@ -99,11 +100,6 @@ class Game
         $this->winner = $winner;
 
         return $this;
-    }
-
-    public function getDate(): ?DateTimeImmutable
-    {
-        return $this->date;
     }
 
     public function setDate(DateTimeImmutable $date): static
@@ -208,18 +204,6 @@ class Game
         return $this;
     }
 
-    public function removeGamePlayer(GamePlayers $gamePlayer): static
-    {
-        if ($this->gamePlayers->removeElement($gamePlayer)) {
-            // set the owning side to null (unless already changed)
-            if ($gamePlayer->getGame() === $this) {
-                $gamePlayer->setGame(null);
-            }
-        }
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Round>
      */
@@ -244,7 +228,7 @@ class Game
     public function openNextRound(): Round
     {
         $this->round = ($this->round ?? 1) + 1;
-        $next = new Round()->setRoundNumber($this->round)->setStartedAt(new DateTime());
+        $next = new Round()->setRoundNumber($this->round)->setStartedAt(new DateTimeImmutable());
         $this->addRound($next);
 
         return $next;
@@ -252,12 +236,7 @@ class Game
 
     public function removeRound(Round $round): static
     {
-        if ($this->rounds->removeElement($round)) {
-            // set the owning side to null (unless already changed)
-            if ($round->getGame() === $this) {
-                $round->setGame(null);
-            }
-        }
+        $this->rounds->removeElement($round);
 
         return $this;
     }

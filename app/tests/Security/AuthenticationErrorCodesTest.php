@@ -139,7 +139,7 @@ final class AuthenticationErrorCodesTest extends WebTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<mixed, mixed>
      */
     private function body(Response $response): array
     {

@@ -27,7 +27,6 @@ final class PlacementMigrationTest extends KernelTestCase
         /** @var Connection $testConnection */
         $testConnection = self::getContainer()->get('doctrine.dbal.default_connection');
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
-        self::assertIsString($projectDir);
         $this->database = new ScratchDatabase($testConnection, 'placement_migration', $projectDir);
         $this->connection = $this->database->connect();
     }
@@ -127,7 +126,14 @@ final class PlacementMigrationTest extends KernelTestCase
     private function placementsOf(int $gameId): array
     {
         return array_map(
-            static fn (mixed $value): ?int => null === $value ? null : (int) $value,
+            static function (mixed $value): ?int {
+                if (null === $value) {
+                    return null;
+                }
+                self::assertIsNumeric($value);
+
+                return (int) $value;
+            },
             $this->connection->fetchFirstColumn('SELECT placement FROM game_players WHERE game_id = ? ORDER BY game_player_id', [$gameId]),
         );
     }

@@ -26,16 +26,17 @@ final class RetryingTransactionTest extends TestCase
         $registry = $this->createMock(ManagerRegistry::class);
         $registry->expects(self::once())->method('resetManager');
 
-        $result = new RetryingTransaction($entityManager, $registry)->run(static function () use (&$calls, $deadlock): string {
+        $expected = $this->expectedResult();
+        $result = new RetryingTransaction($entityManager, $registry)->run(static function () use (&$calls, $deadlock, $expected): string {
             ++$calls;
             if (1 === $calls) {
                 throw $deadlock;
             }
 
-            return 'done';
+            return $expected;
         });
 
-        self::assertSame('done', $result);
+        self::assertSame($expected, $result);
         self::assertSame(2, $calls);
     }
 
@@ -51,6 +52,11 @@ final class RetryingTransactionTest extends TestCase
 
         $this->expectExceptionObject($deadlock);
         new RetryingTransaction($entityManager, $registry)->run(static fn (): string => 'never');
+    }
+
+    private function expectedResult(): string
+    {
+        return 'done';
     }
 
     public function testDoesNotRetryOtherFailures(): void

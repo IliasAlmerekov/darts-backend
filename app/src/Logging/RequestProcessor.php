@@ -38,7 +38,7 @@ final readonly class RequestProcessor
         }
         $extra = $record->extra;
         $extra['request_id'] = $id;
-        if (preg_match('~^/api/invite/join/([^/]+)~', $request->getPathInfo(), $matches)) {
+        if (1 === preg_match('~^/api/invite/join/([^/]+)~', $request->getPathInfo(), $matches)) {
             $secrets = [$matches[1], rawurldecode($matches[1])];
 
             return $record->with(message: str_replace($secrets, '[redacted]', $record->message), context: $this->redact($record->context, $secrets), extra: $this->redact($extra, $secrets));

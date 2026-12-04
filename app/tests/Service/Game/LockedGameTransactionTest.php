@@ -46,14 +46,15 @@ final class LockedGameTransactionTest extends TestCase
         $retrying = $this->createMock(RetryingTransactionInterface::class);
         $retrying->expects(self::never())->method('run');
 
-        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->run(7, static function (Game $locked) use (&$steps, $game): string {
+        $expected = $this->expectedResult();
+        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->run(7, static function (Game $locked) use (&$steps, $game, $expected): string {
             $steps[] = 'operation';
             self::assertSame($game, $locked);
 
-            return 'done';
+            return $expected;
         });
 
-        self::assertSame('done', $result);
+        self::assertSame($expected, $result);
         self::assertSame(['admin', 'transaction', 'lock', 'operation'], $steps);
     }
 
@@ -82,14 +83,15 @@ final class LockedGameTransactionTest extends TestCase
             return $game;
         });
 
-        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->runWithRetry(7, static function (Game $locked) use (&$steps, $game): string {
+        $expected = $this->expectedResult();
+        $result = new LockedGameTransaction($access, $entityManager, $retrying, $games)->runWithRetry(7, static function (Game $locked) use (&$steps, $game, $expected): string {
             $steps[] = 'operation';
             self::assertSame($game, $locked);
 
-            return 'done';
+            return $expected;
         });
 
-        self::assertSame('done', $result);
+        self::assertSame($expected, $result);
         self::assertSame(['admin', 'transaction', 'lock', 'operation'], $steps);
     }
 
@@ -148,5 +150,10 @@ final class LockedGameTransactionTest extends TestCase
 
         self::assertSame([$detached, $reloaded], $seen);
         self::assertSame($reloaded, $result);
+    }
+
+    private function expectedResult(): string
+    {
+        return 'done';
     }
 }

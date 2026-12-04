@@ -71,7 +71,33 @@ final class ThrowScoringContractTest extends TestCase
     {
         $json = file_get_contents(__DIR__.'/../../../../docs/contract/throw-scoring-cases.json');
         self::assertNotFalse($json);
+        $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
 
-        return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        $cases = [];
+        foreach ($decoded as $case) {
+            self::assertIsArray($case);
+            self::assertIsString($case['outRule'] ?? null);
+            self::assertIsInt($case['scoreBefore'] ?? null);
+            self::assertIsArray($case['dart'] ?? null);
+            self::assertIsInt($case['dart']['value'] ?? null);
+            self::assertIsBool($case['dart']['isDouble'] ?? null);
+            self::assertIsBool($case['dart']['isTriple'] ?? null);
+            self::assertIsBool($case['bust'] ?? null);
+            self::assertIsInt($case['scoreAfter'] ?? null);
+            $cases[] = [
+                'outRule' => $case['outRule'],
+                'scoreBefore' => $case['scoreBefore'],
+                'dart' => [
+                    'value' => $case['dart']['value'],
+                    'isDouble' => $case['dart']['isDouble'],
+                    'isTriple' => $case['dart']['isTriple'],
+                ],
+                'bust' => $case['bust'],
+                'scoreAfter' => $case['scoreAfter'],
+            ];
+        }
+
+        return $cases;
     }
 }

@@ -315,11 +315,17 @@ final class OutRuleEndpointTest extends WebTestCase
 
     private function countGames(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 
     private function countLobbies(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game WHERE status = ?', [GameStatus::Lobby->value]);
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game WHERE status = ?', [GameStatus::Lobby->value]);
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 }

@@ -76,9 +76,15 @@ final class StartSettingsKeysEndpointTest extends WebTestCase
                 $expected[] = ['field' => $key, 'code' => 'UNKNOWN_FIELD'];
             }
         }
+        $violations = $payload['violations'] ?? null;
+        self::assertIsArray($violations);
         $actual = array_map(
-            static fn (array $violation): array => ['field' => $violation['field'], 'code' => $violation['code']],
-            $payload['violations'] ?? [],
+            static function (mixed $violation): array {
+                self::assertIsArray($violation);
+
+                return ['field' => $violation['field'] ?? null, 'code' => $violation['code'] ?? null];
+            },
+            $violations,
         );
         self::assertEqualsCanonicalizing($expected, $actual);
 

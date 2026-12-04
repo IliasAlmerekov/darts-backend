@@ -54,8 +54,11 @@ final class ParticipantResult
             }
         }
         usort($finished, self::compareByPlacement(...));
-        usort($remaining, static fn (GamePlayers $a, GamePlayers $b): int => (($a->getScore() ?? $game->getStartScore()) <=> ($b->getScore() ?? $game->getStartScore()))
-        ?: TurnOrder::compare($a, $b));
+        usort($remaining, static function (GamePlayers $a, GamePlayers $b) use ($game): int {
+            $scoreOrder = ($a->getScore() ?? $game->getStartScore()) <=> ($b->getScore() ?? $game->getStartScore());
+
+            return 0 !== $scoreOrder ? $scoreOrder : TurnOrder::compare($a, $b);
+        });
         $seats = [...$finished, ...$remaining];
         foreach ($seats as $index => $seat) {
             $seat->setPlacement($index + 1);

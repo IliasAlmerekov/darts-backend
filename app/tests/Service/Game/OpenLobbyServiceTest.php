@@ -59,11 +59,10 @@ final class OpenLobbyServiceTest extends KernelTestCase
         $gameCount = $this->countGames();
 
         $staleRepository = $this->createMock(GameRepositoryInterface::class);
-        $staleRepository->method('findOpenLobby')->willReturn(null);
+        $staleRepository->method('findOpenLobby')
+            ->willReturnCallback(fn (bool $forShare = false): ?Game => $forShare ? $this->gameRepository->findOpenLobby(forShare: true) : null);
         $staleRepository->method('insertLobby')
             ->willReturnCallback(fn (): int => $this->gameRepository->insertLobby());
-        $staleRepository->method('findOpenLobbyForShare')
-            ->willReturnCallback(fn (): ?Game => $this->gameRepository->findOpenLobbyForShare());
         $service = new OpenLobbyService($staleRepository, $this->entityManager);
 
         $lobby = $this->inTransaction($service);
@@ -108,12 +107,14 @@ final class OpenLobbyServiceTest extends KernelTestCase
         $this->entityManager->persist($started);
         $this->entityManager->flush();
 
+        $forShareCalls = [$started, $lobby];
         $staleRepository = $this->createMock(GameRepositoryInterface::class);
-        $staleRepository->method('findOpenLobby')->willReturn(null);
+        $staleRepository->method('findOpenLobby')
+            ->willReturnCallback(static function (bool $forShare = false) use (&$forShareCalls): ?Game {
+                return $forShare ? array_shift($forShareCalls) : null;
+            });
         $staleRepository->method('insertLobby')
             ->willReturnCallback(fn (): int => $this->gameRepository->insertLobby());
-        // The first locking read still names a lobby that started before this request locked it.
-        $staleRepository->method('findOpenLobbyForShare')->willReturnOnConsecutiveCalls($started, $lobby);
         $service = new OpenLobbyService($staleRepository, $this->entityManager);
 
         $result = $this->inTransaction($service);
@@ -129,6 +130,9 @@ final class OpenLobbyServiceTest extends KernelTestCase
 
     private function countGames(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 }

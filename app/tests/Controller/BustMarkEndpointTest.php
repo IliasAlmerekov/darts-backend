@@ -74,8 +74,10 @@ final class BustMarkEndpointTest extends WebTestCase
         $bust = $this->throwDart(2, 3);
         $this->client->request(Request::METHOD_DELETE, sprintf('/api/game/%d/throw/delta', $this->gameId));
         self::assertResponseIsSuccessful();
-        $undo = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame($bust['throw']['id'], $undo['undoneThrow']['id']);
+        $undo = $this->decodeResponse();
+        self::assertIsArray($bust['throw'] ?? null);
+        self::assertIsArray($undo['undoneThrow'] ?? null);
+        self::assertSame($bust['throw']['id'] ?? null, $undo['undoneThrow']['id'] ?? null);
         $this->assertMark($undo, 2, false);
         $this->assertGetMark(2, false);
     }
@@ -86,16 +88,21 @@ final class BustMarkEndpointTest extends WebTestCase
         $this->client->request(Request::METHOD_POST, sprintf('/api/game/%d/throw/delta', $this->gameId), [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['playerId' => $this->players[$player], 'value' => $value], JSON_THROW_ON_ERROR));
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
 
-        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        return $this->decodeResponse();
     }
 
     /** @param array<string, mixed> $ack */
     private function assertMark(array $ack, int $player, bool $expected): void
     {
         $found = false;
-        foreach ($ack['scoreboardDelta']['changedPlayers'] as $row) {
-            self::assertIsBool($row['isBust']);
-            if ($row['playerId'] === $this->players[$player]) {
+        $delta = $ack['scoreboardDelta'] ?? null;
+        self::assertIsArray($delta);
+        $changedPlayers = $delta['changedPlayers'] ?? null;
+        self::assertIsArray($changedPlayers);
+        foreach ($changedPlayers as $row) {
+            self::assertIsArray($row);
+            self::assertIsBool($row['isBust'] ?? null);
+            if (($row['playerId'] ?? null) === $this->players[$player]) {
                 self::assertSame($expected, $row['isBust']);
                 $found = true;
             }
@@ -107,14 +114,28 @@ final class BustMarkEndpointTest extends WebTestCase
     {
         $this->client->request(Request::METHOD_GET, sprintf('/api/game/%d', $this->gameId));
         self::assertResponseIsSuccessful();
-        $state = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        foreach ($state['players'] as $row) {
-            if ($row['id'] === $this->players[$player]) {
-                self::assertSame($expected, $row['isBust']);
+        $state = $this->decodeResponse();
+        $players = $state['players'] ?? null;
+        self::assertIsArray($players);
+        foreach ($players as $row) {
+            self::assertIsArray($row);
+            if (($row['id'] ?? null) === $this->players[$player]) {
+                self::assertSame($expected, $row['isBust'] ?? null);
 
                 return;
             }
         }
         self::fail('Participant missing from game');
+    }
+
+    /** @return array<string, mixed> */
+    private function decodeResponse(): array
+    {
+        $decoded = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+        /** @var array<string, mixed> $result */
+        $result = $decoded;
+
+        return $result;
     }
 }

@@ -117,7 +117,8 @@ final readonly class GameThrowService implements GameThrowServiceInterface
         $roundThrow->setRound($round);
         // Not addRoundThrow(): its contains() loads the round's throws, and a new throw cannot be among them.
         $round->getRoundThrows()->add($roundThrow);
-        $roundThrow->setPlayer($player->getPlayer());
+        $playerUser = $player->getPlayer() ?? throw new PlayerNotFoundInGameException();
+        $roundThrow->setPlayer($playerUser);
         $roundThrow->setThrowNumber($throwNumber);
         $roundThrow->setValue($finalValue);
         $roundThrow->setIsDouble($isDouble);
@@ -170,7 +171,7 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     /**
-     * @param array<int,mixed> $roundStateSnapshot
+     * @param array<int, array<string, bool|int|null>> $roundStateSnapshot
      */
     private function maybeAdvanceRound(Game $game, Round $currentRound, array $roundStateSnapshot): bool
     {
@@ -186,7 +187,7 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     /**
-     * @param array<int,mixed> $roundStateSnapshot
+     * @param array<int, array<string, bool|int|null>> $roundStateSnapshot
      */
     private function assertActivePlayer(Game $game, int $requestedPlayerId, array $roundStateSnapshot): void
     {

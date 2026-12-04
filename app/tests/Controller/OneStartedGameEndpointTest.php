@@ -110,14 +110,16 @@ final class OneStartedGameEndpointTest extends WebTestCase
 
         $rematch = $this->postJson(sprintf('/api/room/%d/rematch', $finished->getGameId()));
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $this->postJson(sprintf('/api/game/%d/start', $rematch['gameId']));
+        $rematchGameId = $rematch['gameId'] ?? null;
+        self::assertIsInt($rematchGameId);
+        $this->postJson(sprintf('/api/game/%d/start', $rematchGameId));
 
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
         self::assertSame(GameStatus::Aborted, $this->statusOf($started));
         self::assertSame(GameStatus::Finished, $this->statusOf($finished));
         // The rematch is the open lobby, or the lobby the request created and so the newest game.
-        self::assertSame($lobby?->getGameId() ?? $this->newestGameId(), $rematch['gameId']);
-        self::assertSame(GameStatus::Started, $this->statusOfId((int) $rematch['gameId']));
+        self::assertSame($lobby?->getGameId() ?? $this->newestGameId(), $rematchGameId);
+        self::assertSame(GameStatus::Started, $this->statusOfId($rematchGameId));
     }
 
     /**
@@ -371,12 +373,18 @@ final class OneStartedGameEndpointTest extends WebTestCase
 
     private function gameCount(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM game');
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 
     private function newestGameId(): int
     {
-        return (int) $this->entityManager->getConnection()->fetchOne('SELECT MAX(game_id) FROM game');
+        $maxId = $this->entityManager->getConnection()->fetchOne('SELECT MAX(game_id) FROM game');
+        self::assertIsNumeric($maxId);
+
+        return (int) $maxId;
     }
 
     private function assertGameNotNewest(): void

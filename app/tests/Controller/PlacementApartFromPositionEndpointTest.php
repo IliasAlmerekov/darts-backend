@@ -180,7 +180,14 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
      */
     private function positions(int $gameId): array
     {
-        return $this->seatColumn($gameId, 'position', static fn (mixed $value): ?int => null === $value ? null : (int) $value);
+        return $this->seatColumn($gameId, 'position', static function (mixed $value): ?int {
+            if (null === $value) {
+                return null;
+            }
+            self::assertIsNumeric($value);
+
+            return (int) $value;
+        });
     }
 
     /**
@@ -188,7 +195,14 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
      */
     private function placements(int $gameId): array
     {
-        return $this->seatColumn($gameId, 'placement', static fn (mixed $value): ?int => null === $value ? null : (int) $value);
+        return $this->seatColumn($gameId, 'placement', static function (mixed $value): ?int {
+            if (null === $value) {
+                return null;
+            }
+            self::assertIsNumeric($value);
+
+            return (int) $value;
+        });
     }
 
     /**
@@ -200,9 +214,11 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
     }
 
     /**
-     * @param callable(mixed): (int|bool|null) $cast
+     * @template T
      *
-     * @return array<string, int|bool|null> keyed by the player label a, b or c
+     * @param callable(mixed): T $cast
+     *
+     * @return array<string, T> keyed by the player label a, b or c
      */
     private function seatColumn(int $gameId, string $column, callable $cast): array
     {
@@ -210,6 +226,7 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
         $rows = $this->entityManager->getConnection()->fetchAllAssociative(sprintf('SELECT player_id, %s AS value FROM game_players WHERE game_id = ?', $column), [$gameId]);
         $values = [];
         foreach ($rows as $row) {
+            self::assertIsNumeric($row['player_id']);
             $values[$labels[(int) $row['player_id']]] = $cast($row['value']);
         }
         ksort($values);
@@ -220,7 +237,11 @@ final class PlacementApartFromPositionEndpointTest extends WebTestCase
     private function gameWinnerId(int $gameId): ?int
     {
         $winnerId = $this->entityManager->getConnection()->fetchOne('SELECT winner_id FROM game WHERE game_id = ?', [$gameId]);
+        if (false === $winnerId || null === $winnerId) {
+            return null;
+        }
+        self::assertIsNumeric($winnerId);
 
-        return false === $winnerId || null === $winnerId ? null : (int) $winnerId;
+        return (int) $winnerId;
     }
 }

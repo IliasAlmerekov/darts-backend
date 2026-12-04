@@ -107,84 +107,11 @@ final readonly class GameStateReader implements GameStateReaderInterface
         $playerDtos = [];
         $currentThrowCountForActivePlayer = 0;
         foreach ($gamePlayers as $gamePlayer) {
-            $userId = $gamePlayer['playerId'];
-            $displayName = $gamePlayer['name'];
-
-            $currentRoundThrowEntities = [];
-            if (array_key_exists($userId, $batchedThrowData['currentRoundByPlayer'])) {
-                $currentRoundThrowEntities = $batchedThrowData['currentRoundByPlayer'][$userId];
+            $playerDto = $this->buildPlayerDto($game, $gamePlayer, $batchedThrowData, $calculatedActivePlayerId);
+            if ($playerDto->isActive) {
+                $currentThrowCountForActivePlayer = $playerDto->throwsInCurrentRound;
             }
-
-            $isBust = false;
-            $currentRoundThrows = [];
-            /** @var list<array{round: int, throws: list<ThrowResponseDto>}> $roundHistory */
-            $roundHistory = [];
-
-            // Only active players (score > 0) see currentRoundThrows
-            $playerScore = $gamePlayer['score'] ?? $game->getStartScore();
-            $isPlayerActive = ($playerScore > 0);
-            $throwsThisRound = $isPlayerActive ? count($currentRoundThrowEntities) : 0;
-
-            if ($isPlayerActive) {
-                foreach ($currentRoundThrowEntities as $throw) {
-                    $throwDto = $this->createThrowDto($throw);
-                    if ($throwDto instanceof ThrowResponseDto) {
-                        $currentRoundThrows[] = $throwDto;
-                    }
-                }
-
-                if ($throwsThisRound > 0) {
-                    $lastThrow = end($currentRoundThrowEntities);
-                    if (false !== $lastThrow) {
-                        $isBust = $lastThrow['isBust'];
-                    }
-                }
-            }
-
-            // If the current round has no throws or its entity does not exist yet, use the player's
-            // last throw overall. This lets the client show the last bust status after a bust
-            // or a round change.
-            if (0 === $throwsThisRound && $isPlayerActive && $userId !== $calculatedActivePlayerId) {
-                $latestThrowForPlayer = $batchedThrowData['latestByPlayer'][$userId] ?? null;
-                if (null !== $latestThrowForPlayer) {
-                    $isBust = $latestThrowForPlayer['isBust'];
-                }
-            }
-
-            foreach ($batchedThrowData['historyByPlayerAndRound'][$userId] ?? [] as $roundNumber => $roundThrowEntities) {
-                $throwsForRound = [];
-                foreach ($roundThrowEntities as $throw) {
-                    $throwDto = $this->createThrowDto($throw);
-                    if ($throwDto instanceof ThrowResponseDto) {
-                        $throwsForRound[] = $throwDto;
-                    }
-                }
-
-                if (count($throwsForRound) > 0) {
-                    $roundHistory[] = [
-                        'round' => $roundNumber,
-                        'throws' => $throwsForRound,
-                    ];
-                }
-            }
-
-            $isActive = ($userId === $calculatedActivePlayerId);
-            if ($isActive) {
-                $currentThrowCountForActivePlayer = $throwsThisRound;
-            }
-            $playerDtos[] = new PlayerResponseDto(
-                id: $userId,
-                name: $displayName,
-                score: $gamePlayer['score'] ?? $game->getStartScore(),
-                isActive: $isActive,
-                isBust: $isBust,
-                position: $gamePlayer['position'],
-                placement: $gamePlayer['placement'],
-                throwsInCurrentRound: $throwsThisRound,
-                currentRoundThrows: $currentRoundThrows,
-                roundHistory: $roundHistory,
-                isGuest: $gamePlayer['isGuest'],
-            );
+            $playerDtos[] = $playerDto;
         }
 
         return new GameResponseDto(
@@ -201,6 +128,104 @@ final readonly class GameStateReader implements GameStateReaderInterface
                 'tripleOut' => $game->isTripleOut(),
             ],
         );
+    }
+
+    /**
+     * @param array{playerId:int,name:string,position:int|null,placement:int|null,score:int|null,isGuest:bool} $gamePlayer
+     * @param array{
+     *     currentRoundByPlayer: array<int, list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>>,
+     *     historyByPlayerAndRound: array<int, array<int, list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>>>,
+     *     latestByPlayer: array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>
+     * } $batchedThrowData
+     */
+    private function buildPlayerDto(Game $game, array $gamePlayer, array $batchedThrowData, ?int $activePlayerId): PlayerResponseDto
+    {
+        $userId = $gamePlayer['playerId'];
+        $currentRoundThrowEntities = $batchedThrowData['currentRoundByPlayer'][$userId] ?? [];
+        $playerScore = $gamePlayer['score'] ?? $game->getStartScore();
+        $isPlayerActive = $playerScore > 0;
+        $throwsThisRound = $isPlayerActive ? count($currentRoundThrowEntities) : 0;
+        $currentRoundThrows = $isPlayerActive ? $this->buildThrowDtos($currentRoundThrowEntities) : [];
+        $isBust = $this->resolvePlayerBust($isPlayerActive, $currentRoundThrowEntities, $userId, $activePlayerId, $batchedThrowData['latestByPlayer']);
+        $roundHistory = $this->buildRoundHistory($batchedThrowData['historyByPlayerAndRound'][$userId] ?? []);
+
+        return new PlayerResponseDto([
+            'id' => $userId,
+            'name' => $gamePlayer['name'],
+            'score' => $playerScore,
+            'isActive' => $userId === $activePlayerId,
+            'isBust' => $isBust,
+            'position' => $gamePlayer['position'],
+            'placement' => $gamePlayer['placement'],
+            'throwsInCurrentRound' => $throwsThisRound,
+            'currentRoundThrows' => $currentRoundThrows,
+            'roundHistory' => $roundHistory,
+            'isGuest' => $gamePlayer['isGuest'],
+        ]);
+    }
+
+    /**
+     * @param list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>       $currentRoundThrowEntities
+     * @param array<int, array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $latestByPlayer
+     */
+    private function resolvePlayerBust(
+        bool $isPlayerActive,
+        array $currentRoundThrowEntities,
+        int $userId,
+        ?int $activePlayerId,
+        array $latestByPlayer,
+    ): bool {
+        if (!$isPlayerActive) {
+            return false;
+        }
+        $lastThrow = end($currentRoundThrowEntities);
+        if (false !== $lastThrow) {
+            return $lastThrow['isBust'];
+        }
+        // If the current round has no throws or its entity does not exist yet, use the player's
+        // last throw overall. This lets the client show the last bust status after a bust
+        // or a round change.
+        if ($userId !== $activePlayerId) {
+            return $latestByPlayer[$userId]['isBust'] ?? false;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}> $throwEntities
+     *
+     * @return list<ThrowResponseDto>
+     */
+    private function buildThrowDtos(array $throwEntities): array
+    {
+        $dtos = [];
+        foreach ($throwEntities as $throw) {
+            $dtos[] = $this->createThrowDto($throw);
+        }
+
+        return $dtos;
+    }
+
+    /**
+     * @param array<int, list<array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool}>> $historyByRound
+     *
+     * @return list<array{round: int, throws: list<ThrowResponseDto>}>
+     */
+    private function buildRoundHistory(array $historyByRound): array
+    {
+        $roundHistory = [];
+        foreach ($historyByRound as $roundNumber => $roundThrowEntities) {
+            $throwsForRound = $this->buildThrowDtos($roundThrowEntities);
+            if ([] !== $throwsForRound) {
+                $roundHistory[] = [
+                    'round' => $roundNumber,
+                    'throws' => $throwsForRound,
+                ];
+            }
+        }
+
+        return $roundHistory;
     }
 
     private function scoreboard(GameResponseDto $state): ScoreboardDeltaDto
@@ -310,17 +335,12 @@ final readonly class GameStateReader implements GameStateReaderInterface
     }
 
     /**
-     * @param array{playerId:int,roundNumber:int,throwNumber:int,value:int|null,isDouble:bool,isTriple:bool,isBust:bool} $throw
+     * @param array{playerId:int,roundNumber:int,throwNumber:int,value:int,isDouble:bool,isTriple:bool,isBust:bool} $throw
      */
-    private function createThrowDto(array $throw): ?ThrowResponseDto
+    private function createThrowDto(array $throw): ThrowResponseDto
     {
-        $throwValue = $throw['value'];
-        if (null === $throwValue) {
-            return null;
-        }
-
         return new ThrowResponseDto(
-            value: DartThrow::baseValue($throwValue, $throw['isDouble'], $throw['isTriple']),
+            value: DartThrow::baseValue($throw['value'], $throw['isDouble'], $throw['isTriple']),
             isDouble: $throw['isDouble'],
             isTriple: $throw['isTriple'],
             isBust: $throw['isBust'],

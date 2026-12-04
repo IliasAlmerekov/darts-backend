@@ -11,6 +11,7 @@ use App\Entity\RoundThrows;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Repository\GameRepository;
+use App\Repository\PlayerStatisticsRepositoryInterface;
 use App\Service\Game\GameFinishServiceInterface;
 use App\Tests\Support\TestSeatFactory;
 use DateTimeImmutable;
@@ -174,7 +175,8 @@ final class GameRepositoryTest extends KernelTestCase
         $this->createGamePlayer($notJoined, $other, 1, 0);
         $this->entityManager->flush();
 
-        $rows = $this->repository->findRecentFinishedForPlayer((int) $player->getId(), 10);
+        $playerStatisticsRepository = self::getContainer()->get(PlayerStatisticsRepositoryInterface::class);
+        $rows = $playerStatisticsRepository->findRecentFinishedForPlayer((int) $player->getId(), 10);
 
         self::assertSame(
             [$newer->getGameId(), $undated->getGameId(), $older->getGameId()],
@@ -182,7 +184,7 @@ final class GameRepositoryTest extends KernelTestCase
         );
         self::assertSame('2026-10-03 10:00:00', $rows[0]['finishedAt']?->format('Y-m-d H:i:s'));
         self::assertNull($rows[1]['finishedAt']);
-        self::assertSame([$newer->getGameId()], array_column($this->repository->findRecentFinishedForPlayer((int) $player->getId(), 1), 'gameId'));
+        self::assertSame([$newer->getGameId()], array_column($playerStatisticsRepository->findRecentFinishedForPlayer((int) $player->getId(), 1), 'gameId'));
     }
 
     private function createGame(GameStatus $status, ?DateTimeImmutable $date = null): Game

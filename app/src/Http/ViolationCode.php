@@ -49,20 +49,13 @@ final class ViolationCode
         }
 
         if ($constraint instanceof Assert\Length) {
-            $parameters = $violation->getParameters();
-            if (!isset($parameters['{{ value_length }}'], $parameters['{{ limit }}'])) {
-                return 'INVALID';
-            }
-
-            return (int) $parameters['{{ value_length }}'] > (int) $parameters['{{ limit }}'] ? 'TOO_LONG' : 'TOO_SHORT';
+            return self::lengthCode($violation);
         }
 
         if ($constraint instanceof Assert\Collection) {
-            if (Assert\Collection::MISSING_FIELD_ERROR === $violation->getCode()) {
-                return 'REQUIRED';
-            }
-            if (Assert\Collection::NO_SUCH_FIELD_ERROR === $violation->getCode()) {
-                return self::UNKNOWN_FIELD;
+            $collectionCode = self::collectionCode($violation);
+            if (null !== $collectionCode) {
+                return $collectionCode;
             }
         }
 
@@ -76,6 +69,27 @@ final class ViolationCode
             $constraint instanceof Assert\Type => 'INVALID_TYPE',
             $constraint instanceof Assert\Unique => 'DUPLICATE',
             default => 'INVALID',
+        };
+    }
+
+    private static function lengthCode(ConstraintViolationInterface $violation): string
+    {
+        $parameters = $violation->getParameters();
+        $valueLength = $parameters['{{ value_length }}'] ?? null;
+        $limit = $parameters['{{ limit }}'] ?? null;
+        if (!is_numeric($valueLength) || !is_numeric($limit)) {
+            return 'INVALID';
+        }
+
+        return (int) $valueLength > (int) $limit ? 'TOO_LONG' : 'TOO_SHORT';
+    }
+
+    private static function collectionCode(ConstraintViolationInterface $violation): ?string
+    {
+        return match ($violation->getCode()) {
+            Assert\Collection::MISSING_FIELD_ERROR => 'REQUIRED',
+            Assert\Collection::NO_SUCH_FIELD_ERROR => self::UNKNOWN_FIELD,
+            default => null,
         };
     }
 }

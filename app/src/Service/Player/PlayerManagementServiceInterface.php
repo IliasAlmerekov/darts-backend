@@ -108,7 +108,7 @@ interface PlayerManagementServiceInterface
     /**
      * Update player positions for a game.
      *
-     * @param list<array{playerId:int, position:int}>|array $positions
+     * @param list<array{playerId?:mixed, position?:mixed}> $positions
      *
      * @throws GameNotFoundException       When no game has this ID
      * @throws SeatsNotEditableException   When the game is no longer in the lobby
