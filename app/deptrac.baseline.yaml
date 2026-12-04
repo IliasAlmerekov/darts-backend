@@ -1,13 +1,4 @@
 # Layer violations that existed when Deptrac was added (#315). This list only shrinks:
 # fix a violation, then delete its entry. Deptrac fails on an entry that no longer matches.
 deptrac:
-  skip_violations:
-    # Persists and flushes the admin user itself instead of through a service.
-    App\Command\CreateAdminCommand:
-      - Doctrine\ORM\EntityManagerInterface
-    # GET /api/ready runs its probe query on the connection, not through a repository.
-    App\Controller\HealthController:
-      - Doctrine\DBAL\Connection
-    # Deletes expired remember_me tokens with SQL outside a service.
-    App\Security\RememberedLoginTokenPurger:
-      - Doctrine\DBAL\Connection
+  skip_violations: []

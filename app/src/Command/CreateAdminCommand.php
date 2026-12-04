@@ -6,9 +6,9 @@ namespace App\Command;
 
 use App\Entity\User;
 use App\Repository\UserRepositoryInterface;
+use App\Service\Security\AdminAccountCreatorInterface;
 use Closure;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -17,7 +17,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
@@ -45,8 +44,7 @@ final class CreateAdminCommand extends Command
      */
     public function __construct(
         private readonly UserRepositoryInterface $users,
-        private readonly EntityManagerInterface $entityManager,
-        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly AdminAccountCreatorInterface $adminCreator,
         private readonly ValidatorInterface $validator,
         ?Closure $stdinIsTerminal = null,
     ) {
@@ -96,15 +94,8 @@ final class CreateAdminCommand extends Command
             return Command::FAILURE;
         }
 
-        $user = new User()
-            ->setEmail($email)
-            ->setUsername($username)
-            ->setRoles([self::ADMIN_ROLE]);
-        $user->setPassword($this->passwordHasher->hashPassword($user, $password));
-
         try {
-            $this->entityManager->persist($user);
-            $this->entityManager->flush();
+            $this->adminCreator->create($email, $username, $password);
         } catch (UniqueConstraintViolationException) {
             $io->error('That email or username is already in use. No account was created.');
 

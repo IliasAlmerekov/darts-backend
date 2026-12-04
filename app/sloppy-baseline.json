@@ -1,57 +1,8 @@
 {
     "schema": 1,
     "tool": "sloppy",
-    "generated_at": "2026-12-04T09:40:53+00:00",
-    "score": 99,
-    "total": 6,
-    "entries": [
-        {
-            "id": "e2af759ff3f36cef",
-            "rule": "SL107",
-            "file": "src/EventSubscriber/ApiViewSubscriber.php",
-            "fingerprint": "ApiViewSubscriber::resolveApiResponseAttribute:ReflectionException",
-            "count": 1,
-            "message": "ApiViewSubscriber::resolveApiResponseAttribute() catches ReflectionException and returns without recording the failure."
-        },
-        {
-            "id": "91486aefb2c3fd8b",
-            "rule": "SL107",
-            "file": "src/EventSubscriber/RememberedLoginRefreshSubscriber.php",
-            "fingerprint": "RememberedLoginRefreshSubscriber::onKernelResponse:AuthenticationException",
-            "count": 1,
-            "message": "RememberedLoginRefreshSubscriber::onKernelResponse() catches AuthenticationException and does nothing at all."
-        },
-        {
-            "id": "47fc810cd948acfe",
-            "rule": "SL114",
-            "file": "src/Enum/OutRule.php",
-            "fingerprint": "OutRule::fromFlags:$doubleOut ? self::Double : ($tripleOut ? self::Triple : self::Single)",
-            "count": 1,
-            "message": "OutRule::fromFlags() nests a ternary in the false branch of another ternary."
-        },
-        {
-            "id": "9ee96d50ffc80fcd",
-            "rule": "SL114",
-            "file": "src/Service/Game/GameFinishService.php",
-            "fingerprint": "GameFinishService::finishGame:$finishedAt instanceof \\DateTimeImmutable ? $finishedAt : ($finishedAt instanceof \\DateTime ? \\DateTimeImmutable::createFromInterface($finishedAt) : new \\DateTimeImmutable())",
-            "count": 1,
-            "message": "GameFinishService::finishGame() nests a ternary in the false branch of another ternary."
-        },
-        {
-            "id": "acbc3eec5345f73d",
-            "rule": "SL114",
-            "file": "src/Service/Game/GameStateVersionService.php",
-            "fingerprint": "GameStateVersionService::buildStateVersion:null === $isWinner ? 'n' : ($isWinner ? '1' : '0')",
-            "count": 1,
-            "message": "GameStateVersionService::buildStateVersion() nests a ternary in the false branch of another ternary."
-        },
-        {
-            "id": "fc0a9d5cdb07903e",
-            "rule": "SL114",
-            "file": "src/Service/Game/ThrowScoring.php",
-            "fingerprint": "ThrowScoring::score:$isTriple ? 3 : ($isDouble ? 2 : 1)",
-            "count": 1,
-            "message": "ThrowScoring::score() nests a ternary in the false branch of another ternary."
-        }
-    ]
+    "generated_at": "2026-12-04T11:50:00+00:00",
+    "score": 100,
+    "total": 0,
+    "entries": []
 }

@@ -6,6 +6,7 @@ namespace App\EventSubscriber;
 
 use App\Security\RememberedLoginPolicy;
 use Override;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -31,6 +32,7 @@ final readonly class RememberedLoginRefreshSubscriber implements EventSubscriber
         private RememberMeHandlerInterface $rememberMeHandler,
         private RememberedLoginPolicy $policy,
         private string $cookieName,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -63,8 +65,11 @@ final readonly class RememberedLoginRefreshSubscriber implements EventSubscriber
             if ($details->getUserIdentifier() === $user->getUserIdentifier()) {
                 $this->rememberMeHandler->consumeRememberMeCookie($details);
             }
-        } catch (AuthenticationException) {
+        } catch (AuthenticationException $exception) {
             // A stale or foreign cookie must not fail a request the session already authenticated.
+            $this->logger->debug('Skipped remember-me refresh for rejected cookie.', [
+                'exception' => $exception::class,
+            ]);
         }
     }
 }
