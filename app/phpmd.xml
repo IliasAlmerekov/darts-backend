@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="DartsApp PHPMD Ruleset"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd"
+         xsi:noNamespaceSchemaLocation="http://pmd.sf.net/ruleset_xml_schema.xsd">
+    <description>
+        Code complexity and mess-detection rules for app/src.
+        Rules already owned by PHPStan (unused code, undefined variables), Rector,
+        PHP-CS-Fixer, Deptrac, and PHPArkitect are excluded to avoid overlap.
+    </description>
+
+    <rule ref="rulesets/codesize.xml"/>
+
+    <rule ref="rulesets/design.xml">
+        <!-- Symfony controllers/services carry DI, DTOs, and OpenAPI/Route attributes; Deptrac + PHPArkitect own boundaries. -->
+        <exclude name="CouplingBetweenObjects"/>
+        <!-- ApiHttpException intentionally has one subclass per domain error code. -->
+        <exclude name="NumberOfChildren"/>
+    </rule>
+
+    <rule ref="rulesets/cleancode.xml">
+        <!-- Named constructors, enums, Response::HTTP_* constants, and DateTimeImmutable factories use static calls. -->
+        <exclude name="StaticAccess"/>
+        <!-- Response DTO constructors legitimately carry boolean fields. -->
+        <exclude name="BooleanArgumentFlag"/>
+        <!-- Mutually-exclusive two-way branches (e.g. bucketing or contrasting service calls) read clearer with else. -->
+        <exclude name="ElseExpression"/>
+        <!-- Owned by PHPStan max (variable.undefined); PHPMD falsely flags static property array access like Response::$statusTexts[$code]. -->
+        <exclude name="UndefinedVariable"/>
+    </rule>
+
+    <rule ref="rulesets/naming.xml">
+        <exclude name="ShortVariable"/>
+        <exclude name="LongVariable"/>
+        <exclude name="LongClassName"/>
+        <exclude name="ShortMethodName"/>
+    </rule>
+
+    <rule ref="rulesets/controversial.xml"/>
+</ruleset>

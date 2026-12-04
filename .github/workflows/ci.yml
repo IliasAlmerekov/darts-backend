@@ -73,6 +73,8 @@ jobs:
       - run: composer rector
       # Classes nothing references, which PHPStan misses: class-leak, see AGENTS.md.
       - run: composer dead-code
+      # Complexity and mess-detection rules over app/src, see app/phpmd.xml.
+      - run: composer phpmd
 
   architecture:
     name: Deptrac and PHPArkitect
