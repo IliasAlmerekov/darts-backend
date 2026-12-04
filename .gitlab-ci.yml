@@ -177,6 +177,8 @@ test:coding-standard:
 test:static-analysis:
   image: ${HARBOR_REGISTRY}/library/php:${PHP_VERSION}-dev
   stage: test
+  variables:
+    GIT_DEPTH: 0
   #  allow_failure: true
   script:
     - cd app
