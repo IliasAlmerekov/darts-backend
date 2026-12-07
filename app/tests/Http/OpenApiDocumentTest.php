@@ -213,6 +213,28 @@ final class OpenApiDocumentTest extends WebTestCase
         self::assertSame([], $offences, 'Game id routes whose 404 does not name GAME_NOT_FOUND in the ApiError body.');
     }
 
+    /**
+     * #302: throw and undo take an optional If-Match and document GAME_STATE_VERSION_MISMATCH with its stateVersion field.
+     */
+    public function testThrowAndUndoDocumentIfMatchAndTheVersionMismatch(): void
+    {
+        foreach (['post', 'delete'] as $method) {
+            $operation = $this->document()['paths']['/api/game/{gameId}/throw/delta'][$method];
+            $ifMatch = array_values(array_filter($operation['parameters'], static fn (array $parameter): bool => 'If-Match' === $parameter['name']));
+            self::assertCount(1, $ifMatch, $method);
+            self::assertSame('header', $ifMatch[0]['in']);
+            self::assertFalse($ifMatch[0]['required'] ?? false);
+
+            $conflict = $operation['responses']['409'];
+            self::assertStringContainsString('`GAME_STATE_VERSION_MISMATCH`', $conflict['description'], $method);
+            self::assertStringContainsString('`CONCURRENT_CHANGE`', $conflict['description'], $method);
+            self::assertSame('#/components/schemas/ThrowConflict', $conflict['content']['application/json']['schema']['$ref'] ?? null, $method);
+            $schema = $this->document()['components']['schemas']['ThrowConflict'];
+            self::assertSame(['success', 'error', 'message'], $schema['required'] ?? null, $method);
+            self::assertSame('string', $schema['properties']['stateVersion']['type'] ?? null, $method);
+        }
+    }
+
     public function testRoomLeaveNamesBothNotFoundCodesAndNoSignedInFallback(): void
     {
         $operation = $this->document()['paths']['/api/room/{id}']['delete'];

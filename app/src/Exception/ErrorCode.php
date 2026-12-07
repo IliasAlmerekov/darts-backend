@@ -33,6 +33,7 @@ enum ErrorCode: string
     case GameAbortNotAllowed = 'GAME_ABORT_NOT_ALLOWED';
     case GameNotNewest = 'GAME_NOT_NEWEST';
     case GameThrowNotAllowed = 'GAME_THROW_NOT_ALLOWED';
+    case GameStateVersionMismatch = 'GAME_STATE_VERSION_MISMATCH';
     case PlayerNotFound = 'PLAYER_NOT_FOUND';
     case GameIdMissing = 'GAME_ID_MISSING';
     case RequestInvalidJsonBody = 'REQUEST_INVALID_JSON_BODY';

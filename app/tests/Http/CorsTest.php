@@ -14,8 +14,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Cross-origin contract for the conditional GET on /api/game/{gameId}: a browser on
- * another origin must be able to send If-None-Match and read the version headers.
+ * Cross-origin contract for the conditional requests on a game: a browser on another origin
+ * must be able to send If-None-Match on GET, If-Match on throw and undo, and read the version headers.
  */
 final class CorsTest extends WebTestCase
 {
@@ -35,6 +35,22 @@ final class CorsTest extends WebTestCase
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertSame(self::ORIGIN, $response->headers->get('Access-Control-Allow-Origin'));
         self::assertContains('if-none-match', $this->headerList($response->headers->get('Access-Control-Allow-Headers')));
+    }
+
+    public function testPreflightAllowsIfMatchOnTheThrowRoute(): void
+    {
+        $client = self::createClient();
+
+        $client->request('OPTIONS', '/api/game/1/throw/delta', server: [
+            'HTTP_ORIGIN' => self::ORIGIN,
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'content-type, if-match',
+        ]);
+
+        $response = $client->getResponse();
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertSame(self::ORIGIN, $response->headers->get('Access-Control-Allow-Origin'));
+        self::assertContains('if-match', $this->headerList($response->headers->get('Access-Control-Allow-Headers')));
     }
 
     public function testGameResponseExposesVersionHeaders(): void

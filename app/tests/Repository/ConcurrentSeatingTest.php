@@ -53,6 +53,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Throwable;
@@ -417,7 +418,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         $request->value = 5;
         $reader = $this->readerWithConcurrentChange($gameId, $bob);
 
-        $ack = new GameThrowController()->throwDelta($gameId, $this->throwService(), $reader, $request);
+        $ack = new GameThrowController()->throwDelta($gameId, $this->throwService(), $reader, $request, new Request());
 
         self::assertSame(15, $ack->scoreboardDelta->changedPlayers[0]->score);
         self::assertSame(15, $ack->throw?->score);
@@ -430,7 +431,7 @@ final class ConcurrentSeatingTest extends KernelTestCase
         self::assertInstanceOf(Game::class, $game);
         $reader = $this->readerWithConcurrentChange($gameId, $bob);
 
-        $ack = new GameThrowController()->undoThrowDelta($game, $this->throwService(), $reader);
+        $ack = new GameThrowController()->undoThrowDelta($game, $this->throwService(), $reader, new Request());
 
         self::assertSame(301, $ack->scoreboardDelta->changedPlayers[0]->score);
         self::assertSame(20, $ack->undoneThrow?->score);

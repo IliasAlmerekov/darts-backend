@@ -59,6 +59,27 @@ nelmio_api_doc:
                                 `Origin` differs from the API's own, and a login without the fixed `_csrf_token`.
                         message:
                             type: string
+                ThrowConflict:
+                    type: object
+                    description: >-
+                        409 of throw and undo: the ApiError body, plus `stateVersion` on
+                        `GAME_STATE_VERSION_MISMATCH`.
+                    required: [success, error, message]
+                    properties:
+                        success:
+                            type: boolean
+                            enum: [false]
+                        error:
+                            type: string
+                            example: GAME_STATE_VERSION_MISMATCH
+                        message:
+                            type: string
+                        stateVersion:
+                            type: string
+                            description: >-
+                                Only on `GAME_STATE_VERSION_MISMATCH`: the game's current state version, the
+                                `ETag` of `GET /api/game/{gameId}` without its quotes.
+                            example: c9a4f0d9...
             securitySchemes:
                 SessionCookie:
                     type: apiKey

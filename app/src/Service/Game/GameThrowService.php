@@ -15,6 +15,7 @@ use App\Entity\RoundThrows;
 use App\Enum\GameStatus;
 use App\Exception\Game\GameNotFoundException;
 use App\Exception\Game\GamePlayerNotActiveException;
+use App\Exception\Game\GameStateVersionMismatchException;
 use App\Exception\Game\GameThrowNotAllowedException;
 use App\Exception\Game\PlayerAlreadyThrewThreeTimesException;
 use App\Exception\Game\PlayerNotFoundInGameException;
@@ -43,9 +44,14 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     #[Override]
-    public function recordThrowAck(int $gameId, ThrowRequest $dto, GameStateReaderInterface $reader): ThrowAckDto
+    public function recordThrowAck(int $gameId, ThrowRequest $dto, GameStateReaderInterface $reader, ?StateVersionCondition $expected = null): ThrowAckDto
     {
-        return $this->lockedGameTransaction->run($gameId, function (Game $game) use ($dto, $reader): ThrowAckDto {
+        return $this->lockedGameTransaction->run($gameId, function (Game $game) use ($dto, $reader, $expected): ThrowAckDto {
+            $status = $game->getStatus();
+            if (GameStatus::Started !== $status) {
+                throw new GameThrowNotAllowedException($status);
+            }
+            $this->assertExpectedStateVersion($game, $reader, $expected);
             $result = $this->recordThrowUnlocked($game, $dto);
 
             return $reader->buildThrowAck($result->game, $result->latestThrow);
@@ -53,34 +59,39 @@ final readonly class GameThrowService implements GameThrowServiceInterface
     }
 
     #[Override]
-    public function undoThrowAck(Game $game, GameStateReaderInterface $reader): UndoAckDto
+    public function undoThrowAck(Game $game, GameStateReaderInterface $reader, ?StateVersionCondition $expected = null): UndoAckDto
     {
         $gameId = $game->getGameId() ?? throw new GameNotFoundException();
 
-        return $this->lockedGameTransaction->run($gameId, function (Game $locked) use ($reader): UndoAckDto {
-            $throw = $this->undoUnlocked($locked);
+        return $this->lockedGameTransaction->run($gameId, function (Game $locked) use ($reader, $expected): UndoAckDto {
+            $status = $locked->getStatus();
+            if (!$status->canUndo()) {
+                throw new GameThrowNotAllowedException($status);
+            }
+            $this->assertExpectedStateVersion($locked, $reader, $expected);
+            $throw = $this->undoThrowService->undo($locked);
 
             return $reader->buildUndoAck($locked, $throw);
         });
     }
 
-    private function undoUnlocked(Game $game): ?RoundThrows
+    /**
+     * Runs under the game's row lock, so of two identical requests only the first can match.
+     */
+    private function assertExpectedStateVersion(Game $game, GameStateReaderInterface $reader, ?StateVersionCondition $expected): void
     {
-        $status = $game->getStatus();
-        if (!$status->canUndo()) {
-            throw new GameThrowNotAllowedException($status);
+        if (!$expected instanceof StateVersionCondition) {
+            return;
         }
 
-        return $this->undoThrowService->undo($game);
+        $stateVersion = $reader->stateVersion($game);
+        if (!$expected->matchesStrongly($stateVersion)) {
+            throw new GameStateVersionMismatchException($stateVersion);
+        }
     }
 
     private function recordThrowUnlocked(Game $game, ThrowRequest $dto): ThrowRecordingResultDto
     {
-        $status = $game->getStatus();
-        if (GameStatus::Started !== $status) {
-            throw new GameThrowNotAllowedException($status);
-        }
-
         $player = $this->gamePlayersRepository->findOneBy([
             'game' => $game->getGameId(),
             'player' => $dto->playerId,
