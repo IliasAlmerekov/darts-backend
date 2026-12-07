@@ -19,6 +19,7 @@ use App\Service\Game\GameFinishServiceInterface;
 use App\Service\Game\GameReopenServiceInterface;
 use App\Service\Game\GameStartServiceInterface;
 use App\Service\Game\GameStateReaderInterface;
+use App\Service\Game\StateVersionCondition;
 use App\Service\Security\GameAccessServiceInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -150,7 +151,7 @@ final class GameLifecycleController extends AbstractController
         $gameAccessService->assertAdmin();
         $stateVersion = $gameStateReader->stateVersion($game);
         $headers = $this->createStateVersionHeaders($stateVersion);
-        $isNotModified = $this->isMatchingVersion($request->headers->get('If-None-Match'), $stateVersion) || $since === $stateVersion;
+        $isNotModified = (StateVersionCondition::fromHeader($request->headers->get('If-None-Match'))?->matchesWeakly($stateVersion) ?? false) || $since === $stateVersion;
         if ($isNotModified) {
             return new Response('', Response::HTTP_NOT_MODIFIED, $headers);
         }
@@ -193,30 +194,5 @@ final class GameLifecycleController extends AbstractController
             'Cache-Control' => 'private, no-cache',
             'X-Game-State-Version' => $stateVersion,
         ];
-    }
-
-    private function isMatchingVersion(?string $ifNoneMatch, string $stateVersion): bool
-    {
-        if (null === $ifNoneMatch || '' === trim($ifNoneMatch)) {
-            return false;
-        }
-
-        foreach (explode(',', $ifNoneMatch) as $candidate) {
-            $token = trim($candidate);
-            if ('*' === $token) {
-                return true;
-            }
-
-            if (str_starts_with($token, 'W/')) {
-                $token = substr($token, 2);
-            }
-
-            $token = trim($token, "\"' \t\n\r\0\x0B");
-            if ($stateVersion === $token) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

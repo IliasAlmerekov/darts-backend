@@ -16,6 +16,7 @@ use App\Service\Game\GameThrowServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 #[AllowMockObjectsWithoutExpectations]
 final class GameThrowControllerTest extends TestCase
@@ -36,10 +37,10 @@ final class GameThrowControllerTest extends TestCase
         $deltaService = self::createStub(GameStateReaderInterface::class);
         $throwService->expects(self::once())
             ->method('undoThrowAck')
-            ->with($game, $deltaService)
+            ->with($game, $deltaService, null)
             ->willReturn($undoAck);
 
-        $response = $this->controller->undoThrowDelta($game, $throwService, $deltaService);
+        $response = $this->controller->undoThrowDelta($game, $throwService, $deltaService, new Request());
 
         self::assertSame($undoAck, $response);
     }
@@ -52,10 +53,10 @@ final class GameThrowControllerTest extends TestCase
         $ack = $this->dummyThrowAckDto();
         $throwService->expects(self::once())
             ->method('recordThrowAck')
-            ->with(777, $dto, $deltaService)
+            ->with(777, $dto, $deltaService, null)
             ->willReturn($ack);
 
-        $response = $this->controller->throwDelta(777, $throwService, $deltaService, $dto);
+        $response = $this->controller->throwDelta(777, $throwService, $deltaService, $dto, new Request());
 
         self::assertSame($ack, $response);
         self::assertSame(777, $response->gameId);

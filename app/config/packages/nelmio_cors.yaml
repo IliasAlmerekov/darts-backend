@@ -3,7 +3,7 @@ nelmio_cors:
         origin_regex: true
         allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
         allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
-        allow_headers: ['Content-Type', 'Authorization', 'If-None-Match']
+        allow_headers: ['Content-Type', 'Authorization', 'If-None-Match', 'If-Match']
         expose_headers: ['Link', 'ETag', 'X-Game-State-Version']
         allow_credentials: true
         max_age: 3600
